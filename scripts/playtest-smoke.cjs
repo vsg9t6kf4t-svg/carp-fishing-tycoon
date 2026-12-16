@@ -36,6 +36,23 @@ const server=http.createServer((req,res)=>{
   await page.locator('#toggleLakeView').click();
   await page.locator('#mapTools [data-tool="shape"]').click();
   await page.locator('#mapTools [data-tool="select"]').click();
+  await page.locator('#mapTools [data-tool="peg"]').click();
+  const svgBox=await page.locator('#mapSvg').boundingBox();
+  const beforePegs=await page.locator('#pegs .peg').count();
+  await page.locator('#mapSvg').click({position:{x:Math.max(2,svgBox.width*.06),y:svgBox.height*.53}});
+  const afterPegs=await page.locator('#pegs .peg').count();
+  if(afterPegs!==beforePegs+1)failures.push(label+' bank-side peg placement was rejected');
+  else {
+   const transform=await page.locator('#pegs .peg').last().getAttribute('transform');
+   const match=transform&&transform.match(/translate\\(([-\\d.]+)\\s+([-\\d.]+)\\)/);
+   if(!match)failures.push(label+' new peg has no valid position');
+   else {
+    const point={x:+match[1],y:+match[2]};
+    const inside=await page.locator('#shoreline').evaluate((el,p)=>{const pts=el.points;let inside=false;for(let i=0,j=pts.numberOfItems-1;i<pts.numberOfItems;j=i++){const a=pts.getItem(i),b=pts.getItem(j);if(((a.y>p.y)!==(b.y>p.y))&&(p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x))inside=!inside}return inside},point);
+    if(inside)failures.push(label+' new peg was placed inside the water polygon');
+   }
+  }
+  await page.locator('#mapTools [data-tool="select"]').click();
   const box=await page.locator('#mapArea').boundingBox();
   if(!box||box.width<250)failures.push(label+' map width is unexpectedly narrow');
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+2);
