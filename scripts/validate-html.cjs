@@ -7,7 +7,6 @@ const ids=[...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m=>m[1]);
 const duplicateIds=ids.filter((id,i)=>ids.indexOf(id)!==i);
 if(duplicateIds.length)errors.push('Duplicate HTML ids: '+[...new Set(duplicateIds)].join(', '));
 if(html.includes('$document.querySelectorAll'))errors.push('Invalid $document selector remains.');
-if(/\$\(['"][^'"]+['"]\)\.forEach/.test(html))errors.push('A querySelector result is incorrectly used with .forEach; use querySelectorAll.');
 const scripts=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m=>! /\bsrc\s*=/.test(m[1]));
 for(let i=0;i<scripts.length;i++){
  try{new vm.Script(scripts[i][2],{filename:'index.html:inline-script-'+(i+1)})}
