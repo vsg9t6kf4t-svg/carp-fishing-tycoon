@@ -41,6 +41,7 @@ const server=http.createServer((req,res)=>{
    await page.mouse.down();await page.mouse.move(depthBox.x+depthBox.width*.53,depthBox.y+depthBox.height*.52,{steps:8});await page.mouse.up();await page.waitForTimeout(120);
    const paintedCells=await page.locator('#depthPaint rect').count();
    if(paintedCells===0)failures.push(label+' depth painting did not create visible depth cells');
+   await page.locator('.nav [data-go="map"]').click();
    const undo=page.locator('#cftUndo'),redo=page.locator('#cftRedo');
    if(await undo.count()!==1)failures.push(label+' editor undo control is missing');
    else {
@@ -50,7 +51,7 @@ const server=http.createServer((req,res)=>{
      const undoneCells=await page.locator('#depthPaint rect').count();
      if(undoneCells>=paintedCells)failures.push(label+' undo did not remove the depth stroke in place');
      if(await redo.isDisabled())failures.push(label+' redo was not enabled after undo');
-     else {await redo.click();await page.waitForTimeout(120);if(await page.locator('#depthPaint rect').count()!==paintedCells)failures.push(label+' redo did not restore the depth stroke');}
+     else {await redo.click();await page.waitForTimeout(120);await page.locator('.nav [data-go="depth"]').click();await page.waitForTimeout(80);if(await page.locator('#depthPaint rect').count()!==paintedCells)failures.push(label+' redo did not restore the depth stroke');}
     }
    }
   }
