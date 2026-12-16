@@ -55,8 +55,9 @@ const server=http.createServer((req,res)=>{
   if(!(await page.locator('#stockBiomass').textContent()).trim())failures.push(label+' total biomass is missing after stocking');
   const afterCash=Number((await page.locator('#opsCash').textContent()).replace(/[^0-9.]/g,''));
   if(Number.isFinite(orderCost)&&Math.abs((beforeCash-afterCash)-orderCost)>0.01)failures.push(label+' stocking cost was not deducted correctly from fishery cash');
+  await page.locator('#stockSearch').fill('Carp 181');
   const fishRows=await page.locator('#stockList').textContent();
-  if(!fishRows.includes('22lb'))failures.push(label+' individual fish list does not show the selected 10lb starting weight');
+  if(!fishRows.includes('10lb'))failures.push(label+' individual fish record does not retain the selected 10lb starting weight');
   await page.locator('.nav [data-go="operate"]').click();
   const dayBefore=(await page.locator('#opsDay').textContent()).trim();
   await page.locator('#opsAdvance').click();
