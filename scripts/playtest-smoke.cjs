@@ -79,7 +79,7 @@ const server=http.createServer((req,res)=>{
   const pressed=await page.locator('#groundChoices [data-ground="grass"]').getAttribute('aria-pressed');
   if(material!=='grass'||pressed!=='true')failures.push(label+' live flooring state did not update');
   const platform=await page.locator('#groundOverlay').boundingBox();
-  const scene=await page.locator('.scene').boundingBox();
+  const scene=await page.locator('#swims .scene').boundingBox();
   if(!platform||!scene||platform.width<scene.width*.98||platform.height<scene.height*.98)failures.push(label+' full-scene floor mask layer does not cover the bank-side footprint');
   const maskStyle=await page.locator('#groundOverlay').evaluate(el=>({mask:getComputedStyle(el).maskImage,webkitMask:getComputedStyle(el).webkitMaskImage,position:getComputedStyle(el).position}));
   if(!maskStyle.mask.includes('swim-floor-mask.svg')&&!maskStyle.webkitMask.includes('swim-floor-mask.svg'))failures.push(label+' bank-side floor mask is not applied');
