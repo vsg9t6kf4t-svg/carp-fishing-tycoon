@@ -255,6 +255,13 @@ button:disabled{opacity:.42;cursor:not-allowed}
 #groundOverlay.timber{background-image:url("assets/swim-timber.svg");background-size:cover;background-position:center}
 #groundOverlay.earth{background-image:url("assets/swim-earth.svg");background-size:cover;background-position:center}
 #groundOverlay{overflow:hidden;outline:1px solid #171b13;filter:drop-shadow(0 4px 5px #10150f99)}
+
+/* Material-specific asset URLs must outrank the legacy inline preview styles. */
+#groundOverlay.gravel{background-image:url("assets/swim-gravel.svg")!important;background-size:cover!important}
+#groundOverlay.bark{background-image:url("assets/swim-bark.svg")!important;background-size:cover!important}
+#groundOverlay.grass{background-image:url("assets/swim-grass.svg")!important;background-size:cover!important}
+#groundOverlay.timber{background-image:url("assets/swim-timber.svg")!important;background-size:cover!important}
+#groundOverlay.earth{background-image:url("assets/swim-earth.svg")!important;background-size:cover!important}
 </style>
 </head><body><div class="app"><header><div><div class="brand">✣ CARP FISHING TYCOON · PLAYTEST BUILD 1.8.0</div><div class="name">Willow Meadow Fishery</div></div><div class="lake-switch"><label for="lakeSelect">LAKE</label><select aria-label="Select lake" id="lakeSelect"></select><button class="btn" id="quickAddLake" type="button">＋</button></div><button class="btn" id="rename">✎ Rename</button></header><div class="stats"><div class="stat">£18,000 available</div><div class="stat" id="pegstat">4 swims placed</div><div class="stat">☀ Summer · Week 3</div><div class="stat">2.8 acres · prototype</div></div>
 <main>
