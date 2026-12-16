@@ -36,7 +36,24 @@ const server=http.createServer((req,res)=>{
   const depthSvg=page.locator('#depthSvg');
   const depthBox=await depthSvg.boundingBox();
   if(!depthBox)failures.push(label+' depth canvas is not visible');
-  else {await page.mouse.move(depthBox.x+depthBox.width*.48,depthBox.y+depthBox.height*.48);await page.mouse.down();await page.mouse.move(depthBox.x+depthBox.width*.53,depthBox.y+depthBox.height*.52,{steps:8});await page.mouse.up();await page.waitForTimeout(120);if(await page.locator('#depthPaint rect').count()===0)failures.push(label+' depth painting did not create visible depth cells');}
+  else {
+   await page.mouse.move(depthBox.x+depthBox.width*.48,depthBox.y+depthBox.height*.48);
+   await page.mouse.down();await page.mouse.move(depthBox.x+depthBox.width*.53,depthBox.y+depthBox.height*.52,{steps:8});await page.mouse.up();await page.waitForTimeout(120);
+   const paintedCells=await page.locator('#depthPaint rect').count();
+   if(paintedCells===0)failures.push(label+' depth painting did not create visible depth cells');
+   const undo=page.locator('#cftUndo'),redo=page.locator('#cftRedo');
+   if(await undo.count()!==1)failures.push(label+' editor undo control is missing');
+   else {
+    if(await undo.isDisabled())failures.push(label+' depth stroke was not recorded in undo history');
+    else {
+     await undo.click();await page.waitForTimeout(120);
+     const undoneCells=await page.locator('#depthPaint rect').count();
+     if(undoneCells>=paintedCells)failures.push(label+' undo did not remove the depth stroke in place');
+     if(await redo.isDisabled())failures.push(label+' redo was not enabled after undo');
+     else {await redo.click();await page.waitForTimeout(120);if(await page.locator('#depthPaint rect').count()!==paintedCells)failures.push(label+' redo did not restore the depth stroke');}
+    }
+   }
+  }
   await page.locator('.nav [data-go="map"]').click();
   const view=page.locator('#toggleLakeView');
   if(await view.count()!==1)failures.push(label+' finished-lake view control is missing');
