@@ -31,6 +31,12 @@ const server=http.createServer((req,res)=>{
   await page.locator('.nav [data-go="swims"]').click();
   await page.locator('#groundChoices [data-ground="grass"]').click();
   if(await page.locator('#groundOverlay').getAttribute('data-material')!=='grass')failures.push(label+' flooring preview failed when no swim is selected');
+  const grassStyle=await page.locator('#groundOverlay').evaluate(el=>({image:el.style.backgroundImage,z:getComputedStyle(el).zIndex,display:getComputedStyle(el).display}));
+  await page.locator('#groundChoices [data-ground="timber"]').click();
+  const timberStyle=await page.locator('#groundOverlay').evaluate(el=>({image:el.style.backgroundImage,z:getComputedStyle(el).zIndex,display:getComputedStyle(el).display}));
+  if(!grassStyle.image||!timberStyle.image||grassStyle.image===timberStyle.image)failures.push(label+' flooring material textures are not visibly distinct');
+  if(Number(timberStyle.z)<2)failures.push(label+' platform material is behind the scene image');
+  if(!await page.locator('.brand').innerText().then(t=>t.includes('1.7.5')))failures.push(label+' stale build label');
   const swimCount=await page.locator('#pegs .peg').count();
   if(swimCount===0&&await page.locator('#groundOverlay').evaluate(el=>getComputedStyle(el).display!=='none'))failures.push(label+' platform is shown without a selected swim');
   const required=['home','map','depth','swims','walk','portfolio','operate','stock','newgame'];
