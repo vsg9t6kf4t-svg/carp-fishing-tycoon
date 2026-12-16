@@ -40,15 +40,38 @@ const server=http.createServer((req,res)=>{
   if(!hint.toLowerCase().includes('outside the water'))failures.push(label+' swim placement guidance is incorrect');
   await page.locator('.nav [data-go="stock"]').click();
   const beforeStock=Number((await page.locator('#stockCount').textContent()).replace(/[^0-9]/g,''));
+  const cashText=await page.locator('#opsCash').textContent().catch(()=> '£8,500');
+  const beforeCash=Number(cashText.replace(/[^0-9.]/g,''));
   await page.locator('#stockAddCount').fill('3');
   await page.locator('#stockAddWeight').fill('10');
   const stockPreview=await page.locator('#stockAddPreview').textContent();
-  if(!stockPreview.includes('3 carp')||!stockPreview.includes('Estimated cost'))failures.push(label+' stocking preview does not calculate quantity, biomass and cost');
+  const costMatch=stockPreview.match(/£([0-9,]+)/);
+  const orderCost=costMatch?Number(costMatch[1].replace(/,/g,'')):NaN;
+  if(!stockPreview.includes('3 carp')||!stockPreview.includes('Estimated cost')||!Number.isFinite(orderCost))failures.push(label+' stocking preview does not calculate quantity, biomass and cost');
   await page.locator('#stockAddSubmit').click();
-  await page.waitForTimeout(150);
+  await page.waitForTimeout(180);
   const afterStock=Number((await page.locator('#stockCount').textContent()).replace(/[^0-9]/g,''));
   if(afterStock!==beforeStock+3)failures.push(label+' stocking quantity did not add exactly three individual carp');
   if(!(await page.locator('#stockBiomass').textContent()).trim())failures.push(label+' total biomass is missing after stocking');
+  const afterCash=Number((await page.locator('#opsCash').textContent()).replace(/[^0-9.]/g,''));
+  if(Number.isFinite(orderCost)&&Math.abs((beforeCash-afterCash)-orderCost)>0.01)failures.push(label+' stocking cost was not deducted correctly from fishery cash');
+  const fishRows=await page.locator('#stockList').textContent();
+  if(!fishRows.includes('22lb'))failures.push(label+' individual fish list does not show the selected 10lb starting weight');
+  await page.locator('.nav [data-go="operate"]').click();
+  const dayBefore=(await page.locator('#opsDay').textContent()).trim();
+  await page.locator('#opsAdvance').click();
+  await page.waitForTimeout(120);
+  if((await page.locator('#opsDay').textContent()).trim()===dayBefore)failures.push(label+' end-day action did not advance the management simulation');
+  if(!/^\d+(\.\d+)? mg\/L$/.test((await page.locator('#opsOxygen').textContent()).trim()))failures.push(label+' dissolved oxygen display is not numeric');
+  await page.locator('.nav [data-go="newgame"]').click();
+  if(await page.locator('#plotChoices [data-plot]').count()!==3)failures.push(label+' new-game flow does not offer all three land sizes');
+  await page.locator('#plotChoices [data-plot="medium"]').click();
+  await page.locator('#startPlot').click();
+  await page.waitForTimeout(180);
+  if(!await page.locator('#mapArea').evaluate(el=>el.classList.contains('newgame-land')))failures.push(label+' new fishery did not open on an empty field');
+  await page.locator('.nav [data-go="stock"]').click();
+  if((await page.locator('#stockCount').textContent()).trim()!=='0')failures.push(label+' newly created lake should begin with zero carp');
+  if((await page.locator('#stockBiomass').textContent()).trim()!=='0kg')failures.push(label+' newly created lake should begin with zero carp biomass');
   await context.close();
  }
  try{
@@ -57,5 +80,5 @@ const server=http.createServer((req,res)=>{
   await check('iPhone',{...devices['iPhone 14']});
  }finally{await browser.close();server.close()}
  if(failures.length){console.error(failures.join('\n'));process.exit(1)}
- console.log('PASS: desktop, tablet and iPhone smoke tests; navigation, finished-lake toggle, swim placement, flooring removal and single-fish stocking with variable weight.');
+ console.log('PASS: desktop, tablet and iPhone smoke tests; navigation, finished-lake toggle, swim placement, flooring removal and single-fish stocking, fishery cashflow, day progression, three starting plots and an empty new-lake start.');
 })().catch(e=>{console.error(e);server.close();process.exit(1)});
