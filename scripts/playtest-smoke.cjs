@@ -36,7 +36,7 @@ const server=http.createServer((req,res)=>{
   const timberStyle=await page.locator('#groundOverlay').evaluate(el=>({image:getComputedStyle(el).backgroundImage,z:getComputedStyle(el).zIndex,display:getComputedStyle(el).display}));
   if(!grassStyle.image||!timberStyle.image||grassStyle.image===timberStyle.image)failures.push(label+' selected platform materials did not produce distinct surface textures');
   if(Number(timberStyle.z)<2)failures.push(label+' platform material is behind the scene image');
-  if(!await page.locator('.brand').innerText().then(t=>t.includes('1.8.3')))failures.push(label+' stale build label');
+  if(!await page.locator('body').innerText().then(t=>t.includes('PLAYTEST BUILD 1.8.3')))failures.push(label+' stale build label');
   const swimCount=await page.locator('#pegs .peg').count();
   if(swimCount===0&&await page.locator('#groundOverlay').evaluate(el=>getComputedStyle(el).display==='none'))failures.push(label+' material preview is hidden on an empty lake');
   const required=['home','map','depth','swims','walk','portfolio','operate','stock','newgame'];
