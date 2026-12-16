@@ -23,6 +23,8 @@ const server=http.createServer((req,res)=>{
   page.on('console',m=>{if(m.type()==='error')failures.push(label+' console: '+m.text())});
   await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
   await page.waitForTimeout(700);
+  const brokenImages=await page.locator('img').evaluateAll(imgs=>imgs.filter(img=>!img.complete||img.naturalWidth===0).map(img=>img.getAttribute('src')||img.id||'unnamed image'));
+  if(brokenImages.length)failures.push(label+' broken imagery: '+brokenImages.join(', '));
   const initialPegAudit=await page.evaluate(()=>{const poly=document.querySelector('#shoreline'),markers=[...document.querySelectorAll('#pegs .peg')];const inside=(x,y)=>{const pts=poly.points;let v=false;for(let i=0,j=pts.numberOfItems-1;i<pts.numberOfItems;j=i++){const a=pts.getItem(i),b=pts.getItem(j);if(((a.y>y)!==(b.y>y))&&(x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x))v=!v}return v};return markers.map(m=>{const t=m.getAttribute('transform').match(/translate\(([-\d.]+)\s+([-\d.]+)\)/);return t?inside(+t[1],+t[2]):true})});
   if(initialPegAudit.some(Boolean))failures.push(label+' default swim markers start in the water');
   const required=['home','map','depth','swims','walk','portfolio','operate','stock','newgame'];
