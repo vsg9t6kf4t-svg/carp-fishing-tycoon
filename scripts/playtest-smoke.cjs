@@ -96,6 +96,30 @@ const server=http.createServer((req,res)=>{
   await page.locator('.nav [data-go="stock"]').click();
   if((await page.locator('#stockCount').textContent()).trim()!=='0')failures.push(label+' newly created lake should begin with zero carp');
   if((await page.locator('#stockBiomass').textContent()).trim()!=='0kg')failures.push(label+' newly created lake should begin with zero carp biomass');
+  await page.locator('.nav [data-go="map"]').click();
+  await page.locator('#mapTools [data-tool="shape"]').click();
+  const buildBox=await page.locator('#mapSvg').boundingBox();
+  if(!buildBox)failures.push(label+' new-lake shoreline canvas is not visible');
+  else {
+   for(const [x,y] of [[.28,.28],[.72,.30],[.68,.72],[.30,.70]]){
+    await page.mouse.click(buildBox.x+buildBox.width*x,buildBox.y+buildBox.height*y);
+   }
+   await page.waitForTimeout(120);
+   if(await page.locator('#shoreline').getAttribute('points')==='')failures.push(label+' new-lake shoreline points were not saved');
+   const finish=page.locator('#finishLakeOutline');
+   if(await finish.count()!==1)failures.push(label+' new-lake outline completion control is missing');
+   else {await finish.click();await page.waitForTimeout(120);}
+   await page.locator('.nav [data-go="depth"]').click();
+   const outline=page.locator('#depthShoreline');
+   if(await outline.count()!==1)failures.push(label+' depth editor does not show the lake shoreline');
+   else {
+    const points=await outline.getAttribute('points');
+    if(!points||points.split(' ').length<3)failures.push(label+' depth shoreline boundary is empty or incomplete');
+    const depthArea=await page.locator('#depthSvg').boundingBox();
+    await page.locator('#depthTools [data-depth="3.5"]').click();
+    if(depthArea){await page.mouse.move(depthArea.x+depthArea.width*.5,depthArea.y+depthArea.height*.5);await page.mouse.down();await page.mouse.move(depthArea.x+depthArea.width*.53,depthArea.y+depthArea.height*.52,{steps:5});await page.mouse.up();await page.waitForTimeout(120);if(await page.locator('#depthPaint rect').count()===0)failures.push(label+' depth painting failed on a newly created lake with a finished shoreline');}
+   }
+  }
   await context.close();
  }
  try{
