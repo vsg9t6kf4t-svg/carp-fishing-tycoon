@@ -36,12 +36,13 @@ const server=http.createServer((req,res)=>{
   await page.locator('#toggleLakeView').click();
   await page.locator('#mapTools [data-tool="shape"]').click();
   await page.locator('#mapTools [data-tool="select"]').click();
-  await page.locator('#groundChoices [data-ground="grass"]').click();
-  await page.locator('#groundChoices [data-ground="gravel"]').click();
   const box=await page.locator('#mapArea').boundingBox();
   if(!box||box.width<250)failures.push(label+' map width is unexpectedly narrow');
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+2);
   if(overflow)failures.push(label+' horizontal page overflow');
+  await page.locator('.nav [data-go="swims"]').click();
+  await page.locator('#groundChoices [data-ground="grass"]').click();
+  await page.locator('#groundChoices [data-ground="gravel"]').click();
   await context.close();
  }
  try{
