@@ -96,6 +96,15 @@ const server=http.createServer((req,res)=>{
   await page.locator('.nav [data-go="stock"]').click();
   if((await page.locator('#stockCount').textContent()).trim()!=='0')failures.push(label+' newly created lake should begin with zero carp');
   if((await page.locator('#stockBiomass').textContent()).trim()!=='0kg')failures.push(label+' newly created lake should begin with zero carp biomass');
+  const starterLakeOptions=await page.locator('#lakeSelect option').evaluateAll(opts=>opts.map(o=>o.textContent));
+  if(starterLakeOptions.length!==3)failures.push(label+' new fishery should start with exactly three lakes');
+  if(!starterLakeOptions.some(n=>n.includes('Specimen'))||!starterLakeOptions.some(n=>n.includes('Match')))failures.push(label+' starter lakes do not include specimen and match waters');
+  const firstLakeId=await page.locator('#lakeSelect').inputValue();
+  await page.locator('#lakeSelect').selectOption({label:'The Specimen Lake'});
+  await page.waitForTimeout(100);
+  if((await page.locator('#stockCount').textContent()).trim()!=='0')failures.push(label+' specimen lake should have an independent empty stock record');
+  await page.locator('#lakeSelect').selectOption(firstLakeId);
+  await page.waitForTimeout(100);
   await page.locator('.nav [data-go="map"]').click();
   await page.locator('#mapTools [data-tool="shape"]').click();
   const buildBox=await page.locator('#mapSvg').boundingBox();
