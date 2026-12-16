@@ -38,6 +38,17 @@ const server=http.createServer((req,res)=>{
   await page.locator('#mapTools [data-tool="peg"]').click();
   const hint=(await page.locator('#toolHint').textContent())||'';
   if(!hint.toLowerCase().includes('outside the water'))failures.push(label+' swim placement guidance is incorrect');
+  await page.locator('.nav [data-go="stock"]').click();
+  const beforeStock=Number((await page.locator('#stockCount').textContent()).replace(/[^0-9]/g,''));
+  await page.locator('#stockAddCount').fill('3');
+  await page.locator('#stockAddWeight').fill('10');
+  const stockPreview=await page.locator('#stockAddPreview').textContent();
+  if(!stockPreview.includes('3 carp')||!stockPreview.includes('Estimated cost'))failures.push(label+' stocking preview does not calculate quantity, biomass and cost');
+  await page.locator('#stockAddSubmit').click();
+  await page.waitForTimeout(150);
+  const afterStock=Number((await page.locator('#stockCount').textContent()).replace(/[^0-9]/g,''));
+  if(afterStock!==beforeStock+3)failures.push(label+' stocking quantity did not add exactly three individual carp');
+  if(!(await page.locator('#stockBiomass').textContent()).trim())failures.push(label+' total biomass is missing after stocking');
   await context.close();
  }
  try{
@@ -46,5 +57,5 @@ const server=http.createServer((req,res)=>{
   await check('iPhone',{...devices['iPhone 14']});
  }finally{await browser.close();server.close()}
  if(failures.length){console.error(failures.join('\n'));process.exit(1)}
- console.log('PASS: desktop, tablet and iPhone smoke tests; navigation, finished-lake toggle, swim placement guidance and flooring removal.');
+ console.log('PASS: desktop, tablet and iPhone smoke tests; navigation, finished-lake toggle, swim placement, flooring removal and single-fish stocking with variable weight.');
 })().catch(e=>{console.error(e);server.close();process.exit(1)});
