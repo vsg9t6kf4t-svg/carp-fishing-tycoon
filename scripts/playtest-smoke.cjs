@@ -44,7 +44,7 @@ const server=http.createServer((req,res)=>{
   if(afterPegs!==beforePegs+1)failures.push(label+' bank-side peg placement was rejected');
   else {
    const transform=await page.locator('#pegs .peg').last().getAttribute('transform');
-   const match=transform&&transform.match(/translate\\(([-\\d.]+)\\s+([-\\d.]+)\\)/);
+   const match=transform&&transform.match(/translate\(([-\d.]+)\s+([-\d.]+)\)/);
    if(!match)failures.push(label+' new peg has no valid position');
    else {
     const point={x:+match[1],y:+match[2]};
