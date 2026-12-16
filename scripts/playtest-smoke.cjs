@@ -36,7 +36,7 @@ const server=http.createServer((req,res)=>{
   const timberStyle=await page.locator('#groundOverlay').evaluate(el=>({image:el.style.backgroundImage,z:getComputedStyle(el).zIndex,display:getComputedStyle(el).display}));
   if(!grassStyle.image||!timberStyle.image||grassStyle.image===timberStyle.image)failures.push(label+' flooring material textures are not visibly distinct');
   if(Number(timberStyle.z)<2)failures.push(label+' platform material is behind the scene image');
-  if(!await page.locator('.brand').innerText().then(t=>t.includes('1.7.5')))failures.push(label+' stale build label');
+  if(!await page.locator('.brand').innerText().then(t=>t.includes('1.8.0')))failures.push(label+' stale build label');
   const swimCount=await page.locator('#pegs .peg').count();
   if(swimCount===0&&await page.locator('#groundOverlay').evaluate(el=>getComputedStyle(el).display==='none'))failures.push(label+' material preview is hidden on an empty lake');
   const required=['home','map','depth','swims','walk','portfolio','operate','stock','newgame'];
@@ -80,7 +80,9 @@ const server=http.createServer((req,res)=>{
   if(material!=='grass'||pressed!=='true')failures.push(label+' live flooring state did not update');
   const platform=await page.locator('#groundOverlay').boundingBox();
   const scene=await page.locator('.scene').boundingBox();
-  if(!platform||!scene||platform.width>=scene.width*.9)failures.push(label+' swim finish still spans almost the entire scene');
+  if(!platform||!scene||platform.width>=scene.width*.42||platform.height>=scene.height*.3)failures.push(label+' swim platform exceeds realistic footprint limits');
+  const platformRatio=platform&&scene?{w:platform.width/scene.width,h:platform.height/scene.height}:null;
+  if(!platformRatio||platformRatio.w<.18||platformRatio.h<.12)failures.push(label+' swim platform is too small to be usable');
   await page.locator('#groundChoices [data-ground="gravel"]').click();
   await context.close();
  }
