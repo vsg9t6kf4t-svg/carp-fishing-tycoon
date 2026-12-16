@@ -31,6 +31,13 @@ const server=http.createServer((req,res)=>{
   await page.locator('.nav [data-go="swims"]').click();
   if(await page.locator('#swims .scene img').count()!==1)failures.push(label+' natural swim photograph is missing');
   if(await page.locator('#groundOverlay').count()!==0)failures.push(label+' obsolete artificial flooring overlay is still present');
+  await page.locator('.nav [data-go="map"]').click();
+  const view=page.locator('#toggleLakeView');
+  if(await view.count()!==1)failures.push(label+' finished-lake view control is missing');
+  else {await view.click();if(!(await page.locator('#mapArea').evaluate(el=>el.classList.contains('lake-view-mode'))))failures.push(label+' finished-lake view did not activate');if(await page.locator('#mapTools').isVisible())failures.push(label+' editor tools remain visible in finished-lake view');await view.click();if(await page.locator('#mapArea').evaluate(el=>el.classList.contains('lake-view-mode')))failures.push(label+' finished-lake view did not return to editor');}
+  await page.locator('#mapTools [data-tool="peg"]').click();
+  const hint=(await page.locator('#toolHint').textContent())||'';
+  if(!hint.toLowerCase().includes('outside the water'))failures.push(label+' swim placement guidance is incorrect');
   await context.close();
  }
  try{
@@ -39,5 +46,5 @@ const server=http.createServer((req,res)=>{
   await check('iPhone',{...devices['iPhone 14']});
  }finally{await browser.close();server.close()}
  if(failures.length){console.error(failures.join('\n'));process.exit(1)}
- console.log('PASS: desktop, tablet and iPhone smoke tests; navigation, lake view, editor tools, flooring and overflow checks.');
+ console.log('PASS: desktop, tablet and iPhone smoke tests; navigation, finished-lake toggle, swim placement guidance and flooring removal.');
 })().catch(e=>{console.error(e);server.close();process.exit(1)});
