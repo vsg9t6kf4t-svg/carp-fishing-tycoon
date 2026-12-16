@@ -28,9 +28,14 @@ const server=http.createServer((req,res)=>{
   if(brokenImages.length)failures.push(label+' broken imagery: '+brokenImages.join(', '));
   const initialPegAudit=await page.evaluate(()=>{const poly=document.querySelector('#shoreline'),markers=[...document.querySelectorAll('#pegs .peg')];const inside=(x,y)=>{const pts=poly.points;let v=false;for(let i=0,j=pts.numberOfItems-1;i<pts.numberOfItems;j=i++){const a=pts.getItem(i),b=pts.getItem(j);if(((a.y>y)!==(b.y>y))&&(x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x))v=!v}return v};return markers.map(m=>{const t=m.getAttribute('transform').match(/translate\(([-\d.]+)\s+([-\d.]+)\)/);return t?inside(+t[1],+t[2]):true})});
   if(initialPegAudit.some(Boolean))failures.push(label+' default swim markers start in the water');
-  await page.locator('.nav [data-go="swims"]').click();
-  if(await page.locator('#swims .scene img').count()!==1)failures.push(label+' natural swim photograph is missing');
+  if(await page.locator('.nav [data-go="swims"],.nav [data-go="walk"]').count()!==0)failures.push(label+' decorative swim/walk tabs remain in navigation');
   if(await page.locator('#groundOverlay').count()!==0)failures.push(label+' obsolete artificial flooring overlay is still present');
+  await page.locator('.nav [data-go="depth"]').click();
+  await page.locator('#depthTools [data-depth="3.5"]').click();
+  const depthSvg=page.locator('#depthSvg');
+  const depthBox=await depthSvg.boundingBox();
+  if(!depthBox)failures.push(label+' depth canvas is not visible');
+  else {await page.mouse.move(depthBox.x+depthBox.width*.48,depthBox.y+depthBox.height*.48);await page.mouse.down();await page.mouse.move(depthBox.x+depthBox.width*.53,depthBox.y+depthBox.height*.52,{steps:8});await page.mouse.up();await page.waitForTimeout(120);if(await page.locator('#depthPaint rect').count()===0)failures.push(label+' depth painting did not create visible depth cells');}
   await page.locator('.nav [data-go="map"]').click();
   const view=page.locator('#toggleLakeView');
   if(await view.count()!==1)failures.push(label+' finished-lake view control is missing');
@@ -81,5 +86,5 @@ const server=http.createServer((req,res)=>{
   await check('iPhone',{...devices['iPhone 14']});
  }finally{await browser.close();server.close()}
  if(failures.length){console.error(failures.join('\n'));process.exit(1)}
- console.log('PASS: desktop, tablet and iPhone smoke tests; navigation, finished-lake toggle, swim placement, flooring removal and single-fish stocking, fishery cashflow, day progression, three starting plots and an empty new-lake start.');
+ console.log('PASS: desktop, tablet and iPhone smoke tests; navigation, touch depth painting, finished-lake toggle, swim placement and single-fish stocking, fishery cashflow, day progression, three starting plots and an empty new-lake start.');
 })().catch(e=>{console.error(e);server.close();process.exit(1)});
