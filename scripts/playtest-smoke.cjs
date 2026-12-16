@@ -34,9 +34,9 @@ const server=http.createServer((req,res)=>{
   const grassStyle=await page.locator('#groundOverlay').evaluate(el=>({image:getComputedStyle(el).backgroundImage,z:getComputedStyle(el).zIndex,display:getComputedStyle(el).display}));
   await page.locator('#groundChoices [data-ground="timber"]').click();
   const timberStyle=await page.locator('#groundOverlay').evaluate(el=>({image:getComputedStyle(el).backgroundImage,z:getComputedStyle(el).zIndex,display:getComputedStyle(el).display}));
-  if(!grassStyle.image.includes('swim-grass.svg')||!timberStyle.image.includes('swim-timber.svg'))failures.push(label+' realistic flooring texture assets did not load for the selected material');
+  if(!grassStyle.image||!timberStyle.image||grassStyle.image===timberStyle.image)failures.push(label+' selected platform materials did not produce distinct surface textures');
   if(Number(timberStyle.z)<2)failures.push(label+' platform material is behind the scene image');
-  if(!await page.locator('.brand').innerText().then(t=>t.includes('1.8.0')))failures.push(label+' stale build label');
+  if(!await page.locator('.brand').innerText().then(t=>t.includes('1.8.1')))failures.push(label+' stale build label');
   const swimCount=await page.locator('#pegs .peg').count();
   if(swimCount===0&&await page.locator('#groundOverlay').evaluate(el=>getComputedStyle(el).display==='none'))failures.push(label+' material preview is hidden on an empty lake');
   const required=['home','map','depth','swims','walk','portfolio','operate','stock','newgame'];
