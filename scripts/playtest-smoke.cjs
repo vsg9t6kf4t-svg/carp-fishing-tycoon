@@ -26,7 +26,7 @@ const server=http.createServer((req,res)=>{
   await page.waitForFunction(()=>[...document.images].every(img=>img.complete),null,{timeout:15000});
   const brokenImages=await page.locator('img').evaluateAll(imgs=>imgs.filter(img=>!img.complete||img.naturalWidth===0).map(img=>img.getAttribute('src')||img.id||'unnamed image'));
   if(brokenImages.length)failures.push(label+' broken imagery: '+brokenImages.join(', '));
-  const initialPegAudit=await page.evaluate(()=>{const poly=document.querySelector('#shoreline'),markers=[...document.querySelectorAll('#pegs .peg')];const inside=(x,y)=>{const pts=poly.points;let v=false;for(let i=0,j=pts.numberOfItems-1;i<pts.numberOfItems;j=i++){const a=pts.getItem(i),b=pts.getItem(j);if(((a.y>y)!==(b.y>y))&&(x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x))v=!v}return v};return markers.map(m=>{const t=m.getAttribute('transform').match(/translate\(([-\d.]+)\s+([-\d.]+)\)/);return t?inside(+t[1],+t[2]):true})});
+  const initialPegAudit=await page.evaluate(()=>{const poly=document.querySelector('#shoreline'),markers=[...document.querySelectorAll('#pegs .peg')];const pts=poly&&poly.getAttribute('d');const inside=(x,y)=>{if(!pts)return false;const tmp=document.createElementNS('http://www.w3.org/2000/svg','path');tmp.setAttribute('d',pts);return tmp.isPointInFill(new DOMPoint(x,y))};return markers.map(m=>{const t=m.getAttribute('transform').match(/translate\(([-\d.]+)\s+([-\d.]+)\)/);return t?inside(+t[1],+t[2]):true})});
   if(initialPegAudit.some(Boolean))failures.push(label+' default swim markers start in the water');
   if(await page.locator('.nav [data-go="swims"],.nav [data-go="walk"]').count()!==0)failures.push(label+' decorative swim/walk tabs remain in navigation');
   if(await page.locator('#groundOverlay').count()!==0)failures.push(label+' obsolete artificial flooring overlay is still present');
@@ -114,7 +114,7 @@ const server=http.createServer((req,res)=>{
     await page.mouse.click(buildBox.x+buildBox.width*x,buildBox.y+buildBox.height*y);
    }
    await page.waitForTimeout(120);
-   if(await page.locator('#shoreline').getAttribute('points')==='')failures.push(label+' new-lake shoreline points were not saved');
+   const shorePath=await page.locator('#shoreline').getAttribute('d');if(!shorePath||!shorePath.includes('C'))failures.push(label+' new-lake shoreline was not rendered as a smooth curve');if(await page.locator('#shoreUndo').count()!==1||await page.locator('#shoreFinish').count()!==1||await page.locator('#shoreClear').count()!==1)failures.push(label+' shoreline editing controls are incomplete');
    const finish=page.locator('#finishLakeOutline');
    if(await finish.count()!==1)failures.push(label+' new-lake outline completion control is missing');
    else {await finish.click();await page.waitForTimeout(120);}
@@ -137,5 +137,5 @@ const server=http.createServer((req,res)=>{
   await check('iPhone',{...devices['iPhone 14']});
  }finally{await browser.close();server.close()}
  if(failures.length){console.error(failures.join('\n'));process.exit(1)}
- console.log('PASS: desktop, tablet and iPhone smoke tests; navigation, touch depth painting, finished-lake toggle, swim placement and single-fish stocking, fishery cashflow, day progression, three starting plots and an empty new-lake start.');
+ console.log('PASS: desktop, tablet and iPhone smoke tests; navigation, touch depth painting, smooth shoreline rendering and editing controls, finished-lake toggle, swim placement and single-fish stocking, fishery cashflow, day progression, three starting plots and an empty new-lake start.');
 })().catch(e=>{console.error(e);server.close();process.exit(1)});
