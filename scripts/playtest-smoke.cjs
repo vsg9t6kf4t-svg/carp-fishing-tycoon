@@ -38,7 +38,7 @@ const server=http.createServer((req,res)=>{
   if(Number(timberStyle.z)<2)failures.push(label+' platform material is behind the scene image');
   if(!await page.locator('.brand').innerText().then(t=>t.includes('1.7.5')))failures.push(label+' stale build label');
   const swimCount=await page.locator('#pegs .peg').count();
-  if(swimCount===0&&await page.locator('#groundOverlay').evaluate(el=>getComputedStyle(el).display!=='none'))failures.push(label+' platform is shown without a selected swim');
+  if(swimCount===0&&await page.locator('#groundOverlay').evaluate(el=>getComputedStyle(el).display==='none'))failures.push(label+' material preview is hidden on an empty lake');
   const required=['home','map','depth','swims','walk','portfolio','operate','stock','newgame'];
   for(const id of required){
    const b=page.locator('.nav [data-go="'+id+'"]');
