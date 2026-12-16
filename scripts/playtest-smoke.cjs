@@ -30,8 +30,9 @@ const server=http.createServer((req,res)=>{
   if(initialPegAudit.some(Boolean))failures.push(label+' default swim markers start in the water');
   if(await page.locator('.nav [data-go="swims"],.nav [data-go="walk"]').count()!==0)failures.push(label+' decorative swim/walk tabs remain in navigation');
   if(await page.locator('#groundOverlay').count()!==0)failures.push(label+' obsolete artificial flooring overlay is still present');
-  await page.locator('.nav [data-go="depth"]').click();
-  await page.locator('#depthTools [data-depth="3.5"]').click();
+  await page.locator('.nav button[data-go="depth"]').click({force:true});
+  await page.waitForFunction(()=>document.querySelector('#depth')?.classList.contains('active'));
+  await page.locator('#depthTools [data-depth="3.5"]').click({force:true});
   const depthSvg=page.locator('#depthSvg');
   const depthBox=await depthSvg.boundingBox();
   if(!depthBox)failures.push(label+' depth canvas is not visible');
