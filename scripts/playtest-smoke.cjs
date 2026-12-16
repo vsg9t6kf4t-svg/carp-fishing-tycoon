@@ -23,6 +23,8 @@ const server=http.createServer((req,res)=>{
   page.on('console',m=>{if(m.type()==='error')failures.push(label+' console: '+m.text())});
   await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
   await page.waitForTimeout(700);
+  const initialPegAudit=await page.evaluate(()=>{const poly=document.querySelector('#shoreline'),markers=[...document.querySelectorAll('#pegs .peg')];const inside=(x,y)=>{const pts=poly.points;let v=false;for(let i=0,j=pts.numberOfItems-1;i<pts.numberOfItems;j=i++){const a=pts.getItem(i),b=pts.getItem(j);if(((a.y>y)!==(b.y>y))&&(x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x))v=!v}return v};return markers.map(m=>{const t=m.getAttribute('transform').match(/translate\(([-\d.]+)\s+([-\d.]+)\)/);return t?inside(+t[1],+t[2]):true})});
+  if(initialPegAudit.some(Boolean))failures.push(label+' default swim markers start in the water');
   const required=['home','map','depth','swims','walk','portfolio','operate','stock','newgame'];
   for(const id of required){
    const b=page.locator('.nav [data-go="'+id+'"]');
@@ -59,6 +61,9 @@ const server=http.createServer((req,res)=>{
   if(overflow)failures.push(label+' horizontal page overflow');
   await page.locator('.nav [data-go="swims"]').click();
   await page.locator('#groundChoices [data-ground="grass"]').click();
+  const platform=await page.locator('#groundOverlay').boundingBox();
+  const scene=await page.locator('.scene').boundingBox();
+  if(!platform||!scene||platform.width>=scene.width*.9)failures.push(label+' swim finish still spans almost the entire scene');
   await page.locator('#groundChoices [data-ground="gravel"]').click();
   await context.close();
  }
