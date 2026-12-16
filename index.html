@@ -614,7 +614,7 @@ load();$('#stockRegion').value=region;syncFromOps();render();
  panel.querySelector('#bankAccessClear').addEventListener('click',()=>{bank=Array.from({length:R},()=>Array(C).fill(null));paths=[];draft=[];save();draw()});
  svg.addEventListener('pointerdown',e=>{if(!panel.contains(e.target)&&mode==='finish'&&!erase&&panel.dataset.enabled!=='true')return;if(mode==='path'){e.preventDefault();e.stopImmediatePropagation();const p=point(e);draft.push([Math.round(p.x),Math.round(p.y)]);draw();return}if(mode==='finish'&&(erase||panel.dataset.enabled==='true')){e.preventDefault();e.stopImmediatePropagation();paint(e)}},true);
  svg.addEventListener('pointermove',e=>{if(mode==='finish'&&(erase||panel.dataset.enabled==='true')&&e.buttons)paint(e)},true);
- const enable=document.createElement('button');enable.type='button';enable.className='btn';enable.textContent='Enable bank painting';enable.style.marginLeft='auto';panel.insertBefore(enable,panel.querySelector('#bankPathMode'));enable.addEventListener('click',()=>{panel.dataset.enabled=panel.dataset.enabled==='true'?'false':'true';enable.textContent=panel.dataset.enabled==='true'?'Bank painting enabled':'Enable bank painting'});
+ const enable=document.createElement('button');enable.type='button';enable.id='bankPaintEnable';enable.className='btn';enable.textContent='Enable bank painting';enable.style.marginLeft='auto';panel.insertBefore(enable,panel.querySelector('#bankPathMode'));enable.addEventListener('click',()=>{panel.dataset.enabled=panel.dataset.enabled==='true'?'false':'true';enable.textContent=panel.dataset.enabled==='true'?'Bank painting enabled':'Enable bank painting'});
  window.addEventListener('cft:newgame',e=>{draft=[];mode='finish';erase=false;if(e.detail&&e.detail.restore)switchLake();else{bank=Array.from({length:R},()=>Array(C).fill(null));paths=[];key();save();draw()}});
  window.addEventListener('cft:lake-changed',()=>{draft=[];mode='finish';erase=false;switchLake()});
  window.addEventListener('cft:lake-outline-finished',draw);
@@ -646,4 +646,22 @@ window.addEventListener('cft:lake-changed',()=>setTimeout(update,0));window.addE
  }
 })();
 </script>
-<script>(async()=>{const assets=[{"path":"assets/cft_img_00.webp.b64","mime":"image/webp"},{"path":"assets/cft_img_01.webp.b64","mime":"image/webp"},{"path":"assets/cft_img_02.webp.b64","mime":"image/webp"},{"path":"assets/cft_img_03.webp.b64","mime":"image/webp"},{"path":"assets/cft_img_04.webp.b64","mime":"image/webp"},{"path":"assets/cft_img_05.webp.b64","mime":"image/webp"},{"path":"assets/cft_img_06.webp.b64","mime":"image/webp"},{"path":"assets/cft_img_07.webp.b64","mime":"image/webp"},{"path":"assets/cft_img_08.webp.b64","mime":"image/webp"},{"path":"assets/cft_img_09.webp.b64","mime":"image/webp"},{"path":"assets/cft_img_10.webp.b64","mime":"image/webp"},{"path":"assets/cft_img_11.webp.b64","mime":"image/webp"}];const urls={};await Promise.all(assets.map(async a=>{const r=await fetch(a.path);if(!r.ok)throw Error('Asset load failed: '+a.path);const raw=atob((await r.text()).trim());const bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);urls[a.path]=URL.createObjectURL(new Blob([bytes],{type:a.mime}));}));document.querySelectorAll('*').forEach(el=>{for(const attr of [...el.attributes])for(const [p,u] of Object.entries(urls))if(attr.value.includes(p))el.setAttribute(attr.name,attr.value.replaceAll(p,u));});})().catch(e=>console.error(e));</script></body></html>
+<script>(async()=>{const assets=[{"path":"assets/cft_img_00.webp.b64","mime":"image/webp"},{"path":"assets/cft_img_01.webp.b64","mime":"image/webp"},{"path":"assets/cft_img_02.webp.b64","mime":"image/webp"},{"path":"assets/cft_img_03.webp.b64","mime":"image/webp"},{"path":"assets/cft_img_04.webp.b64","mime":"image/webp"},{"path":"assets/cft_img_05.webp.b64","mime":"image/webp"},{"path":"assets/cft_img_06.webp.b64","mime":"image/webp"},{"path":"assets/cft_img_07.webp.b64","mime":"image/webp"},{"path":"assets/cft_img_08.webp.b64","mime":"image/webp"},{"path":"assets/cft_img_09.webp.b64","mime":"image/webp"},{"path":"assets/cft_img_10.webp.b64","mime":"image/webp"},{"path":"assets/cft_img_11.webp.b64","mime":"image/webp"}];const urls={};await Promise.all(assets.map(async a=>{const r=await fetch(a.path);if(!r.ok)throw Error('Asset load failed: '+a.path);const raw=atob((await r.text()).trim());const bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);urls[a.path]=URL.createObjectURL(new Blob([bytes],{type:a.mime}));}));document.querySelectorAll('*').forEach(el=>{for(const attr of [...el.attributes])for(const [p,u] of Object.entries(urls))if(attr.value.includes(p))el.setAttribute(attr.name,attr.value.replaceAll(p,u));});})().catch(e=>console.error(e));</script><script id="cft-exclusive-editor-status">
+(()=>{'use strict';
+const mapTools=document.querySelector('#mapTools');
+if(!mapTools||document.querySelector('#editorModeStatus'))return;
+const status=document.createElement('div');
+status.id='editorModeStatus';
+status.setAttribute('role','status');
+status.setAttribute('aria-live','polite');
+status.style.cssText='display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:8px 10px;padding:10px 12px;border:1px solid #71836f;border-radius:12px;background:#22362a;color:#f3eddb;font-size:13px;line-height:1.4';
+status.innerHTML='<strong style="letter-spacing:.04em">CURRENT EDITING MODE</strong><span id="editorModeLabel" style="color:#e5cf91">No tool selected · choose an editing option to begin.</span>';
+mapTools.before(status);
+window.addEventListener('cft:editor-mode',e=>{
+ const label=status.querySelector('#editorModeLabel');
+ if(label)label.textContent=e.detail?.label||'Editing mode active';
+ status.style.borderColor='#d9bd77';
+});
+})();
+</script>
+</body></html>
