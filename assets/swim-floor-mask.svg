@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="667" viewBox="0 0 1000 667">
 <defs><mask id="floor" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="667">
 <rect width="1000" height="667" fill="black"/>
-<path fill="white" d="M42 360 C155 337 285 323 430 318 C585 309 706 318 805 357 L846 426 C805 494 702 561 590 625 L470 660 L52 622 L0 570 L0 425 Z"/>
-<!-- Keep the bivvy and bank-side tackle visible above the resurfaced ground. -->
-<path fill="black" d="M0 195 L198 195 L222 360 L165 431 L0 417 Z"/>
-<path fill="black" d="M344 305 L615 304 L661 420 L604 500 L374 479 L323 398 Z"/>
+<!-- Restrict the resurfacing to the near-bank foreground; keep the lake and far bank untouched. -->
+<path fill="white" d="M0 472 C105 449 205 466 302 488 C407 511 534 506 647 489 C765 471 865 515 1000 588 L1000 667 L0 667 Z"/>
+<!-- Preserve the bivvy and the rod pod/rods from the photograph. -->
+<path fill="black" d="M0 350 L166 350 L198 455 L168 535 L0 545 Z"/>
+<path fill="black" d="M300 425 L642 425 L680 525 L625 578 L354 560 L285 493 Z"/>
 </mask></defs>
 <rect width="1000" height="667" fill="white" mask="url(#floor)"/>
 </svg>
