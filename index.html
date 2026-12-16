@@ -369,6 +369,7 @@ $('#quickAddLake').addEventListener('click',()=>$('#addFishery').click());
 window.addEventListener('cft:lake-renamed',renderLakeSelector);
 window.addEventListener('cft:newgame',renderLakeSelector);
 window.addEventListener('cft:lake-changed',e=>{save();const next=e.detail&&e.detail.lakeId||(window.CFTSiteLakeRegistry&&window.CFTSiteLakeRegistry.getActive()?.lake.id);if(!next||next===activeLakeId){renderLakeSelector();return;}activeLakeId=next;constructionKey='cft_construction_lake_'+activeLakeId;resetConstructionState();load();$('.name').textContent=fisheryName;$('#ownedCount').textContent=fisheryCount;updatePegs();drawVertices();drawDepth();if($('#groundOverlay'))$('#groundOverlay').className='ground-overlay '+ground;if($('#groundTitle'))$('#groundTitle').textContent='';document.querySelectorAll('#groundChoices .ground').forEach(x=>x.classList.toggle('active',x.dataset.ground===ground));renderLakeSelector();showToast('Switched to '+fisheryName)});
+window.addEventListener('cft:history-restored',()=>{const active=window.CFTSiteLakeRegistry?.getActive();if(active&&active.lake.id!==activeLakeId){activeLakeId=active.lake.id;constructionKey='cft_construction_lake_'+activeLakeId;}load();$('.name').textContent=fisheryName;$('#ownedCount').textContent=fisheryCount;updatePegs();drawVertices();drawDepth();if($('#groundOverlay'))$('#groundOverlay').className='ground-overlay '+ground;document.querySelectorAll('#groundChoices .ground').forEach(x=>x.classList.toggle('active',x.dataset.ground===ground));renderLakeSelector();});
 window.addEventListener('cft:lake-outline-finished',e=>{const pts=e.detail&&Array.isArray(e.detail.vertices)?e.detail.vertices:[];if(pts.length<3)return;vertices=pts.map(p=>[+p[0],+p[1]]);pegs=[];selected=0;depthMarks=[];depthGrid=Array.from({length:32},()=>Array(40).fill(null));drawVertices();updatePegs();drawDepth();save();$('#toolHint').textContent='Lake outline connected. Open Depths, choose a depth band and paint inside the lake. Your depth grid now follows this new shoreline.';});
   resetConstructionState();load();if(vertices.length>=3)normalisePegsToBank();$('.name').textContent=fisheryName;$('#ownedCount').textContent=fisheryCount;renderLakeSelector();if(catchCount){$('#walkNote').textContent='Session log: '+catchCount+' catch'+(catchCount===1?'':'es')+' recorded in this prototype. Your previous session has been restored.'}updatePegs();drawVertices();drawDepth();if($('#groundOverlay'))$('#groundOverlay').className='ground-overlay '+ground;if($('#groundTitle'))$('#groundTitle').textContent='';document.querySelectorAll('#groundChoices .ground').forEach(x=>x.classList.toggle('active',x.dataset.ground===ground));
 window.CFTApplyLakeLayout=function(style){
@@ -448,6 +449,7 @@ $('#opsAdvance').addEventListener('click',()=>{let swims=document.querySelectorA
 window.CFTSiteFinance={getSummary(){const f=finance()||ensureFinance();return {cash:f.cash,lifetimeIncome:f.lifetimeIncome||0,lifetimeCosts:f.lifetimeCosts||0,lastTransaction:f.lastTransaction||'',updatedAt:f.updatedAt||null}}};
 window.addEventListener('cft:newgame',()=>{try{const n=JSON.parse(localStorage.getItem('cft_newgame')||'null');if(n&&n.version===2&&Number.isFinite(n.cash)){localStorage.setItem(financeKey(),JSON.stringify({version:1,cash:n.cash,lifetimeIncome:0,lifetimeCosts:0,lastTransaction:'New fishery opening balance',updatedAt:new Date().toISOString()}));}}catch(_){}load();persist();render()});
 window.addEventListener('cft:lake-changed',()=>{load();render()});
+window.addEventListener('cft:history-restored',()=>{load();render()});
 load();render();
 })();
 </script>
@@ -493,6 +495,7 @@ $('#opsAdvance').addEventListener('click',()=>{setTimeout(()=>{let after=null;tr
 $('#opsStockBtn').addEventListener('click',()=>setTimeout(()=>{syncFromOps();render()},0));
 window.addEventListener('cft:newgame',()=>{key=stockKey();region='uk';fish=[];load();$('#stockRegion').value=region;syncFromOps();render()});
 window.addEventListener('cft:lake-changed',()=>{key=stockKey();fish=[];region='uk';load();$('#stockRegion').value=region;syncFromOps();render()});
+window.addEventListener('cft:history-restored',()=>{key=stockKey();fish=[];region='uk';load();$('#stockRegion').value=region;syncFromOps();render()});
 load();$('#stockRegion').value=region;syncFromOps();render();
 })();
 </script>
@@ -639,6 +642,7 @@ load();$('#stockRegion').value=region;syncFromOps();render();
    $('#toolHint').textContent='Empty starting land. Choose Shape to begin marking the lake shoreline, then use the landscaping tools to place trees, shrubs, reeds and paths.';
  });
  window.addEventListener('cft:lake-changed',()=>{switchLandscapeSave();draw()});
+ window.addEventListener('cft:history-restored',()=>{switchLandscapeSave();draw()});
  draw();applyView();
  try{const ng=JSON.parse(localStorage.getItem('cft_newgame')||'null');if(ng&&ng.version===2)window.dispatchEvent(new CustomEvent('cft:newgame',{detail:{plot:ng.plot,vertices:ng.plotBoundary||[],restore:true}}))}catch(_){}
 })();
@@ -814,11 +818,11 @@ const snapshot=()=>{const out={};for(let i=0;i<localStorage.length;i++){const k=
 const restore=data=>{const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&((k.startsWith('cft_')||k==='cft10')&&k!==KEY))keys.push(k)}keys.forEach(k=>localStorage.removeItem(k));Object.entries(data||{}).forEach(([k,v])=>localStorage.setItem(k,v))};
 const refresh=()=>{const h=read();document.querySelectorAll('[data-cft-history]').forEach(b=>b.disabled=b.dataset.cftHistory==='undo'?!h.undo.length:!h.redo.length)};
 const record=()=>{const h=read();h.undo.push(snapshot());if(h.undo.length>MAX)h.undo.shift();h.redo=[];write(h);refresh()};
-const travel=kind=>{const h=read(),from=kind==='undo'?'undo':'redo',to=kind==='undo'?'redo':'undo';if(!h[from].length)return;h[to].push(snapshot());if(h[to].length>MAX)h[to].shift();const state=h[from].pop();write(h);restore(state);location.reload()};
+const travel=kind=>{const h=read(),from=kind==='undo'?'undo':'redo',to=kind==='undo'?'redo':'undo';if(!h[from].length)return;h[to].push(snapshot());if(h[to].length>MAX)h[to].shift();const state=h[from].pop();write(h);restore(state);window.dispatchEvent(new CustomEvent('cft:history-restored',{detail:{kind}}));refresh()};
 const controls=document.createElement('div');controls.id='cftHistoryControls';controls.style.cssText='display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:0 12px 9px';
 controls.innerHTML='<button id="cftUndo" class="btn" type="button" data-cft-history="undo" disabled>↶ Undo</button><button id="cftRedo" class="btn" type="button" data-cft-history="redo" disabled>↷ Redo</button><span style="font-size:11px;color:#bdc9bb">Undo / redo your latest design changes</span>';
 const mapTools=document.getElementById('mapTools');if(mapTools)mapTools.before(controls);
-controls.addEventListener('click',e=>{const b=e.target.closest('[data-cft-history]');if(b)travel(b.dataset.cftHistory)});
+controls.addEventListener('click',e=>{const b=e.target.closest('[data-cft-history]');if(b){e.preventDefault();e.stopPropagation();travel(b.dataset.cftHistory)}});
 const actionSelector='#groundChoices button,#applyLakeLayout,#mapReset,#removePeg';
 document.addEventListener('click',e=>{if(e.target.closest('[data-cft-history]'))return;if(e.target.closest(actionSelector))record()},true);
 let pointerRecorded=false;
