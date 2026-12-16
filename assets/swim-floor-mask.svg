@@ -1,11 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="667" viewBox="0 0 1000 667">
-<defs><mask id="floor" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="667">
-<rect width="1000" height="667" fill="black"/>
-<!-- Restrict the resurfacing to the near-bank foreground; keep the lake and far bank untouched. -->
-<path fill="white" d="M0 472 C105 449 205 466 302 488 C407 511 534 506 647 489 C765 471 865 515 1000 588 L1000 667 L0 667 Z"/>
-<!-- Preserve the bivvy and the rod pod/rods from the photograph. -->
-<path fill="black" d="M0 350 L166 350 L198 455 L168 535 L0 545 Z"/>
-<path fill="black" d="M300 425 L642 425 L680 525 L625 578 L354 560 L285 493 Z"/>
-</mask></defs>
+<defs>
+  <mask id="floor" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="667">
+    <rect width="1000" height="667" fill="black"/>
+    <!-- Only the near-bank gravel apron: keep the lake, far bank and mid-ground clear. -->
+    <path fill="white" d="M0 565 C115 540 225 548 330 565 C445 585 560 574 675 558 C790 543 900 570 1000 610 L1000 667 L0 667 Z"/>
+    <!-- Equipment silhouettes remain photographic and unpainted. -->
+    <path fill="black" d="M0 420 L155 420 L178 505 L160 570 L0 585 Z"/>
+    <path fill="black" d="M300 485 L635 485 L670 565 L620 610 L360 600 L285 540 Z"/>
+  </mask>
+</defs>
 <rect width="1000" height="667" fill="white" mask="url(#floor)"/>
 </svg>
