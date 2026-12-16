@@ -64,6 +64,9 @@ const server=http.createServer((req,res)=>{
   if(overflow)failures.push(label+' horizontal page overflow');
   await page.locator('.nav [data-go="swims"]').click();
   await page.locator('#groundChoices [data-ground="grass"]').click();
+  const material=await page.locator('#groundOverlay').getAttribute('data-material');
+  const pressed=await page.locator('#groundChoices [data-ground="grass"]').getAttribute('aria-pressed');
+  if(material!=='grass'||pressed!=='true')failures.push(label+' live flooring state did not update');
   const platform=await page.locator('#groundOverlay').boundingBox();
   const scene=await page.locator('.scene').boundingBox();
   if(!platform||!scene||platform.width>=scene.width*.9)failures.push(label+' swim finish still spans almost the entire scene');
