@@ -6,9 +6,9 @@ Review roles: player/angler, game designer/product owner, visual/art director, m
 
 ## Executive assessment
 
-**Not ready for an external/player playtest yet.** The latest Playtest smoke and Playtest validation workflows both pass on commit `c48bd19850bf58f4237c15ffa1ed32d07dae0903`:
-- Smoke run `50116359213`: success.
-- Validation run `50116359182`: success.
+**Not ready for an external/player playtest yet.** The latest Playtest smoke and Playtest validation workflows both pass on commit `2e36a28e589ab52fcea9e3f497b9fd438744e74d`:
+- Smoke run `50118098264`: success.
+- Validation run `50118098338`: success.
 - HTML and inline JavaScript parsing passes.
 - Desktop, tablet and iPhone-sized Chromium profiles pass, including page-error, console-error and broken-image checks.
 
@@ -100,6 +100,16 @@ The browser tests are not physical iPhone Safari or iPad Safari acceptance. No e
 - Physical Safari remains untested. Real-device acceptance must cover touch targets, page scrolling after lower-panel actions, pointer capture/cancellation, accidental browser gestures, zoom/pan and recovery from mistakes.
 - The app must not be declared playtest-ready from responsive Chromium profiles alone.
 
+### Starter-lake role differentiation
+
+The three starter waters now have mechanically distinct first-pass booking economics rather than only different names:
+- **Day-ticket water:** public bookings, £18 per angler, moderate demand.
+- **Specimen lake:** specialist bookings, £30 per angler, lower demand but premium pricing.
+- **Match lake:** match angler entries, £15 per angler, high demand/occupancy.
+- Reputation modifies the demand forecast; the same forecast function drives the player UI and the day-advance income calculation.
+- Four-swim test forecast at default reputation: day-ticket 3 bookings / £54, specimen 2 / £60, match 4 / £60.
+- Starter descriptions now match the actual economic role. The values are initial prototype tuning, not yet balanced.
+
 ### Gameplay and retention
 - Three starting waters (day-ticket, specimen and match) provide a stronger structure than a single-lake prototype.
 - Current tests cover stocking/cash deduction, day progression, oxygen display and the three-water start. They do not prove a balanced, compelling management loop.
@@ -125,7 +135,7 @@ Automated tests prove that four presets create distinct shoreline geometry and v
 
 ## Remaining priority work
 
-1. Extend undo/redo coverage to shoreline and depth editing, including empty-state restoration and lake switching. Bank, lake-bed, landscaping and swim placement now have coverage.
+1. Tune and deepen the three lake roles: add match-day scheduling, role-specific stocking targets and capacity trade-offs; validate actual daily revenue with real swim counts. Current prices/demand are first-pass prototype values.
 2. Verify shoreline edits and clears keep swims, depth, bank finishes, lake-bed materials and habitat aligned.
 3. Add undo/redo coverage for bank and lake-bed edit operations, including empty-state restoration and lake switching.
 4. Review the complete construction journey from the player's perspective and assess naturalness of generated lakes, clarity of tools and recovery from mistakes.
@@ -151,5 +161,5 @@ Do not merge this branch, replace the live build or invite an external player un
 - Bank Erase player feedback: `cb9fc7e2`, `2641a856`
 - Lake-bed Erase correction and test: `ea94e653`, `672cb4a4`
 - Lake-bed curved clipping correction and test: `0ebc41c7`, `252c9cb8`
-- Playtest smoke run: `50116359213` — success.
-- Playtest validation run: `50116359182` — success.
+- Playtest smoke run: `50118098264` — success.
+- Playtest validation run: `50118098338` — success.
