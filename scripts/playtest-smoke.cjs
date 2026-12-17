@@ -117,6 +117,17 @@ const server=http.createServer((req,res)=>{
   await page.locator('#startPlot').click();
   await page.waitForTimeout(180);
   if(!await page.locator('#mapArea').evaluate(el=>el.classList.contains('newgame-land')))failures.push(label+' new fishery did not open on an empty field');
+  // Clear must also work on a blank plot when only landscape objects exist.
+  await page.locator('#vegetationPalette [data-landscape="oak"]').click();
+  await page.locator('#mapSvg').scrollIntoViewIfNeeded();
+  const blankMapBox=await page.locator('#mapSvg').boundingBox();
+  await page.mouse.click(blankMapBox.x+blankMapBox.width*.05,blankMapBox.y+blankMapBox.height*.05);
+  const blankLandscapeBefore=await page.evaluate(()=>window.CFTGetLandscapeObjects?.().length||0);
+  if(blankLandscapeBefore!==1)failures.push(label+' could not place a landscape object on an empty starting plot');
+  page.once('dialog',dialog=>dialog.accept());await page.locator('#shoreClear').click();await page.waitForTimeout(60);
+  if(await page.evaluate(()=>window.CFTGetLandscapeObjects?.().length||0)!==0)failures.push(label+' clear did not remove landscape objects when shoreline had zero points');
+  await page.locator('#shoreUndo').click();await page.waitForTimeout(60);
+  if(await page.evaluate(()=>window.CFTGetLandscapeObjects?.().length||0)!==blankLandscapeBefore)failures.push(label+' undo did not restore landscape objects cleared from an empty shoreline');
   await page.locator('.nav [data-go="stock"]').click();
   if((await page.locator('#stockCount').textContent()).trim()!=='0')failures.push(label+' newly created lake should begin with zero carp');
   if((await page.locator('#stockBiomass').textContent()).trim()!=='0kg')failures.push(label+' newly created lake should begin with zero carp biomass');
