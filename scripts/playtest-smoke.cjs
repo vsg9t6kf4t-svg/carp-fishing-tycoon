@@ -319,6 +319,12 @@ const server=http.createServer((req,res)=>{
   if(!matchEventForecast||!matchEventForecast.isMatchDay||matchEventForecast.bookingLabel!=='Match event entries'||matchEventForecast.booked!==4||matchEventForecast.ticketPrice!==18||matchEventForecast.income!==72||matchEventForecast.scheduleText!=='Match event today')failures.push(label+' scheduled match-day forecast is incorrect: '+JSON.stringify(matchEventForecast));
   await page.locator('#lakeSelect').selectOption(firstLakeId);await page.waitForTimeout(100);
   await page.locator('.nav [data-go="stock"]').click();
+  const stockRoleCases=[{value:firstLakeId,label:'Day-ticket water',target:'1,600kg recommended biomass'},{label:'The Specimen Lake',target:'900kg recommended biomass'},{label:'The Match Lake',target:'2,000kg recommended biomass'}];
+  for(const stockRole of stockRoleCases){await page.locator('#lakeSelect').selectOption(stockRole.value||{label:stockRole.label});await page.waitForTimeout(120);const guide=await page.locator('#stockCapacityGuide').textContent();if(!guide?.includes(stockRole.target))failures.push(label+' '+stockRole.label+' stock capacity guidance is incorrect: '+guide);}
+  await page.locator('#stockAddCount').fill('10');await page.locator('#stockAddWeight').fill('20');await page.waitForTimeout(50);
+  const stockingPreview=await page.locator('#stockAddPreview').textContent();
+  if(!stockingPreview?.includes('90.7kg added')||!stockingPreview.includes('Estimated cost £330'))failures.push(label+' stocking preview does not calculate added biomass and cost correctly: '+stockingPreview);
+  await page.locator('#stockAddCount').fill('1');await page.locator('#stockAddWeight').fill('5');await page.waitForTimeout(50);
   await page.locator('#lakeSelect').selectOption({label:'The Specimen Lake'});
   await page.waitForTimeout(100);
   if((await page.locator('#stockCount').textContent()).trim()!=='0')failures.push(label+' specimen lake should have an independent empty stock record');
