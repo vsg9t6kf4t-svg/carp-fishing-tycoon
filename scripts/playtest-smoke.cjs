@@ -78,12 +78,12 @@ const server=http.createServer((req,res)=>{
    const target=await page.evaluate(()=>{
     const svg=document.querySelector('#depthSvg'),shore=document.querySelector('#shoreline'),id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;
     if(!svg||!shore||!id)return null;
-    const key='cft_construction_lake_'+id,stored=JSON.parse(localStorage.getItem(key)||'{}'),grid=stored.depthGrid||[];
-    const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',shore.getAttribute('d')||'');
+    const key='cft_construction_lake_'+id,stored=JSON.parse(localStorage.getItem(key)||'{}'),grid=stored.depthGrid||[],vertices=window.CFTGetConstructionState?.().vertices||[];
+    const inside=(x,y)=>{let yes=false;for(let i=0,j=vertices.length-1;i<vertices.length;j=i++){const [xi,yi]=vertices[i],[xj,yj]=vertices[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)yes=!yes}return yes};
     const candidates=[];
     for(let gy=0;gy<32;gy++)for(let gx=0;gx<40;gx++){
      const x=(gx+.5)*25,y=(gy+.5)*(810/32);
-     if((grid[gy]?.[gx]??null)===null&&path.isPointInFill(new DOMPoint(x,y))){
+     if((grid[gy]?.[gx]??null)===null&&inside(x,y)){
       const pt=svg.createSVGPoint();pt.x=x;pt.y=y;const screen=pt.matrixTransform(svg.getScreenCTM());candidates.push({x:screen.x,y:screen.y,gx,gy});
      }
     }
@@ -96,13 +96,14 @@ const server=http.createServer((req,res)=>{
    if(!stored.some(v=>Math.abs(Number(v)-Number(value))<0.001))failures.push(label+' selecting '+value+'m did not write that exact depth into the saved grid');
   }
   const depthClipAudit=await page.evaluate(()=>{
-   const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,grid=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}').depthGrid||[],shore=document.querySelector('#shoreline');
-   const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',shore?.getAttribute('d')||'');
+   const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,grid=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}').depthGrid||[],shore=document.querySelector('#shoreline'),vertices=window.CFTGetConstructionState?.().vertices||[];
+   const inside=(x,y)=>{let yes=false;for(let i=0,j=vertices.length-1;i<vertices.length;j=i++){const [xi,yi]=vertices[i],[xj,yj]=vertices[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)yes=!yes}return yes};
    let painted=0,outside=[];
-   for(let gy=0;gy<32;gy++)for(let gx=0;gx<40;gx++)if(grid[gy]?.[gx]!==null&&grid[gy]?.[gx]!==undefined){painted++;const x=(gx+.5)*25,y=(gy+.5)*(810/32);if(!path.isPointInFill(new DOMPoint(x,y)))outside.push({gx,gy,value:grid[gy][gx]})}
-   return{painted,outside};
+   for(let gy=0;gy<32;gy++)for(let gx=0;gx<40;gx++)if(grid[gy]?.[gx]!==null&&grid[gy]?.[gx]!==undefined){painted++;const x=(gx+.5)*25,y=(gy+.5)*(810/32);if(!inside(x,y))outside.push({gx,gy,value:grid[gy][gx]})}
+   const clip=document.querySelector('#depthWaterClip path');
+   return{painted,outside,paintClip:document.querySelector('#depthPaint')?.getAttribute('clip-path'),clipMatchesShore:!!clip&&clip.getAttribute('d')===(shore?.getAttribute('d')||'')};
   });
-  if(!depthClipAudit.painted||depthClipAudit.outside.length)failures.push(label+' depth grid contains cells outside the shoreline: '+JSON.stringify(depthClipAudit));
+  if(!depthClipAudit.painted||depthClipAudit.outside.length||depthClipAudit.paintClip!=='url(#depthWaterClip)'||!depthClipAudit.clipMatchesShore)failures.push(label+' depth grid or rendered clip is not constrained to the shoreline: '+JSON.stringify(depthClipAudit));
   await page.locator('.nav [data-go="map"]').click();
   const view=page.locator('#toggleLakeView');
   if(await view.count()!==1)failures.push(label+' finished-lake view control is missing');
