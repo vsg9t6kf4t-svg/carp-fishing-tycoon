@@ -73,6 +73,8 @@ const server=http.createServer((req,res)=>{
   await page.waitForFunction(()=>document.querySelector('#depth')?.classList.contains('active'));
   const depthChoices=['1.0','2.0','5.0','6.5'];
   for(const value of depthChoices){
+   await page.locator('#depthTools [data-depth="'+value+'"]').click();
+   await page.locator('#depthSvg').scrollIntoViewIfNeeded();
    const target=await page.evaluate(()=>{
     const svg=document.querySelector('#depthSvg'),shore=document.querySelector('#shoreline'),id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;
     if(!svg||!shore||!id)return null;
@@ -88,7 +90,6 @@ const server=http.createServer((req,res)=>{
     return candidates.sort((a,b)=>Math.hypot(a.x-innerWidth/2,a.y-innerHeight/2)-Math.hypot(b.x-innerWidth/2,b.y-innerHeight/2))[0]||null;
    });
    if(!target){failures.push(label+' could not find an unpainted depth cell inside the water for '+value+'m');break;}
-   await page.locator('#depthTools [data-depth="'+value+'"]').click();
    await page.mouse.click(target.x,target.y);
    await page.waitForTimeout(80);
    const stored=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,d=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}');return(d.depthGrid||[]).flat().filter(v=>v!==null)});
