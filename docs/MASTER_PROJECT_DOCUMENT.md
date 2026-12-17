@@ -220,16 +220,15 @@ Repository: `vsg9t6kf4t-svg/carp-fishing-tycoon`
 ### PR #2
 - Title: **Fix mobile lake construction and habitat placement**
 - Branch: `fix/mobile-editor-feedback-2026-12-17`
-- Latest fully tested code/test head: `252c9cb8fc41d3dab1c1329495f6085ebcdcbdc8`
-- New per-lake lake-bed persistence regression test added in `1a983338f7a080e51e5fa5f0882adbd230ecd0ec`; CI for that test is pending.
+- Latest tested code/test head: `e8c9579458316c02698d3f008bc354d287ab9907`.
 - State: open, draft; not merged or deployed.
 - Base: `main`.
 
 ### Latest validation status — 17 December 2026
 
-Both current GitHub Actions workflows pass on commit `252c9cb8fc41d3dab1c1329495f6085ebcdcbdc8`:
-- Playtest smoke run `50109629938`: **success**.
-- Playtest validation run `50109630114`: **success**.
+Both current GitHub Actions workflows pass on commit `e8c9579458316c02698d3f008bc354d287ab9907`:
+- Playtest smoke run `50110581484`: **success**.
+- Playtest validation run `50110581503`: **success**.
 - HTML and inline JavaScript validation passes.
 - Desktop, tablet and iPhone-sized Chromium suites pass with page-error, console-error and broken-image checks.
 - Physical iPhone Safari and iPad Safari have not yet been tested. These automated profiles are not a substitute.
@@ -246,7 +245,7 @@ Both current GitHub Actions workflows pass on commit `252c9cb8fc41d3dab1c1329495
 
 ### Immediate priorities
 
-1. Validate the newly added per-lake lake-bed persistence test: paint a material in one lake, switch to the specimen lake, prove it remains empty there, then switch back and prove the original material is restored.
+1. Verify undo/redo and reset interactions for bank and lake-bed edits, including empty-state restoration and lake switching.
 2. Verify shoreline edits and resets keep all dependent layers aligned: swims, depth, bank finishes, lake-bed materials and habitat.
 3. Extend undo/redo coverage to bank and lake-bed edits, including empty-state restoration and lake switching.
 4. Review bank and lake-bed mode feedback on a physical touch device; test scroll position, pointer cancellation and accidental gestures.
