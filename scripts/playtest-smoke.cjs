@@ -127,6 +127,15 @@ const server=http.createServer((req,res)=>{
    const undoBox=await page.locator('#mapSvg').boundingBox();
    if(undoBox)await page.mouse.click(undoBox.x+undoBox.width*.30,undoBox.y+undoBox.height*.70);
    await page.waitForTimeout(120);
+   const beforeFingerStroke=await page.evaluate(()=>window.CFTGetConstructionState?.().vertices.length||0);
+   const strokeBox=await page.locator('#mapSvg').boundingBox();
+   if(strokeBox){const sx=strokeBox.x+strokeBox.width*.36,sy=strokeBox.y+strokeBox.height*.42;await page.mouse.move(sx,sy);await page.mouse.down();await page.mouse.move(sx+strokeBox.width*.25,sy+strokeBox.height*.08,{steps:12});await page.mouse.up();await page.waitForTimeout(80);}
+   const afterFingerStroke=await page.evaluate(()=>window.CFTGetConstructionState?.().vertices.length||0);
+   if(afterFingerStroke<=beforeFingerStroke+1)failures.push(label+' shoreline drag did not create a continuous multi-point stroke');
+   await page.locator('#shoreUndo').click();
+   await page.waitForTimeout(80);
+   const afterFingerUndo=await page.evaluate(()=>window.CFTGetConstructionState?.().vertices.length||0);
+   if(afterFingerUndo!==beforeFingerStroke)failures.push(label+' one undo did not reverse the entire shoreline drag gesture ('+beforeFingerStroke+' -> '+afterFingerStroke+' -> '+afterFingerUndo+')');
    const verticesBeforeLakeSwitch=await page.evaluate(()=>window.CFTGetConstructionState?.().vertices.length||0);
    await page.locator('#lakeSelect').selectOption({label:'The Specimen Lake'});
    await page.waitForTimeout(100);
