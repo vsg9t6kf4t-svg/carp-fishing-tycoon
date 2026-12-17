@@ -414,8 +414,9 @@ const server=http.createServer((req,res)=>{
    const pegAnchorBefore=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,d=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}'),p=(d.pegs||[]).slice(-1)[0];return p?{...p}:null});
    const verticesBeforePegAnchor=await page.evaluate(()=>window.CFTGetConstructionState?.().vertices||[]);
    await page.locator('#mapTools [data-tool="shape"]').click();
+   await page.evaluate(()=>{document.documentElement.style.scrollBehavior='auto'});
    await page.locator('#mapSvg').scrollIntoViewIfNeeded();
-   await page.evaluate(()=>{document.documentElement.style.scrollBehavior='auto';window.scrollTo(0,0)});
+   // Do not reset the page to scrollTop 0 after bringing the map into view.
    await page.waitForFunction(()=>{const r=document.querySelector('#mapSvg').getBoundingClientRect();return r.width>100&&r.height>100&&r.top>=0&&r.bottom<=window.innerHeight});
    const vertexDragTarget=await page.evaluate(()=>{const svg=document.querySelector('#mapSvg'),v=window.CFTGetConstructionState?.().vertices||[];if(!svg||v.length<3)return null;const x=v[0][0],y=v[0][1],cx=v.reduce((n,p)=>n+p[0],0)/v.length,cy=v.reduce((n,p)=>n+p[1],0)/v.length,pt=(a,b)=>{const p=svg.createSVGPoint();p.x=a;p.y=b;const q=p.matrixTransform(svg.getScreenCTM());return{x:q.x,y:q.y}};return{start:pt(x,y),end:pt(x-60,y-45)}});
    if(vertexDragTarget){await page.mouse.move(vertexDragTarget.start.x,vertexDragTarget.start.y);await page.mouse.down();await page.mouse.move(vertexDragTarget.end.x,vertexDragTarget.end.y,{steps:8});await page.mouse.up();await page.waitForTimeout(100);}
