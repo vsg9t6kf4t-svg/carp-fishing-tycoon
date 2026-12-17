@@ -399,3 +399,26 @@ A review found that the new ecology assertions selected the first matching lake 
 The daily organic-load calculation was also refined to avoid counting the same feed action twice: feed adds organic load when the player feeds; daily breakdown/biomass inputs then update it during day close.
 
 A fresh pair of browser workflows has been triggered against commit `c994457`. They must complete successfully before the ecology feature is accepted. If they still fail, inspect the failing browser assertions individually rather than weakening or removing regression coverage. Physical iPhone Safari remains a separate acceptance gate.
+
+
+## 17. Individual carp condition milestone — 17 December 2026
+
+The previous ecology milestone is now covered by a successful pair of automated workflows on commit `b763893`:
+- Playtest smoke tests: passed across desktop, tablet and iPhone-sized Chromium.
+- Playtest validation: HTML/inline-JavaScript validation and desktop/tablet/iPhone responsive browser checks passed.
+- These are automated browser profiles, not a physical iPhone Safari acceptance test.
+
+The next management layer has been implemented on the draft branch:
+- Each individual carp now has a persistent condition score from 0–100. New fish receive a varied starting condition; existing saved fish without the field migrate safely to a neutral default.
+- End-of-day oxygen, water quality and organic load influence condition. Poor water causes deterioration; sustained healthy conditions permit gradual recovery.
+- Individual condition also influences how growth is distributed between fish, while the existing aggregate lake growth model remains the controlling total.
+- The stock list now displays condition and a plain-language status (Good, Fair, Poor or Critical).
+- No mortality or disease has been added yet. Those mechanics remain gated on condition behaviour and player feedback being reliable.
+
+Regression coverage added:
+- Condition values persist and remain within 0–100.
+- A controlled poor-water day must reduce individual condition.
+- A controlled healthy-water day must allow condition recovery.
+- The stock list must display condition.
+
+The condition implementation and new regression assertions are committed to PR #2 in commits `281846e` and `586f29b`. Fresh workflows must pass on the latest branch head before this milestone is accepted. Keep PR #2 draft, unmerged and unpublished. Physical iPhone/iPad Safari testing remains outstanding.
