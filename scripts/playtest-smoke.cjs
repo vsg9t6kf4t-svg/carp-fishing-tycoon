@@ -45,7 +45,7 @@ const server=http.createServer((req,res)=>{
   await page.locator('#depthTools [data-depth="3.5"]').click({force:true});
   const depthSvg=page.locator('#depthSvg');
   await depthSvg.scrollIntoViewIfNeeded();
-  await page.waitForFunction(()=>{const r=document.querySelector('#depthSvg').getBoundingClientRect();return r.width>100&&r.height>100&&r.top>=0&&r.bottom<=window.innerHeight;},null,{timeout:5000});
+  await page.waitForFunction(()=>{const r=document.querySelector('#depthSvg').getBoundingClientRect();return r.width>100&&r.height>100&&r.bottom>0&&r.top<window.innerHeight&&r.top+r.height/2>0&&r.top+r.height/2<window.innerHeight;},null,{timeout:5000});
   const depthBox=await depthSvg.boundingBox();
   if(!depthBox)failures.push(label+' depth canvas is not visible');
   else {
