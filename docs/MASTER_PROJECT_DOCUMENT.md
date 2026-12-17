@@ -220,7 +220,7 @@ Repository: `vsg9t6kf4t-svg/carp-fishing-tycoon`
 ### PR #2
 - Title: **Fix mobile lake construction and habitat placement**
 - Branch: `fix/mobile-editor-feedback-2026-12-17`
-- Current tested head: `252c9cb8fc41d3dab1c1329495f6085ebcdcbdc8`
+- Latest fully tested code/test head: `252c9cb8fc41d3dab1c1329495f6085ebcdcbdc8`\n- New per-lake lake-bed persistence regression test added in `1a983338f7a080e51e5fa5f0882adbd230ecd0ec`; CI for that test is pending.
 - State: open, draft; not merged or deployed.
 - Base: `main`.
 
@@ -245,7 +245,7 @@ Both current GitHub Actions workflows pass on commit `252c9cb8fc41d3dab1c1329495
 
 ### Immediate priorities
 
-1. Add per-lake lake-bed persistence tests: paint a material in one lake, switch away and back, and prove no material leaks into another lake.
+1. Validate the newly added per-lake lake-bed persistence test: paint a material in one lake, switch to the specimen lake, prove it remains empty there, then switch back and prove the original material is restored.
 2. Verify shoreline edits and resets keep all dependent layers aligned: swims, depth, bank finishes, lake-bed materials and habitat.
 3. Extend undo/redo coverage to bank and lake-bed edits, including empty-state restoration and lake switching.
 4. Review bank and lake-bed mode feedback on a physical touch device; test scroll position, pointer cancellation and accidental gestures.
