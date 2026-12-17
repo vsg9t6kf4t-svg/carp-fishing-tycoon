@@ -1,14 +1,14 @@
 # Carp Fishing Tycoon — Independent Quality Audit
 Date: 17 December 2026
 Branch: `fix/mobile-editor-feedback-2026-12-17`
-Latest fully tested code/test commit: `ed3e59bab005cebe3cd799744f45a29094e844db`\nNew per-lake lake-bed persistence regression test added in `1a983338f7a080e51e5fa5f0882adbd230ecd0ec`; validation is pending.
+Latest fully tested code/test commit: `e39a5b0d90a82c988f88515ae3ce7b656299ac27`\nNew per-lake lake-bed persistence regression test added in `1a983338f7a080e51e5fa5f0882adbd230ecd0ec`; validation is pending.
 Review roles: player/angler, game designer/product owner, visual/art director, mobile UX, developer/architect, independent QA/release reviewer.
 
 ## Executive assessment
 
-**Not ready for an external/player playtest yet.** The latest Playtest smoke and Playtest validation workflows both pass on commit `ed3e59bab005cebe3cd799744f45a29094e844db`:
-- Smoke run `50142977544`: success.
-- Validation run `50142977610`: success.
+**Not ready for an external/player playtest yet.** The latest Playtest smoke and Playtest validation workflows both pass on commit `e39a5b0d90a82c988f88515ae3ce7b656299ac27`:
+- Smoke run `50144578606`: success.
+- Validation run `50144578671`: success.
 - HTML and inline JavaScript parsing passes.
 - Desktop, tablet and iPhone-sized Chromium profiles pass, including page-error, console-error and broken-image checks.
 
@@ -40,6 +40,21 @@ The browser tests are not physical iPhone Safari or iPad Safari acceptance. No e
 - **Regression:** the smoke test audits all saved bank cells against the active polygon and 48-unit margin, then verifies the number of rendered cells equals the number of valid saved cells.
 - **Evidence:** implementation commits `f49ee03a13f24fd054f840fbceaf4a4aa05d8532` and `ed3e59bab005cebe3cd799744f45a29094e844db`; regression test commit `33177a491bc77fcd271330c55edcf7673017e114`. Smoke run `50142977544` and validation run `50142977610` both pass.
 - **Remaining limitation:** the automated check validates the active geometry and render state in Chromium. Physical Safari testing and a dedicated manual vertex-drag review are still required.
+
+### 4. Swim anchor movement, persistence and Shoreline Undo
+
+- **Observed consistency defect:** construction load normalised saved swims back onto the current bank using `normalisePegsToBank()`, but did not persist the adjusted coordinates. The SVG showed the normalised position while localStorage retained the pre-normalised coordinate.
+- **Why the earlier Undo assertion failed:** Shoreline Undo restored the actual in-memory peg and outline snapshot correctly. The test had captured its baseline from stale localStorage, so it compared two different representations. This exposed a real persistence consistency defect, not a failure of the Shoreline Undo snapshot itself.
+- **Correction:** construction load now compares peg positions before and after bank normalisation and saves the construction state if normalisation changed any coordinates.
+- **Regression:** after global Redo, the test compares each saved peg coordinate with the rendered SVG transform. It then drags a real shoreline handle, verifies the swim moves and remains outside the water, and uses Shoreline Undo to verify the original vertices and swim position return.
+- **Evidence:** implementation commit `3ef33cc225f67756f3596b394f09a1d1b835fbe6`; parity and live drag/undo test commit `e39a5b0d90a82c988f88515ae3ce7b656299ac27`. Smoke run `50144578606` and validation run `50144578671` both pass.
+
+### 5. Stock capacity guidance after switching lakes
+
+- **Cause:** the stock subsystem reloaded the active lake's stock and rendered its list on `cft:lake-changed`, but did not recalculate the capacity guidance. The text therefore remained at the previous lake's role and recommended biomass.
+- **Correction:** call `updateStockPreview()` after new-game, lake-change and history-restore handlers have loaded/rendered the relevant stock.
+- **Regression:** the role test switches between day-ticket, specimen and match lakes and asserts each distinct biomass target is displayed.
+- **Evidence:** commit `20e0b9d192a7d202e812494e621bd823a28ba5b8`; smoke run `50144578606` and validation run `50144578671` pass on `e39a5b0`.
 
 ### 3. Shoreline Clear and Shoreline Undo across dependent layers
 
@@ -180,5 +195,5 @@ Do not merge this branch, replace the live build or invite an external player un
 - Bank Erase player feedback: `cb9fc7e2`, `2641a856`
 - Lake-bed Erase correction and test: `ea94e653`, `672cb4a4`
 - Lake-bed curved clipping correction and test: `0ebc41c7`, `252c9cb8`
-- Playtest smoke run: `50142977544` — success.
-- Playtest validation run: `50142977610` — success.
+- Playtest smoke run: `50144578606` — success.
+- Playtest validation run: `50144578671` — success.
