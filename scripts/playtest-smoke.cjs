@@ -389,7 +389,7 @@ const server=http.createServer((req,res)=>{
    await page.locator('.nav [data-go="map"]').click();
    if(await page.locator('#lakeBedPanel').getAttribute('data-enabled')!=='true')await page.locator('#lakeBedEnable').click();
    await page.locator('#lakeBedChoices [data-material="gravel"]').click();
-   await page.locator('#mapSvg').scrollIntoViewIfNeeded();await page.waitForTimeout(80);
+   await page.locator('#mapSvg').scrollIntoViewIfNeeded();await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(80);
    const perLakeMaterialTarget=await page.evaluate(()=>{
     const svg=document.querySelector('#mapSvg'),vertices=window.CFTGetConstructionState?.().vertices||[];
     if(!svg||vertices.length<3)return null;
