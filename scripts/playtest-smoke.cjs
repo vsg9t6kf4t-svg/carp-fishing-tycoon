@@ -158,7 +158,10 @@ const server=http.createServer((req,res)=>{
    if(await button.getAttribute('aria-pressed')!=='true')failures.push(label+' '+style+' preset button did not retain selected state');
    const visiblePreview=await page.evaluate(()=>['woodland','parkland','quarry','twin'].filter(s=>{const el=document.querySelector('#lakeStyle'+s[0].toUpperCase()+s.slice(1));return el&&getComputedStyle(el).display!=='none'}));
    if(visiblePreview.length!==1||visiblePreview[0]!==style)failures.push(label+' '+style+' selection shows the wrong concept preview: '+visiblePreview.join(','));
-   const result=await page.evaluate(style=>window.CFTApplyLakeLayout(style),style);
+   page.once('dialog',dialog=>dialog.accept());
+   await page.locator('#applyLakeLayout').click();
+   await page.waitForFunction(()=>document.querySelector('#lakeLayoutStatus')?.textContent.includes('applied:'));
+   const result=await page.evaluate(style=>{const state=window.CFTGetConstructionState?.()||{};return{style,swims:document.querySelectorAll('#pegs .peg').length,vertices:state.vertices?.length||0}},style);
    const audit=await page.evaluate(()=>{
     const state=window.CFTGetConstructionState?.()||{};
     const path=document.querySelector('#shoreline');
@@ -168,7 +171,7 @@ const server=http.createServer((req,res)=>{
     return{vertices:state.vertices||[],pegs,depth:(state.depthGrid||[]).flat().filter(v=>v!==null).length};
    });
    presetSignatures.push(JSON.stringify(audit.vertices));
-   if(result?.swims<5||audit.vertices.length<12)failures.push(label+' '+style+' preset generated incomplete geometry or too few swims');
+   if(result?.swims<5||result?.vertices<12||audit.vertices.length<12)failures.push(label+' '+style+' preset generated incomplete geometry or too few swims');
    if(audit.pegs.some(Boolean))failures.push(label+' '+style+' preset placed a swim inside the water');
    if(audit.depth!==0)failures.push(label+' '+style+' preset did not clear old depth painting');
   }
