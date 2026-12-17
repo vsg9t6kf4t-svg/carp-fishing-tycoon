@@ -874,7 +874,7 @@ const controls=document.createElement('div');controls.id='cftHistoryControls';co
 controls.innerHTML='<button id="cftUndo" class="btn" type="button" data-cft-history="undo" disabled>↶ Undo</button><button id="cftRedo" class="btn" type="button" data-cft-history="redo" disabled>↷ Redo</button><span style="font-size:11px;color:#bdc9bb">Undo / redo your latest design changes</span>';
 const mapTools=document.getElementById('mapTools');if(mapTools)mapTools.before(controls);
 controls.addEventListener('click',e=>{const b=e.target.closest('[data-cft-history]');if(b){e.preventDefault();e.stopPropagation();travel(b.dataset.cftHistory)}});
-const actionSelector='#groundChoices button,#applyLakeLayout,#mapReset,#removePeg,#bankAccessClear,#lakeBedClear,#bankPathFinish';
+const actionSelector='#groundChoices button,#applyLakeLayout,#mapReset,#removePeg,#shoreClear,#bankAccessClear,#lakeBedClear,#bankPathFinish';
 document.addEventListener('click',e=>{if(e.target.closest('[data-cft-history]'))return;if(e.target.closest(actionSelector))record()},true);
 let pointerRecorded=false;
 document.addEventListener('pointerdown',e=>{if(pointerRecorded)return;if(e.target.closest('#mapSvg,#depthSvg')){pointerRecorded=true;record()}},true);
