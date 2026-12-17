@@ -510,3 +510,7 @@ After the closeout documentation commits, PR #2 metadata reports `mergeable: fal
 
 ### Mergeability recheck — final state
 A subsequent fresh PR response reports `mergeable: true` (PR remains open and draft). The compare against current `main` still reports 3 commits behind; those main-only commits have not been individually reviewed in this closeout. Earlier `mergeable: false` was transient and is superseded. No merge/rebase was attempted.
+
+
+### Daytime task reconciliation — individual carp condition
+The accepted daytime task is implemented and covered by the passing smoke suite on code/test head `c8d844c`: per-fish condition persists (0–100), poor oxygen/water quality cause deterioration, healthy conditions allow recovery, and the stock list displays percentage plus Good/Fair/Poor/Critical status. Mortality and disease remain deferred. Ecological coefficients are prototype values and are not calibrated science.
