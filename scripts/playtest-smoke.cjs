@@ -31,6 +31,9 @@ const server=http.createServer((req,res)=>{
   if(initialPegAudit.some(Boolean))failures.push(label+' default swim markers start in the water');
   if(await page.locator('.nav [data-go="swims"],.nav [data-go="walk"]').count()!==0)failures.push(label+' decorative swim/walk tabs remain in navigation');
   if(await page.locator('#groundOverlay').count()!==0)failures.push(label+' obsolete artificial flooring overlay is still present');
+  // The Build shortcut must be exercised from the Build pane, not while its controls are hidden.
+  await page.locator('.nav [data-go="map"]').click({force:true});
+  await page.waitForFunction(()=>document.querySelector('#map')?.classList.contains('active'));
   await page.locator('#mapTools [data-tool="depth"]').click({force:true});
   await page.waitForFunction(()=>document.querySelector('#depth')?.classList.contains('active'));
   if(await page.locator('.nav button[data-go="depth"]').evaluate(b=>!b.classList.contains('active')))failures.push(label+' Build depth tool did not navigate to the Depths tab');
