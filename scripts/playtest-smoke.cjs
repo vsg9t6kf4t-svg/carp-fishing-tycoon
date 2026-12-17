@@ -326,6 +326,29 @@ const server=http.createServer((req,res)=>{
     if(depthArea){await page.mouse.move(depthArea.x+depthArea.width*.5,depthArea.y+depthArea.height*.5);await page.mouse.down();await page.mouse.move(depthArea.x+depthArea.width*.53,depthArea.y+depthArea.height*.52,{steps:5});await page.mouse.up();await page.waitForTimeout(120);if(await page.locator('#depthPaint rect').count()===0)failures.push(label+' depth painting failed on a newly created lake with a finished shoreline');}
    }
    const mainState=await page.evaluate(()=>window.CFTGetConstructionState?.());
+   // Lake-bed materials must be isolated per lake and restored when switching back.
+   await page.locator('.nav [data-go="map"]').click();
+   await page.locator('#lakeBedEnable').click();
+   await page.locator('#lakeBedChoices [data-material="gravel"]').click();
+   await page.locator('#mapSvg').scrollIntoViewIfNeeded();await page.waitForTimeout(80);
+   const perLakeMaterialTarget=await page.evaluate(()=>{
+    const svg=document.querySelector('#mapSvg'),vertices=window.CFTGetConstructionState?.().vertices||[];
+    if(!svg||vertices.length<3)return null;
+    const inside=(x,y)=>{let yes=false;for(let i=0,j=vertices.length-1;i<vertices.length;j=i++){const [xi,yi]=vertices[i],[xj,yj]=vertices[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)yes=!yes}return yes};
+    for(let y=0;y<32;y++)for(let x=0;x<40;x++){const px=(x+.5)*25,py=(y+.5)*(810/32);if(inside(px,py)){const p=svg.createSVGPoint();p.x=px;p.y=py;const q=p.matrixTransform(svg.getScreenCTM());return{x:q.x,y:q.y}}}
+    return null;
+   });
+   if(perLakeMaterialTarget)await page.mouse.click(perLakeMaterialTarget.x,perLakeMaterialTarget.y);
+   const firstLakeMaterials=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,g=JSON.parse(localStorage.getItem('cft_materials_lake_'+id)||'[]');return{lakeId:id,cells:g.flat().filter(Boolean).length,visible:document.querySelectorAll('#lakeBedLayer rect').length}});
+   if(firstLakeMaterials.cells<1||firstLakeMaterials.visible<1)failures.push(label+' could not save a lake-bed material on the first lake');
+   await page.locator('#lakeSelect').selectOption({label:'The Specimen Lake'});await page.waitForTimeout(120);
+   const specimenMaterials=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,g=JSON.parse(localStorage.getItem('cft_materials_lake_'+id)||'[]');return{lakeId:id,cells:g.flat().filter(Boolean).length,visible:document.querySelectorAll('#lakeBedLayer rect').length}});
+   if(specimenMaterials.cells||specimenMaterials.visible)failures.push(label+' lake-bed materials leaked into the specimen lake: '+JSON.stringify(specimenMaterials));
+   await page.locator('#lakeSelect').selectOption(firstLakeId);await page.waitForTimeout(120);
+   const restoredMaterials=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,g=JSON.parse(localStorage.getItem('cft_materials_lake_'+id)||'[]');return{lakeId:id,cells:g.flat().filter(Boolean).length,visible:document.querySelectorAll('#lakeBedLayer rect').length}});
+   if(restoredMaterials.cells!==firstLakeMaterials.cells||restoredMaterials.visible!==firstLakeMaterials.visible)failures.push(label+' first lake did not restore its own lake-bed materials: '+JSON.stringify({firstLakeMaterials,restoredMaterials}));
+   await page.locator('#lakeBedClear').click();
+   await page.locator('.nav [data-go="stock"]').click();
    await page.locator('#lakeSelect').selectOption({label:'The Specimen Lake'});await page.waitForTimeout(120);
    const specimenState=await page.evaluate(()=>window.CFTGetConstructionState?.());
    if((specimenState?.vertices||[]).length!==0)failures.push(label+' specimen lake inherited the main lake shoreline');
