@@ -44,8 +44,8 @@ const server=http.createServer((req,res)=>{
   await page.waitForFunction(()=>document.querySelector('#depth')?.classList.contains('active'));
   await page.locator('#depthTools [data-depth="3.5"]').click({force:true});
   const depthSvg=page.locator('#depthSvg');
-  await depthSvg.scrollIntoViewIfNeeded();
-  await page.waitForFunction(()=>{const r=document.querySelector('#depthSvg').getBoundingClientRect();return r.width>100&&r.height>100&&r.bottom>0&&r.top<window.innerHeight&&r.top+r.height/2>0&&r.top+r.height/2<window.innerHeight;},null,{timeout:5000});
+  await page.evaluate(()=>{const el=document.querySelector('#depthMap'),r=el.getBoundingClientRect();window.scrollTo(0,window.scrollY+r.top-(window.innerHeight-r.height)/2)});
+  await page.waitForTimeout(100);
   const depthBox=await depthSvg.boundingBox();
   if(!depthBox)failures.push(label+' depth canvas is not visible');
   else {
@@ -81,7 +81,7 @@ const server=http.createServer((req,res)=>{
   await page.locator('#bankPaintEnable').click();
   await page.locator('#mapSvg').scrollIntoViewIfNeeded();
    await page.waitForTimeout(80);
-  const bankTarget=await page.evaluate(()=>{const path=document.querySelector('#shoreline'),svg=document.querySelector('#mapSvg');if(!path||!svg)return null;const len=path.getTotalLength(),p=path.getPointAtLength(Math.min(2,len)),q=path.getPointAtLength(Math.min(8,len)),cx=(window.CFTGetConstructionState?.().vertices||[]).reduce((n,v)=>n+v[0],0)/Math.max(1,(window.CFTGetConstructionState?.().vertices||[]).length),cy=(window.CFTGetConstructionState?.().vertices||[]).reduce((n,v)=>n+v[1],0)/Math.max(1,(window.CFTGetConstructionState?.().vertices||[]).length);let dx=q.x-p.x,dy=q.y-p.y,n=Math.hypot(dx,dy)||1,nx=-dy/n,ny=dx/n;if(nx*(p.x-cx)+ny*(p.y-cy)<0){nx=-nx;ny=-ny}const pt=svg.createSVGPoint();pt.x=p.x+nx*18;pt.y=p.y+ny*18;const screen=pt.matrixTransform(svg.getScreenCTM());return{x:screen.x,y:screen.y}});
+  const bankTarget=await page.evaluate(()=>{const state=window.CFTGetConstructionState?.(),pts=state?.vertices||[],svg=document.querySelector('#mapSvg');if(pts.length<3||!svg)return null;const p=pts[0],q=pts[1],cx=pts.reduce((n,v)=>n+v[0],0)/pts.length,cy=pts.reduce((n,v)=>n+v[1],0)/pts.length,dx=q[0]-p[0],dy=q[1]-p[1],n=Math.hypot(dx,dy)||1;let nx=-dy/n,ny=dx/n;if(nx*(p[0]-cx)+ny*(p[1]-cy)<0){nx=-nx;ny=-ny}const pt=svg.createSVGPoint();pt.x=p[0]+nx*18;pt.y=p[1]+ny*18;const screen=pt.matrixTransform(svg.getScreenCTM());return{x:screen.x,y:screen.y}});
   await page.mouse.click(bankTarget.x,bankTarget.y);
   if(await page.locator('#bankAccessLayer rect').count()===0)failures.push(label+' bank finishing did not paint any bank cells');
   // Aquatic lilies belong in water; bank reeds and trees must not be planted in water.
