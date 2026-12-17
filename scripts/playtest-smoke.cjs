@@ -126,6 +126,8 @@ const server=http.createServer((req,res)=>{
   await page.locator('#startPlot').click();
   await page.waitForTimeout(180);
   if(!await page.locator('#mapArea').evaluate(el=>el.classList.contains('newgame-land')))failures.push(label+' new fishery did not open on an empty field');
+  await page.locator('.nav [data-go="map"]').click();
+  await page.locator('#shoreClear').scrollIntoViewIfNeeded();
   // Clear must also work on a blank plot when only landscape objects exist.
   await page.evaluate(()=>window.CFTSetLandscapeObjects?.([{type:'oak',x:50,y:50,rotation:0}]));
   const blankLandscapeBefore=await page.evaluate(()=>window.CFTGetLandscapeObjects?.().length||0);
