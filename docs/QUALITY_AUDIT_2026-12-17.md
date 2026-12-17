@@ -250,3 +250,7 @@ After the closeout documentation commits, PR #2 metadata reports `mergeable: fal
 
 ### Mergeability recheck — final state
 A subsequent fresh PR response reports `mergeable: true` (PR remains open and draft). The compare against current `main` still reports 3 commits behind; those main-only commits have not been individually reviewed in this closeout. Earlier `mergeable: false` was transient and is superseded. No merge/rebase was attempted.
+
+
+### Daytime accepted ecology task reconciliation
+The accepted 21:31 UTC task slice from the daytime run was persistent individual carp condition: poor oxygen/water quality reduces condition; stable conditions allow recovery; show percentage and Good/Fair/Poor/Critical status in the stock list; verify deterioration, recovery and persistence; defer mortality/disease. Current branch source confirms per-fish `condition` is persisted and bounded 0–100, stock rows show percentage and status bands, and the smoke suite explicitly forces poor-water deterioration, restores healthy conditions, checks recovery, checks display and water-quality/organic-load indicators. The latest passing smoke and validation jobs on code/test head `c8d844c` include this suite, so this daytime task is **complete and automated validation passed**. This does not validate ecological calibration; mortality and disease remain deferred as agreed.
