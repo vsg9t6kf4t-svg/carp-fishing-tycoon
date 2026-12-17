@@ -288,6 +288,12 @@ const server=http.createServer((req,res)=>{
   if(starterLakeOptions.length!==3)failures.push(label+' new fishery should start with exactly three lakes');
   if(!starterLakeOptions.some(n=>n.includes('Specimen'))||!starterLakeOptions.some(n=>n.includes('Match')))failures.push(label+' starter lakes do not include specimen and match waters');
   const firstLakeId=await page.locator('#lakeSelect').inputValue();
+  // The three starter lakes must have genuinely different booking economics, not just different names.
+  await page.locator('.nav [data-go="ops"]').click();
+  const roleCases=[{label:'The Day Ticket Water',role:'day-ticket',booked:3,price:18,income:54,copy:'Public day-ticket bookings'},{label:'The Specimen Lake',role:'specimen',booked:2,price:30,income:60,copy:'Specialist specimen bookings'},{label:'The Match Lake',role:'match',booked:4,price:15,income:60,copy:'Match angler entries'}];
+  for(const roleCase of roleCases){await page.locator('#lakeSelect').selectOption({label:roleCase.label});await page.waitForTimeout(100);const forecast=await page.evaluate(()=>window.CFTGetBookingForecast?.(4));const subtitle=await page.locator('#opsBookingSub').textContent();if(!forecast||forecast.role!==roleCase.role||forecast.booked!==roleCase.booked||forecast.ticketPrice!==roleCase.price||forecast.income!==roleCase.income)failures.push(label+' '+roleCase.role+' booking forecast is not differentiated correctly: '+JSON.stringify(forecast));if(!subtitle?.includes(roleCase.copy)||!subtitle.includes('£'+roleCase.price))failures.push(label+' '+roleCase.role+' booking explanation is missing from the player UI: '+subtitle);}
+  await page.locator('#lakeSelect').selectOption(firstLakeId);await page.waitForTimeout(100);
+  await page.locator('.nav [data-go="stock"]').click();
   await page.locator('#lakeSelect').selectOption({label:'The Specimen Lake'});
   await page.waitForTimeout(100);
   if((await page.locator('#stockCount').textContent()).trim()!=='0')failures.push(label+' specimen lake should have an independent empty stock record');
