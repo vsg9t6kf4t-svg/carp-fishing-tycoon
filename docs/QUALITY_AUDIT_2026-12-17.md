@@ -1,14 +1,14 @@
 # Carp Fishing Tycoon — Independent Quality Audit
 Date: 17 December 2026
 Branch: `fix/mobile-editor-feedback-2026-12-17`
-Latest fully tested code/test commit: `252c9cb8fc41d3dab1c1329495f6085ebcdcbdc8`\nNew per-lake lake-bed persistence regression test added in `1a983338f7a080e51e5fa5f0882adbd230ecd0ec`; validation is pending.
+Latest fully tested code/test commit: `b7ab05586ef0b45ad7db79ff0e3fc56b4f4b96c0`\nNew per-lake lake-bed persistence regression test added in `1a983338f7a080e51e5fa5f0882adbd230ecd0ec`; validation is pending.
 Review roles: player/angler, game designer/product owner, visual/art director, mobile UX, developer/architect, independent QA/release reviewer.
 
 ## Executive assessment
 
-**Not ready for an external/player playtest yet.** The latest Playtest smoke and Playtest validation workflows both pass on commit `2e36a28e589ab52fcea9e3f497b9fd438744e74d`:
-- Smoke run `50118098264`: success.
-- Validation run `50118098338`: success.
+**Not ready for an external/player playtest yet.** The latest Playtest smoke and Playtest validation workflows both pass on commit `b7ab05586ef0b45ad7db79ff0e3fc56b4f4b96c0`:
+- Smoke run `50142331568`: success.
+- Validation run `50142331563`: success.
 - HTML and inline JavaScript parsing passes.
 - Desktop, tablet and iPhone-sized Chromium profiles pass, including page-error, console-error and broken-image checks.
 
@@ -30,6 +30,15 @@ The browser tests are not physical iPhone Safari or iPad Safari acceptance. No e
 - **Cause:** the Erase control set `active='erase'` but did not enable the panel's pointer handler. With ordinary painting disabled, the SVG handler returned before the erase operation.
 - **Fix:** activating Erase enables the panel and exposes its selected state; tapping it again exits. Clear resets the panel state.
 - **Evidence:** regression test paints a material, disables ordinary painting, activates Erase directly, checks saved and rendered cell removal, exits erase mode, clears the layer, reloads and verifies it stays empty. Commits `ea94e653` and `672cb4a4`; current smoke/validation pass.
+
+### 3. Shoreline Clear and Shoreline Undo across dependent layers
+
+- **Clear defect:** the original Shoreline Clear handler reset construction geometry, swims, depth and landscape objects, but did not clear the separate lake-bed material grid or bank-finish/access-path store. These layers could remain in saved data and/or as stale visual objects after the shoreline was removed.
+- **Correction:** Shoreline Clear now emits a scoped `cft:shoreline-cleared` event. The lake-bed and bank subsystems clear their in-memory state, redraw and save their empty grids/paths. The shoreline undo snapshot now captures the raw per-lake material and bank saves as well as construction and landscape state.
+- **Undo defect found during regression:** the first implementation restored the extra layers by dispatching the generic `cft:history-restored` event. The construction editor also listens to that event and reloads via `resetConstructionState()`, which silently changed the active tool back to Select. Subsequent drag gestures no longer drew a shoreline; depth, swim and habitat checks then failed downstream.
+- **Correction:** shoreline undo now dispatches the dedicated `cft:shoreline-undo-restored` event. Only bank and lake-bed subsystems listen for it to reload their saved state; the construction editor retains its active tool. The smoke suite explicitly asserts Shape mode remains active after Shoreline Undo.
+- **Regression coverage:** seed/paint lake-bed and bank data through the editor, clear the shoreline, assert the construction, material and bank saved/rendered states are empty, then use Shoreline Undo and assert all layers and shoreline geometry return. A separate assertion checks Shape mode remains active after a shoreline undo.
+- **Evidence:** code correction commit `fcabe8cda167166a13bf2c05e818a1e7884241ae`; scoped undo event commit `9cf5140f7385f7051bf3405733524782eae05a8c`; regression test commit `b7ab05586ef0b45ad7db79ff0e3fc56b4f4b96c0`. Smoke run `50142331568` and validation run `50142331563` both pass on desktop, tablet and iPhone-sized Chromium profiles.
 
 ### 4. Swim placement test route and global history
 
@@ -161,5 +170,5 @@ Do not merge this branch, replace the live build or invite an external player un
 - Bank Erase player feedback: `cb9fc7e2`, `2641a856`
 - Lake-bed Erase correction and test: `ea94e653`, `672cb4a4`
 - Lake-bed curved clipping correction and test: `0ebc41c7`, `252c9cb8`
-- Playtest smoke run: `50118098264` — success.
-- Playtest validation run: `50118098338` — success.
+- Playtest smoke run: `50142331568` — success.
+- Playtest validation run: `50142331563` — success.
