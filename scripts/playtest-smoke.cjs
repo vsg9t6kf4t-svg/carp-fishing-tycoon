@@ -20,7 +20,7 @@ const server=http.createServer((req,res)=>{
   const context=await browser.newContext(contextOptions);
   await context.addInitScript(()=>{document.documentElement.style.scrollBehavior='auto';const native=window.scrollTo.bind(window);window.scrollTo=(...args)=>{if(args[0]&&typeof args[0]==='object')args[0]={...args[0],behavior:'instant'};return native(...args)};});
   const page=await context.newPage();
-  page.on('pageerror',e=>failures.push(label+' page error: '+e.message));
+  page.on('pageerror',e=>failures.push(label+' page error: '+(e.stack||e.message)));
   page.on('console',m=>{if(m.type()==='error')failures.push(label+' console: '+m.text())});
   await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
   await page.waitForTimeout(700);
@@ -276,11 +276,12 @@ const server=http.createServer((req,res)=>{
   const migrationContext=await browser.newContext({...devices['iPhone 14']});
   await migrationContext.addInitScript(()=>{localStorage.setItem('cft_newgame',JSON.stringify({version:2,plot:'small',name:'Meadow field',cash:6000,stage:'land'}));localStorage.setItem('cft_landscape_lake_lake_newgame_001',JSON.stringify([{type:'oak',x:100,y:100,rotation:0},{type:'reeds',x:140,y:140,rotation:0}]));});
   const migrationPage=await migrationContext.newPage();
-  migrationPage.on('pageerror',e=>failures.push('migration page error: '+e.message));
+  migrationPage.on('pageerror',e=>failures.push('migration page error: '+(e.stack||e.message)));
   await migrationPage.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});await migrationPage.waitForTimeout(300);
   const migration=await migrationPage.evaluate(()=>({count:window.CFTGetLandscapeObjects?.().length??-1,version:JSON.parse(localStorage.getItem('cft_newgame')||'{}').landscapeVersion}));
   if(migration.count!==0||migration.version!==1)failures.push('legacy demo landscape was not cleared on first opening: '+JSON.stringify(migration));
-  await migrationPage.evaluate(()=>window.CFTSetLandscapeObjects?.([{type:'oak',x:120,y:120,rotation:0}]));
+  const setAudit=await migrationPage.evaluate(()=>{window.CFTSetLandscapeObjects?.([{type:'oak',x:120,y:120,rotation:0}]);const active=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;return{count:window.CFTGetLandscapeObjects?.().length||0,key:'cft_landscape_lake_'+active,stored:localStorage.getItem('cft_landscape_lake_'+active)}});
+  if(setAudit.count!==1||!setAudit.stored)failures.push('migration object did not save before reload: '+JSON.stringify(setAudit));
   await migrationPage.reload({waitUntil:'domcontentloaded'});await migrationPage.waitForTimeout(200);
   if(await migrationPage.evaluate(()=>window.CFTGetLandscapeObjects?.().length||0)!==1)failures.push('migrated landscape save did not preserve newly placed objects on subsequent opening');
   await migrationContext.close();
