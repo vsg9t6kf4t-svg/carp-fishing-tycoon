@@ -365,3 +365,20 @@ For each future defect, the pull request or audit record must state:
 - Persistence/undo/clear checks where relevant.
 - Physical Safari status where relevant.
 - Commit reference and unresolved risks.
+
+
+## 16. Ecology and stocking simulation update — 17 December 2026
+
+The next management milestone is a connected ecological loop rather than display-only stocking totals. The current PR #2 branch now adds the first integrated pass:
+
+- **Water quality (0–100):** persistent lake-level state, shown beside dissolved oxygen.
+- **Organic load (0–100):** persistent indicator of uneaten feed and stocking pressure.
+- **Stocking consequences:** stocking adds biomass-related oxygen demand and organic load, scaled against the active lake role's recommended biomass target.
+- **Feeding consequences:** feeding supports growth but also increases organic loading.
+- **Daily ecology:** organic load breaks down gradually, with lake-bed foraging and habitat cover contributing to recovery; excess biomass, warm water, poor oxygen and accumulated nutrients increase pressure.
+- **Growth consequences:** growth is moderated by water quality, oxygen and stocking density. Individual carp receive slightly different size-weighted gains, while the aggregate gain remains aligned with the management simulation's lake average.
+- **Honest status:** this is a gameplay prototype model, not a calibrated fisheries-science model. Values require balancing and validation.
+
+Regression coverage now checks that feeding increases organic load, water-quality and organic-load indicators remain numeric, ecology state persists within safe ranges, and individual carp record positive growth after a simulated day.
+
+This update does not change the release gate: physical iPhone Safari/iPad Safari acceptance is still required. PR #2 remains draft, unmerged and unpublished.
