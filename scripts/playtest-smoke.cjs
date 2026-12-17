@@ -107,8 +107,11 @@ const server=http.createServer((req,res)=>{
   await page.locator('#lakeSelect').selectOption(firstLakeId);
   await page.waitForTimeout(100);
   await page.locator('.nav [data-go="map"]').click();
+  const buildCanvas=page.locator('#mapSvg');
+  await buildCanvas.scrollIntoViewIfNeeded();
+  await page.waitForFunction(()=>{const r=document.querySelector('#mapSvg').getBoundingClientRect();return r.width>100&&r.height>100&&r.top>=0&&r.bottom<=window.innerHeight;});
   await page.locator('#mapTools [data-tool="shape"]').click();
-  const buildBox=await page.locator('#mapSvg').boundingBox();
+  const buildBox=await buildCanvas.boundingBox();
   if(!buildBox)failures.push(label+' new-lake shoreline canvas is not visible');
   else {
    for(const [x,y] of [[.28,.28],[.72,.30],[.68,.72],[.30,.70]]){
