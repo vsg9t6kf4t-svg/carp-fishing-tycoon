@@ -220,37 +220,41 @@ Repository: `vsg9t6kf4t-svg/carp-fishing-tycoon`
 ### PR #2
 - Title: **Fix mobile lake construction and habitat placement**
 - Branch: `fix/mobile-editor-feedback-2026-12-17`
-- Current head at 17 December 2026: `741ffc88b0c00b7f0f2205b785487e77998f68fa`
+- Current tested head: `252c9cb8fc41d3dab1c1329495f6085ebcdcbdc8`
 - State: open, draft; not merged or deployed.
 - Base: `main`.
-- The branch includes the bank erase implementation correction from `e6f71757ef49966e44ff61d7989f6110feed4475` and the test viewport correction in `741ffc88b0c00b7f0f2205b785487e77998f68fa`.
 
 ### Latest validation status — 17 December 2026
 
-Both current GitHub Actions workflows pass on commit `741ffc88b0c00b7f0f2205b785487e77998f68fa`:
-- Playtest smoke run `50108533139`: **success**.
-- Playtest validation run `50108533187`: **success**.
-- HTML and inline JavaScript validation passed.
-- Desktop, tablet and iPhone-sized Chromium browser suites passed, including bank finish paint, access-path creation and reload, bank erase, clear, and clear-after-reload.
-- These are automated Chromium profiles, not physical iPhone/iPad Safari acceptance.
+Both current GitHub Actions workflows pass on commit `252c9cb8fc41d3dab1c1329495f6085ebcdcbdc8`:
+- Playtest smoke run `50109629938`: **success**.
+- Playtest validation run `50109630114`: **success**.
+- HTML and inline JavaScript validation passes.
+- Desktop, tablet and iPhone-sized Chromium suites pass with page-error, console-error and broken-image checks.
+- Physical iPhone Safari and iPad Safari have not yet been tested. These automated profiles are not a substitute.
 
-The bank erase failure was investigated rather than suppressing the assertion:
-1. **Application root cause:** the same shoreline-distance limit used to constrain new finish painting was also applied to erasing. A valid saved finish cell could therefore be outside the 48-unit painting band and could not be erased. The erase branch now removes an occupied grid cell directly, before the new-paint shoreline-distance check.
-2. **Test-harness root cause:** after tapping the Erase control below the map, the page had scrolled the SVG partly or wholly outside the viewport. The test then derived coordinates from the transformed SVG and clicked offscreen. It now scrolls the map back into view after entering erase mode and only then calculates fresh screen coordinates.
-3. The regression asserts both saved-cell count and visible rendered-cell count decrease. It then checks Clear removes finishes and paths and that neither reappears after reload.
+### Defects investigated and corrected
 
-Earlier failures on commit `57f0d10342f715c4f93ec3a80d0483552400cd07` and `e6f71757ef49966e44ff61d7989f6110feed4475` are historical and were caused by the erase workflow above. Do not use those failed runs as the latest status.
+1. **Bank Erase:** the 48-unit shoreline-distance restriction was incorrectly applied to erase as well as new painting. Existing saved cells could be outside the painting band and therefore could not be erased. The erase branch now removes an occupied cell before applying the new-paint distance restriction (`e6f7175`).
+2. **Bank Erase test coordinates:** tapping the Erase control scrolled the map out of view; the test then clicked above the viewport. It now scrolls the map back into view and calculates fresh SVG coordinates (`741ffc8`).
+3. **Bank Erase player feedback:** the control now exposes `aria-pressed`, a selected visual state and an explicit “Exit erase mode” label. Tests verify activation, exit and reset (`cb9fc7e`, `2641a85`).
+4. **Lake-bed Erase:** the original control selected erase mode but did not enable the panel's pointer handler. Tapping an existing material while painting was disabled therefore did nothing. Erase now activates the panel, exposes its state, and can be toggled off; tests cover painting, disabling ordinary painting, direct erase, clear and reload (`ea94e65`, `672cb4a`).
+5. **Lake-bed clipping:** the shoreline is an SVG path using its `d` attribute, but the lake-bed clip code read a `points` attribute and therefore built an empty clipping polygon. The clip now uses the actual curved shoreline path in user-space coordinates, and its observer tracks shoreline path changes. Tests assert exact path alignment after painting and terrain-preset changes (`0ebc41c`, `252c9cb`).
+6. **Historical startup error:** the original log showed a null `.style` dereference in the management renderer. The matching unguarded expression was `$('#opsOxygenBar').style`; the oxygen bar and subtitle are optional display nodes. Commit `53a717e` added null guards for both. The historical failure was reproduced in run `50074778578`; current smoke tests pass.
+7. **Historical landscape migration/reload loss:** the landscape module cached a storage key before the active-lake registry was stable; drawing and public get/set calls could use that stale key. Commit `53a717e` rechecks the active lake key before drawing and before public reads/writes, loading the correct lake's saved objects when the key changes. The migration/save/reload regression scenario now passes.
 
 ### Immediate priorities
 
-1. Continue construction acceptance coverage for lake-bed material painting, erase, clear, reload and per-lake isolation.
-2. Review every bank-finish mode from the player's perspective: clear active-mode feedback, safe exit from erase, readable status, and reliable touch interaction.
-3. Verify shoreline edits update all dependent layers: swims, depth, bank finishes, lake-bed materials and habitat.
-4. Investigate and document the historical initial-load JavaScript error and landscaping migration/reload incident root causes; current green tests alone do not close historical incidents.
-5. Run full desktop/tablet/iPhone Chromium checks after each related change, preserving page-error and console-error assertions.
-6. Complete physical iPhone Safari and iPad Safari acceptance before any external playtest.
-7. Keep the branch open and draft; do not merge, publish or deploy without the user's acceptance.
+1. Add per-lake lake-bed persistence tests: paint a material in one lake, switch away and back, and prove no material leaks into another lake.
+2. Verify shoreline edits and resets keep all dependent layers aligned: swims, depth, bank finishes, lake-bed materials and habitat.
+3. Extend undo/redo coverage to bank and lake-bed edits, including empty-state restoration and lake switching.
+4. Review bank and lake-bed mode feedback on a physical touch device; test scroll position, pointer cancellation and accidental gestures.
+5. Conduct a player-focused build-to-open-lake review: is the lake editor understandable, does the resulting water look attractive, and are there satisfying decisions and progression?
+6. Continue investigating any remaining cross-layer and persistence edge cases. Preserve historical root-cause evidence in the incident register.
+7. Complete physical iPhone Safari and iPad Safari acceptance before any external playtest.
 
+Keep PR #2 open and draft. Do not merge, publish or deploy without the user's acceptance.
+ 
 ## 13. Acceptance criteria for a playtest candidate
 
 A candidate is not ready until all are true:
@@ -327,14 +331,17 @@ The user has explicitly required that an issue which has occurred once must have
 
 | Incident | Evidence-based cause | Corrective action / prevention | Status |
 |---|---|---|---|
-| Bank path test intermittently produced zero draft points | The test computed SVG screen coordinates before clicking the path tool. That click scrolled the page, invalidating the coordinates; the pointer then landed away from the intended map point. This was a stale-coordinate test-harness defect, not evidence that the path algorithm itself was broken. | Scroll the SVG back into view and recompute screen coordinates after entering path mode. Keep the regression test for all three viewport profiles. | Corrected; subsequent run passed. |
-| Depth editing was confusing from Build | Build exposed a generic “Paint depth” mode while exact depth selection lived in a separate Depths pane. The UI allowed the player to enter a mode without making the required depth values available there. | Rename the Build control to “Depths · paint”, route it to the Depths pane, and test that the five depth choices are visible. | Implementation and visible-route regression test pass in the latest desktop/tablet/iPhone Chromium smoke run (run 50083097334, commit 7ae3151). Physical Safari still untested. |
-| Depth shortcut regression test failed with “Element is not visible” | The test tried to click a Build-only control while the Depths pane was active and the Build pane was hidden. The test did not follow the real player route. | Navigate to the Build pane first, then activate the depth shortcut and assert the Depths pane and five choices. Do not force-click hidden UI. | Corrected; latest smoke and validation workflows pass on commit 7ae3151. |
-
-| Initial-load runtime error (historical P0) | Earlier smoke logs reported `TypeError: Cannot read properties of null (reading 'style')` across device profiles. The exact original failing statement/root cause is not yet documented in the incident record. | Keep pageerror/console-error regression listeners on all profiles; investigate historical commit/log evidence before closing the incident. Do not infer a cause from a green run. | Not reproduced in latest smoke run 50083097334 (commit 7ae3151); regression check green, historical root cause documentation still open. |
-| Landscape migration/reload loss (historical P1) | Earlier migration test saved a landscape object but did not find it after reload. The exact original application root cause is not yet documented in the incident record. | Keep the migration test that creates an object via the public API, reloads, and checks it is restored. Preserve user data; document original corrective commit/root cause before closure. | Latest migration reload regression test passes in run 50083097334 (commit 7ae3151); historical root cause documentation still open. |
-
-| Bank finish Erase failed to remove an existing cell | The application applied the 48-unit shoreline-distance restriction before branching into erase, so valid painted cells outside the new-paint band could not be removed. Separately, the test scrolled to the Erase control and then clicked using an SVG coordinate above the viewport. | Application fix: erase occupied cells before applying the new-paint shoreline-distance check (`e6f7175`). Test fix: scroll the map into view after entering erase mode and recalculate screen coordinates (`741ffc8`). Keep assertions on stored and rendered cell removal plus clear/reload. | Both causes corrected; smoke run 50108533139 and validation run 50108533187 pass on 741ffc8 across desktop, tablet and iPhone-sized Chromium. Physical Safari remains untested. |\n| Depth clipping regression check reported outside-water cells and no remaining test points | The test constructed an SVG path off-document and called `isPointInFill`; that detached geometry did not provide a valid boundary check in the browser test. The test also initially calculated screen coordinates before selecting the next depth and scrolling the SVG, creating a stale-coordinate risk. This was a test-harness defect; the failure did not establish a product clipping bug. | Use the editor's actual point-in-polygon rule over the active lake vertices to audit stored cells; separately assert the rendered depth layer uses `#depthWaterClip` and that the clip path exactly matches the visible shoreline. Select the depth and scroll the SVG before calculating screen coordinates. | Corrected test committed as 5a19909; current smoke and validation workflows pass on 741ffc8 (runs 50108533139 and 50108533187). Physical Safari remains untested. |
+| Bank path test intermittently produced zero draft points | The test calculated SVG screen coordinates before clicking the path tool. That click scrolled the page, invalidating coordinates. | Scroll the SVG into view and recompute coordinates after entering path mode. | Corrected; current smoke and validation pass on 252c9cb. |
+| Depth editing was confusing from Build | Build exposed a generic “Paint depth” mode while depth selection lived in a separate pane. | Rename the shortcut “Depths · paint”, route to Depths, and assert all five choices are visible. | Corrected; current smoke and validation pass on 252c9cb. |
+| Depth shortcut test clicked a hidden control | The test tried to click a Build-only control while the Depths pane was active. | Navigate to Build first and use the visible shortcut. | Corrected; current workflows pass. |
+| Historical initial-load runtime error | The old management renderer dereferenced `$('#opsOxygenBar').style` without checking that the optional oxygen bar node existed; the same assumption was made for the subtitle. Historical run 50074778578 logged the null-style exception across device profiles. | Guard the optional oxygen bar and subtitle before styling/updating them. Corrective commit: `53a717eae5c2a1abe38281b2b1c0d026156d2d2b`. | Root cause and correction identified; current page-error checks pass in smoke run 50109629938. |
+| Historical landscape migration/reload loss | The landscape module cached a storage key before the active-lake registry was stable. Draw and public get/set operations could continue using the stale key, so the new object's data was not written/read under the active lake's key. | Re-resolve the active lake key before drawing and before public reads/writes; load the active lake's saved objects when the key changes. Corrective commit: `53a717eae5c2a1abe38281b2b1c0d026156d2d2b`. | Root cause and correction identified; migration/save/reload scenario passes in smoke run 50109629938. |
+| Depth boundary test falsely reported outside-water cells | The test used a detached SVG path with `isPointInFill` and initially calculated coordinates before scrolling/selecting. | Use the app's active lake vertices and ray-casting rule; separately assert the visible clip path matches the shoreline. | Corrected; current smoke and validation pass on 252c9cb. |
+| Bank Erase did not remove existing cells | The 48-unit shoreline-distance check ran before erase handling, so valid cells outside the new-paint band could not be removed. | Handle erase first and clear any occupied grid cell; keep the distance restriction only for new paint. Corrective commit: `e6f7175`. | Corrected; bank erase regression passes in current smoke/validation. |
+| Bank Erase test clicked outside the viewport | The Erase control scrolled the page down; the test derived an SVG coordinate while the map was offscreen. | Scroll the map into view after entering Erase mode and recalculate screen coordinates. Corrective commit: `741ffc8`. | Corrected; current smoke and validation pass. |
+| Bank Erase mode lacked clear player feedback | The control did not expose its selected state or a clear exit action. | Add `aria-pressed`, selected styling and “Exit erase mode”; reset the state on Clear. | Corrected and regression-tested in commits `cb9fc7e` and `2641a85`. |
+| Lake-bed Erase was inert when painting was disabled | The erase button set the active mode but left `panel.dataset.enabled` false; the SVG pointer handler returned before calling paint. | Enter enabled panel state when Erase is activated; make Erase a visible toggle and test direct activation, exit, clear and reload. | Corrected and regression-tested in `ea94e65` and `672cb4a`; current workflows pass. |
+| Lake-bed material clipping was empty/misaligned | The shoreline is a curved SVG `path` with `d`, but the clip code read `points`, so its polygon clip had no geometry. | Use the actual shoreline path as the clip shape with user-space units; observe `d`/point changes and test against terrain preset updates. | Corrected and regression-tested in `0ebc41c` and `252c9cb`; current workflows pass. |
 
 ### Defect closure checklist
 
