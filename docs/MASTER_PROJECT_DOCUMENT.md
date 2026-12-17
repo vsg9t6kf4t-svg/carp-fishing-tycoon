@@ -220,15 +220,15 @@ Repository: `vsg9t6kf4t-svg/carp-fishing-tycoon`
 ### PR #2
 - Title: **Fix mobile lake construction and habitat placement**
 - Branch: `fix/mobile-editor-feedback-2026-12-17`
-- Latest tested code/test head: `83f17f8255db1fe9fab5b1944d55e2e69d752693`.
+- Latest tested code/test head: `fb5e460efdfb3b9c79f85acaa5d5cf01dd59c117`.
 - State: open, draft; not merged or deployed.
 - Base: `main`.
 
 ### Latest validation status — 17 December 2026
 
-Both current GitHub Actions workflows pass on commit `83f17f8255db1fe9fab5b1944d55e2e69d752693`:
-- Playtest smoke run `50115139533`: **success**.
-- Playtest validation run `50115139476`: **success**.
+Both current GitHub Actions workflows pass on commit `fb5e460efdfb3b9c79f85acaa5d5cf01dd59c117`:
+- Playtest smoke run `50115866244`: **success**.
+- Playtest validation run `50115866233`: **success**.
 - HTML and inline JavaScript validation passes.
 - Desktop, tablet and iPhone-sized Chromium suites pass with page-error, console-error and broken-image checks.
 - Physical iPhone Safari and iPad Safari have not yet been tested. These automated profiles are not a substitute.
@@ -245,7 +245,7 @@ Both current GitHub Actions workflows pass on commit `83f17f8255db1fe9fab5b1944d
 
 ### Immediate priorities
 
-1. Extend undo/redo coverage to shoreline and depth editing, including empty-state restoration and lake switching. Bank, lake-bed, landscaping and swim placement now have coverage.
+1. Extend undo/redo coverage to shoreline and depth editing, including empty-state restoration and lake switching. Bank, lake-bed, landscaping and swim placement now have coverage. Bank and lake-bed data isolation across lakes is now verified.
 2. Verify shoreline edits and resets keep all dependent layers aligned: swims, depth, bank finishes, lake-bed materials and habitat.
 3. Extend undo/redo coverage to bank and lake-bed edits, including empty-state restoration and lake switching.
 4. Review bank and lake-bed mode feedback on a physical touch device; test scroll position, pointer cancellation and accidental gestures.
