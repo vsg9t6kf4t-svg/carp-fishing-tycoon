@@ -67,7 +67,8 @@ const server=http.createServer((req,res)=>{
   // Bank finishes must paint against the same editable shoreline geometry on touch and desktop.
   await page.locator('#bankAccessPanel [data-finish="grass"]').click();
   await page.locator('#bankPaintEnable').click();
-  const bankTarget=await page.evaluate(()=>{const p=(document.querySelector('#shoreline')?.getAttribute('data-points')||'').trim().split(/\s+/)[0]?.split(',').map(Number)||[500,400];const r=document.querySelector('#mapSvg').getBoundingClientRect();return{x:r.left+p[0]/1000*r.width,y:r.top+p[1]/810*r.height}});
+  await page.locator('#mapSvg').scrollIntoViewIfNeeded();
+  const bankTarget=await page.evaluate(()=>{const p=(document.querySelector('#shoreline')?.getAttribute('data-points')||'').trim().split(/\s+/)[0]?.split(',').map(Number)||[500,400];const svg=document.querySelector('#mapSvg'),pt=svg.createSVGPoint();pt.x=p[0]+8;pt.y=p[1]+8;const q=pt.matrixTransform(svg.getScreenCTM());return{x:q.x,y:q.y}});
   await page.mouse.click(bankTarget.x,bankTarget.y);
   if(await page.locator('#bankAccessLayer rect').count()===0)failures.push(label+' bank finishing did not paint any bank cells');
   // Aquatic lilies belong in water; bank reeds and trees must not be planted in water.
@@ -183,8 +184,8 @@ const server=http.createServer((req,res)=>{
    const outline=page.locator('#depthShoreline');
    if(await outline.count()!==1)failures.push(label+' depth editor does not show the lake shoreline');
    else {
-    const points=await outline.getAttribute('points');
-    if(!points||points.split(' ').length<3)failures.push(label+' depth shoreline boundary is empty or incomplete');
+    const pathData=await outline.getAttribute('d');
+    if(!pathData||!pathData.includes('C')||!pathData.endsWith('Z'))failures.push(label+' depth shoreline boundary is empty or incomplete');
     const depthArea=await page.locator('#depthSvg').boundingBox();
     await page.locator('#depthTools [data-depth="3.5"]').click();
     if(depthArea){await page.mouse.move(depthArea.x+depthArea.width*.5,depthArea.y+depthArea.height*.5);await page.mouse.down();await page.mouse.move(depthArea.x+depthArea.width*.53,depthArea.y+depthArea.height*.52,{steps:5});await page.mouse.up();await page.waitForTimeout(120);if(await page.locator('#depthPaint rect').count()===0)failures.push(label+' depth painting failed on a newly created lake with a finished shoreline');}
