@@ -506,3 +506,7 @@ No new source defect was reproducible from current CI evidence, so no speculativ
 
 ### Final integration-state correction — 17 December 2026
 After the closeout documentation commits, PR #2 metadata reports `mergeable: false`. A fresh compare against current `main` reports the branch is diverged: 201 commits ahead and 3 commits behind (merge base `6fa21b8669f1d91485aff02e3e4f503ef31bfbdd`; current main head `bd7c70232e1b8b479a113b0ab4fce99892f269a8`). The three main-only commits have not yet been inspected individually or integrated. Do not merge or rebase blindly. The current passing CI applies to code/test head `c8d844c`; subsequent commits changed documentation only, and no fresh workflow was run on final docs head `e80a3aa`. Treat integration as blocked pending inspection of those three commits and a safe conflict-aware update, followed by CI.
+
+
+### Mergeability recheck — final state
+A subsequent fresh PR response reports `mergeable: true` (PR remains open and draft). The compare against current `main` still reports 3 commits behind; those main-only commits have not been individually reviewed in this closeout. Earlier `mergeable: false` was transient and is superseded. No merge/rebase was attempted.
