@@ -371,7 +371,7 @@ const server=http.createServer((req,res)=>{
    if(await page.locator('#cftUndo').isDisabled())failures.push(label+' swim placement was not recorded for global Undo');
    else{await page.locator('#cftUndo').click();await page.waitForTimeout(100);const swimUndo=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,d=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}');return{saved:(d.pegs||[]).length,visible:document.querySelectorAll('#pegs .peg').length}});if(swimUndo.saved!==pegsBeforePlacement.saved||swimUndo.visible!==pegsBeforePlacement.visible)failures.push(label+' global Undo did not restore pre-placement swim state: '+JSON.stringify({pegsBeforePlacement,swimUndo}));if(await page.locator('#cftRedo').isDisabled())failures.push(label+' swim Undo did not enable Redo');else{await page.locator('#cftRedo').click();await page.waitForTimeout(100);const swimRedo=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,d=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}');return{saved:(d.pegs||[]).length,visible:document.querySelectorAll('#pegs .peg').length}});if(swimRedo.saved!==pegsAfterPlacement.saved||swimRedo.visible!==pegsAfterPlacement.visible)failures.push(label+' global Redo did not restore the placed swim: '+JSON.stringify({pegsAfterPlacement,swimRedo}));}}
    // Bank finishes must be isolated per lake and restored when switching back.
-   await page.locator('#bankPaintEnable').click();
+   if(await page.locator('#bankAccessPanel').getAttribute('data-enabled')!=='true')await page.locator('#bankPaintEnable').click();
    await page.locator('#bankFinishChoices [data-finish="grass"]').click();
    await page.locator('#mapSvg').scrollIntoViewIfNeeded();await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(80);
    const perLakeBankTarget=await page.evaluate(()=>{const svg=document.querySelector('#mapSvg'),v=window.CFTGetConstructionState?.().vertices||[];if(!svg||v.length<3)return null;const a=v[0],b=v[1],cx=v.reduce((n,p)=>n+p[0],0)/v.length,cy=v.reduce((n,p)=>n+p[1],0)/v.length,dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1;let nx=-dy/len,ny=dx/len;if(nx*(a[0]-cx)+ny*(a[1]-cy)<0){nx=-nx;ny=-ny}const p=svg.createSVGPoint();p.x=a[0]+nx*18;p.y=a[1]+ny*18;const q=p.matrixTransform(svg.getScreenCTM());return{x:q.x,y:q.y}});
@@ -387,7 +387,7 @@ const server=http.createServer((req,res)=>{
    await page.locator('#bankAccessClear').click();
    // Lake-bed materials must be isolated per lake and restored when switching back.
    await page.locator('.nav [data-go="map"]').click();
-   await page.locator('#lakeBedEnable').click();
+   if(await page.locator('#lakeBedPanel').getAttribute('data-enabled')!=='true')await page.locator('#lakeBedEnable').click();
    await page.locator('#lakeBedChoices [data-material="gravel"]').click();
    await page.locator('#mapSvg').scrollIntoViewIfNeeded();await page.waitForTimeout(80);
    const perLakeMaterialTarget=await page.evaluate(()=>{
