@@ -326,6 +326,7 @@ const server=http.createServer((req,res)=>{
   if(!stockingPreview?.includes('90.7kg added')||!stockingPreview.includes('Estimated cost £330'))failures.push(label+' stocking preview does not calculate added biomass and cost correctly: '+stockingPreview);
   await page.locator('#stockAddCount').fill('1');await page.locator('#stockAddWeight').fill('5');await page.waitForTimeout(50);
   for(const regionCase of [{value:'uk',max:'60'},{value:'eu',max:'100'},{value:'international',max:'200'}]){await page.locator('#stockRegion').selectOption(regionCase.value);await page.waitForTimeout(40);const max=await page.locator('#stockAddWeight').getAttribute('max');if(max!==regionCase.max)failures.push(label+' '+regionCase.value+' carp weight limit should be '+regionCase.max+'lb, got '+max);}
+  await page.locator('#stockAddWeight').fill('150');await page.locator('#stockRegion').selectOption('uk');await page.waitForTimeout(40);const clampedWeight=await page.locator('#stockAddWeight').inputValue();if(clampedWeight!=='60')failures.push(label+' changing back to UK should clamp an international 150lb input to 60lb, got '+clampedWeight);
   await page.locator('#stockRegion').selectOption('uk');await page.locator('#lakeSelect').selectOption({label:'The Specimen Lake'});
   await page.waitForTimeout(100);
   if((await page.locator('#stockCount').textContent()).trim()!=='0')failures.push(label+' specimen lake should have an independent empty stock record');
