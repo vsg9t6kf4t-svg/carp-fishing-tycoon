@@ -6,9 +6,9 @@ Review roles: player/angler, game designer/product owner, visual/art director, m
 
 ## Executive assessment
 
-**Not ready for an external/player playtest yet.** The latest Playtest smoke and Playtest validation workflows both pass on commit `fb5e460efdfb3b9c79f85acaa5d5cf01dd59c117`:
-- Smoke run `50115866244`: success.
-- Validation run `50115866233`: success.
+**Not ready for an external/player playtest yet.** The latest Playtest smoke and Playtest validation workflows both pass on commit `c48bd19850bf58f4237c15ffa1ed32d07dae0903`:
+- Smoke run `50116359213`: success.
+- Validation run `50116359182`: success.
 - HTML and inline JavaScript parsing passes.
 - Desktop, tablet and iPhone-sized Chromium profiles pass, including page-error, console-error and broken-image checks.
 
@@ -90,7 +90,7 @@ The browser tests are not physical iPhone Safari or iPad Safari acceptance. No e
 - All five depth values are painted through the visible UI and stored inside the active water boundary; clipping and undo/redo are tested.
 - Bank finishes and access paths are covered for paint, completion, reload, erase, clear and clear-after-reload. Bank finish paint, erase and Clear are also covered through Undo/Redo, with both stored and rendered state asserted.
 - Lake-bed materials now have automated paint, direct erase, clear and reload coverage, with curved-shoreline clipping alignment. Paint and Clear are covered through Undo/Redo, including visible-layer restoration.
-- Bank finishes and lake-bed materials are tested for per-lake isolation: data is absent in the specimen lake and restored when returning to the main lake.
+- Bank finishes, lake-bed materials and landscaping objects are tested for per-lake isolation: data is absent in the specimen lake and restored when returning to the main lake.
 - Landscaping placement is covered through global Undo/Redo. The assertion compares against the real pre-placement baseline, including pre-existing objects.
 - Lake-bed material save isolation is now tested: a material painted in the main lake is absent from the specimen lake and restored when returning to the main lake. Remaining gap: verify all terrain/dependent layers after shoreline edits and resets.
 
@@ -151,5 +151,5 @@ Do not merge this branch, replace the live build or invite an external player un
 - Bank Erase player feedback: `cb9fc7e2`, `2641a856`
 - Lake-bed Erase correction and test: `ea94e653`, `672cb4a4`
 - Lake-bed curved clipping correction and test: `0ebc41c7`, `252c9cb8`
-- Playtest smoke run: `50115866244` — success.
-- Playtest validation run: `50115866233` — success.
+- Playtest smoke run: `50116359213` — success.
+- Playtest validation run: `50116359182` — success.
