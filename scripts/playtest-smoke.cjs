@@ -81,7 +81,7 @@ const server=http.createServer((req,res)=>{
   await page.mouse.click(bankTargets.far.x,bankTargets.far.y);
   await page.locator('#bankPathFinish').click();
   const savedBankPaths=await page.evaluate(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('cft_bankaccess_lake_'));return k?JSON.parse(localStorage.getItem(k)||'{}').paths||[]:[]});
-  if(savedBankPaths.length!==1||await page.locator('#bankAccessLayer polyline').count()<2)failures.push(label+' bank access path did not complete and persist from shoreline onto land: '+JSON.stringify(savedBankPaths));
+  if(savedBankPaths.length!==1||await page.locator('#bankAccessLayer polyline').count()<2){const bankDebug=await page.evaluate(()=>({status:document.querySelector('#bankAccessStatus')?.textContent,mode:document.querySelector('#bankAccessPanel')?.dataset.enabled,rects:document.querySelectorAll('#bankAccessLayer rect').length,polylines:document.querySelectorAll('#bankAccessLayer polyline').length,save:Object.keys(localStorage).filter(k=>k.includes('bankaccess')).map(k=>({k,value:localStorage.getItem(k)}))}));failures.push(label+' bank access path did not complete and persist: '+JSON.stringify({savedBankPaths,bankDebug,bankTargets}));}
   // Clear must remove both painted bank cells and completed paths, and persist the empty state.
   await page.locator('#bankAccessClear').click();
   const clearedBank=await page.evaluate(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('cft_bankaccess_lake_'));return k?JSON.parse(localStorage.getItem(k)||'{}'):{bank:[],paths:[]}});
