@@ -47,9 +47,11 @@ const server=http.createServer((req,res)=>{
    else {
     if(await undo.isDisabled())failures.push(label+' depth stroke was not recorded in undo history');
     else {
+     const beforeUndo=await page.evaluate(()=>({grid:(JSON.parse(localStorage.getItem('cft_construction_lake_lake_willow_meadow_001')||localStorage.getItem('cft_construction_lake_lake_newgame_001')||'{}').depthGrid||[]).flat().filter(v=>v!==null).length,history:JSON.parse(localStorage.getItem('cft_editor_history_170')||'{"undo":[],"redo":[]}').undo.length}));
      await undo.click();await page.waitForTimeout(120);
      const undoneCells=await page.locator('#depthPaint rect').count();
-     if(undoneCells>=paintedCells)failures.push(label+' undo did not remove the depth stroke in place');
+     const afterUndo=await page.evaluate(()=>({keys:Object.keys(localStorage).filter(k=>k.includes('construction_lake')),history:JSON.parse(localStorage.getItem('cft_editor_history_170')||'{"undo":[],"redo":[]}').undo.length,grids:Object.keys(localStorage).filter(k=>k.includes('construction_lake')).map(k=>({k,n:(JSON.parse(localStorage.getItem(k)||'{}').depthGrid||[]).flat().filter(v=>v!==null).length}))}));
+     if(undoneCells>=paintedCells)failures.push(label+' undo did not remove depth stroke in place: '+JSON.stringify({paintedCells,undoneCells,beforeUndo,afterUndo}));
      if(await redo.isDisabled())failures.push(label+' redo was not enabled after undo');
      else {await redo.click();await page.waitForTimeout(120);await page.locator('.nav [data-go="depth"]').click();await page.waitForTimeout(80);if(await page.locator('#depthPaint rect').count()!==paintedCells)failures.push(label+' redo did not restore the depth stroke');}
     }
@@ -123,6 +125,8 @@ const server=http.createServer((req,res)=>{
    if(await finish.count()!==1)failures.push(label+' new-lake outline completion control is missing');
    else {const debug=await page.evaluate(()=>({state:window.CFTGetConstructionState?.(),active:window.CFTSiteLakeRegistry?.getActive()?.lake?.id,toolHint:document.querySelector('#toolHint')?.textContent,toolActive:document.querySelector('#mapTools [data-tool="shape"]')?.className,svgPointerEvents:getComputedStyle(document.querySelector('#mapSvg')).pointerEvents,svgRect:(()=>{const r=document.querySelector('#mapSvg').getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height}})(),hit:(()=>{const r=document.querySelector('#mapSvg').getBoundingClientRect();return document.elementFromPoint(r.x+r.width*.5,r.y+r.height*.5)?.outerHTML?.slice(0,220)})()}));console.log(label+' shoreline diagnostic '+JSON.stringify(debug));if(await finish.isDisabled())failures.push(label+' shoreline input failed: '+JSON.stringify(debug));else {await finish.click();await page.waitForTimeout(120);}}
    await page.locator('.nav [data-go="depth"]').click();
+   await page.evaluate(()=>{document.documentElement.style.scrollBehavior='auto';window.scrollTo(0,0)});
+   await page.waitForTimeout(80);
    const outline=page.locator('#depthShoreline');
    if(await outline.count()!==1)failures.push(label+' depth editor does not show the lake shoreline');
    else {
