@@ -132,7 +132,16 @@ const server=http.createServer((req,res)=>{
   await page.locator('.nav [data-go="map"]').click();
   await page.waitForTimeout(100);
   const reloadedBank=await page.evaluate(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('cft_bankaccess_lake_'));return k?JSON.parse(localStorage.getItem(k)||'{}'):{bank:[],paths:[]}});
+  const reloadedBankCells=(reloadedBank.bank||[]).flat().filter(Boolean).length;
   if(reloadedBank.paths?.length!==1||await page.locator('#bankAccessLayer polyline').count()<2)failures.push(label+' completed bank path did not survive reload');
+  if(reloadedBankCells<1||await page.locator('#bankAccessLayer rect').count()<1)failures.push(label+' bank finish did not survive reload in both saved data and visible rendering');
+  // Erase must remove a painted bank cell and persist that removal, not merely change the tool label.
+  await page.locator('#bankAccessErase').click();
+  const eraseTarget=await page.evaluate(()=>{const svg=document.querySelector('#mapSvg'),r=document.querySelector('#bankAccessLayer rect');if(!svg||!r)return null;const x=Number(r.getAttribute('x'))+Number(r.getAttribute('width'))/2,y=Number(r.getAttribute('y'))+Number(r.getAttribute('height'))/2,p=svg.createSVGPoint();p.x=x;p.y=y;const q=p.matrixTransform(svg.getScreenCTM());return{x:q.x,y:q.y}});
+  if(!eraseTarget)failures.push(label+' could not locate a rendered bank cell for erase regression');
+  else await page.mouse.click(eraseTarget.x,eraseTarget.y);
+  const afterBankErase=await page.evaluate(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('cft_bankaccess_lake_')),d=k?JSON.parse(localStorage.getItem(k)||'{}'):{bank:[]};return{cells:(d.bank||[]).flat().filter(Boolean).length,visible:document.querySelectorAll('#bankAccessLayer rect').length}});
+  if(afterBankErase.cells>=reloadedBankCells||afterBankErase.visible>=reloadedBankCells)failures.push(label+' bank erase did not remove the selected painted cell: '+JSON.stringify({reloadedBankCells,afterBankErase}));
   // Clear must remove both painted bank cells and completed paths, and persist the empty state.
   await page.locator('#bankAccessClear').click();
   const clearedBank=await page.evaluate(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('cft_bankaccess_lake_'));return k?JSON.parse(localStorage.getItem(k)||'{}'):{bank:[],paths:[]}});
