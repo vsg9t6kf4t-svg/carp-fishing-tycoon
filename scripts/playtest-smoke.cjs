@@ -146,6 +146,29 @@ const server=http.createServer((req,res)=>{
    const restoredDepth=await page.evaluate(()=>{const a=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;const d=JSON.parse(localStorage.getItem('cft_construction_lake_'+a)||'{}');return(d.depthGrid||[]).flat().filter(v=>v!==null).length});
    if(restoredDepth===0)failures.push(label+' main lake depth map was not preserved after switching lakes');
   }
+  // Each terrain preset must create its own editable shoreline and valid bank-side swims.
+  await page.locator('.nav [data-go="map"]').click();
+  const presetSignatures=[];
+  for(const style of ['parkland','woodland','quarry','twin']){
+   const button=page.locator('[data-lake-style="'+style+'"]');
+   if(await button.count()!==1){failures.push(label+' missing '+style+' terrain preset button');continue}
+   await button.click();
+   if(await button.getAttribute('aria-pressed')!=='true')failures.push(label+' '+style+' preset button did not retain selected state');
+   const result=await page.evaluate(style=>window.CFTApplyLakeLayout(style),style);
+   const audit=await page.evaluate(()=>{
+    const state=window.CFTGetConstructionState?.()||{};
+    const path=document.querySelector('#shoreline');
+    const d=path?.getAttribute('d')||'';
+    const inside=(x,y)=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);return p.isPointInFill(new DOMPoint(x,y))};
+    const pegs=[...document.querySelectorAll('#pegs .peg')].map(m=>{const t=m.getAttribute('transform')?.match(/translate\\(([-\\d.]+)\\s+([-\\d.]+)\\)/);return t?inside(+t[1],+t[2]):true});
+    return{vertices:state.vertices||[],pegs,depth:(state.depthGrid||[]).flat().filter(v=>v!==null).length};
+   });
+   presetSignatures.push(JSON.stringify(audit.vertices));
+   if(result?.swims<5||audit.vertices.length<12)failures.push(label+' '+style+' preset generated incomplete geometry or too few swims');
+   if(audit.pegs.some(Boolean))failures.push(label+' '+style+' preset placed a swim inside the water');
+   if(audit.depth!==0)failures.push(label+' '+style+' preset did not clear old depth painting');
+  }
+  if(new Set(presetSignatures).size!==4)failures.push(label+' terrain presets do not all produce distinct shoreline geometry');
   await context.close();
  }
  try{
