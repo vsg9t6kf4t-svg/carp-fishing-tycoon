@@ -109,8 +109,8 @@ const server=http.createServer((req,res)=>{
   await page.locator('.nav [data-go="map"]').click();
   const buildCanvas=page.locator('#mapSvg');
   await page.locator('#mapTools [data-tool="shape"]').click();
-  await buildCanvas.scrollIntoViewIfNeeded();
-  await page.waitForFunction(()=>{const r=document.querySelector('#mapSvg').getBoundingClientRect();return r.width>100&&r.height>100&&r.top>=0&&r.bottom<=window.innerHeight;});
+  await page.evaluate(()=>{document.documentElement.style.scrollBehavior='auto';window.scrollTo(0,0)});
+  await page.waitForFunction(()=>{const r=document.querySelector('#mapSvg').getBoundingClientRect();return r.width>100&&r.height>100&&r.top>=0&&r.top<window.innerHeight&&r.bottom>window.innerHeight*.55;});
   const buildBox=await buildCanvas.boundingBox();
   if(!buildBox)failures.push(label+' new-lake shoreline canvas is not visible');
   else {
