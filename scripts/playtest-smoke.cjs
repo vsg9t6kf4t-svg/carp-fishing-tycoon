@@ -163,6 +163,18 @@ const server=http.createServer((req,res)=>{
    const restoredDepth=await page.evaluate(()=>{const a=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;const d=JSON.parse(localStorage.getItem('cft_construction_lake_'+a)||'{}');return(d.depthGrid||[]).flat().filter(v=>v!==null).length});
    if(restoredDepth===0)failures.push(label+' main lake depth map was not preserved after switching lakes');
   }
+  // Clearing a shoreline must be reversible, including swims and depth painting.
+  await page.locator('.nav [data-go="map"]').click();
+  const clearSnapshot=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;const d=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}');return{vertices:d.vertices||[],pegs:d.pegs||[],depthCells:(d.depthGrid||[]).flat().filter(v=>v!==null).length}});
+  page.once('dialog',dialog=>dialog.accept());
+  await page.locator('#shoreClear').click();
+  await page.waitForTimeout(80);
+  const cleared=await page.evaluate(()=>window.CFTGetConstructionState?.().vertices.length||0);
+  if(cleared!==0)failures.push(label+' clear shoreline action did not clear the outline');
+  await page.locator('#shoreUndo').click();
+  await page.waitForTimeout(100);
+  const afterClearUndo=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;const d=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}');return{vertices:d.vertices||[],pegs:d.pegs||[],depthCells:(d.depthGrid||[]).flat().filter(v=>v!==null).length}});
+  if(JSON.stringify(afterClearUndo)!==JSON.stringify(clearSnapshot))failures.push(label+' undo did not fully restore shoreline, swims and depth painting after clear');
   // Each terrain preset must create its own editable shoreline and valid bank-side swims.
   await page.locator('.nav [data-go="map"]').evaluate(el=>el.click());
   await page.waitForFunction(()=>document.querySelector("#map")?.classList.contains("active"));
