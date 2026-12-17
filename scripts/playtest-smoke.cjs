@@ -425,7 +425,7 @@ const server=http.createServer((req,res)=>{
    await page.locator('#shoreUndo').click();await page.waitForTimeout(100);
    const pegAnchorRestored=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,d=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}'),p=(d.pegs||[]).slice(-1)[0];return p?{...p}:null});
    const verticesAfterPegUndo=await page.evaluate(()=>window.CFTGetConstructionState?.().vertices||[]);
-   if(!pegAnchorRestored||Math.hypot(pegAnchorRestored.x-pegAnchorBefore.x,pegAnchorRestored.y-pegAnchorBefore.y)>1||JSON.stringify(verticesAfterPegUndo)!==JSON.stringify(verticesBeforePegAnchor))failures.push(label+' Shoreline Undo did not restore the original swim and shoreline geometry');
+   if(!pegAnchorRestored||Math.hypot(pegAnchorRestored.x-pegAnchorBefore.x,pegAnchorRestored.y-pegAnchorBefore.y)>1||JSON.stringify(verticesAfterPegUndo)!==JSON.stringify(verticesBeforePegAnchor))failures.push(label+' Shoreline Undo did not restore the original swim and shoreline geometry: '+JSON.stringify({pegAnchorBefore,pegAnchorAfter,pegAnchorRestored,verticesBeforePegAnchor,verticesAfterPegUndo,undoToast:(await page.locator('#toast').textContent().catch(()=>''))}));
    if(!(await page.locator('#mapTools [data-tool="shape"]').evaluate(el=>el.classList.contains('active'))))failures.push(label+' Shoreline Undo exited Shape mode after restoring swim anchors');
    // Landscaping objects must remain owned by the lake where the player placed them.
    const landscapeLakeBaseline=await page.evaluate(()=>window.CFTGetLandscapeObjects?.().length||0);
