@@ -1,14 +1,14 @@
 # Carp Fishing Tycoon — Independent Quality Audit
 Date: 17 December 2026
 Branch: `fix/mobile-editor-feedback-2026-12-17`
-Latest fully tested code/test commit: `b7ab05586ef0b45ad7db79ff0e3fc56b4f4b96c0`\nNew per-lake lake-bed persistence regression test added in `1a983338f7a080e51e5fa5f0882adbd230ecd0ec`; validation is pending.
+Latest fully tested code/test commit: `ed3e59bab005cebe3cd799744f45a29094e844db`\nNew per-lake lake-bed persistence regression test added in `1a983338f7a080e51e5fa5f0882adbd230ecd0ec`; validation is pending.
 Review roles: player/angler, game designer/product owner, visual/art director, mobile UX, developer/architect, independent QA/release reviewer.
 
 ## Executive assessment
 
-**Not ready for an external/player playtest yet.** The latest Playtest smoke and Playtest validation workflows both pass on commit `b7ab05586ef0b45ad7db79ff0e3fc56b4f4b96c0`:
-- Smoke run `50142331568`: success.
-- Validation run `50142331563`: success.
+**Not ready for an external/player playtest yet.** The latest Playtest smoke and Playtest validation workflows both pass on commit `ed3e59bab005cebe3cd799744f45a29094e844db`:
+- Smoke run `50142977544`: success.
+- Validation run `50142977610`: success.
 - HTML and inline JavaScript parsing passes.
 - Desktop, tablet and iPhone-sized Chromium profiles pass, including page-error, console-error and broken-image checks.
 
@@ -30,6 +30,16 @@ The browser tests are not physical iPhone Safari or iPad Safari acceptance. No e
 - **Cause:** the Erase control set `active='erase'` but did not enable the panel's pointer handler. With ordinary painting disabled, the SVG handler returned before the erase operation.
 - **Fix:** activating Erase enables the panel and exposes its selected state; tapping it again exits. Clear resets the panel state.
 - **Evidence:** regression test paints a material, disables ordinary painting, activates Erase directly, checks saved and rendered cell removal, exits erase mode, clears the layer, reloads and verifies it stays empty. Commits `ea94e653` and `672cb4a4`; current smoke/validation pass.
+
+### 3. Bank finishes follow the active shoreline
+
+- **Risk identified:** the bank tool used the finger's coordinate to decide whether to paint, but persisted a whole grid cell. The cell centre could differ enough from the touch point to land inside the lake or outside the 48-unit bank band.
+- **Correction:** validate the grid-cell centre, not only the touch point, before saving a finish.
+- **Render behaviour:** bank finish rendering now checks each saved cell against the current active shoreline and only displays cells outside the water and within the bank margin. If an outline edit leaves stored cells outside that margin, they remain saved but are hidden and the status reports their count; the player can clear the layer rather than losing work silently.
+- **Live redraw:** a MutationObserver watches the shoreline path's `d` and `data-points` attributes and redraws the bank layer when the editable outline changes.
+- **Regression:** the smoke test audits all saved bank cells against the active polygon and 48-unit margin, then verifies the number of rendered cells equals the number of valid saved cells.
+- **Evidence:** implementation commits `f49ee03a13f24fd054f840fbceaf4a4aa05d8532` and `ed3e59bab005cebe3cd799744f45a29094e844db`; regression test commit `33177a491bc77fcd271330c55edcf7673017e114`. Smoke run `50142977544` and validation run `50142977610` both pass.
+- **Remaining limitation:** the automated check validates the active geometry and render state in Chromium. Physical Safari testing and a dedicated manual vertex-drag review are still required.
 
 ### 3. Shoreline Clear and Shoreline Undo across dependent layers
 
@@ -170,5 +180,5 @@ Do not merge this branch, replace the live build or invite an external player un
 - Bank Erase player feedback: `cb9fc7e2`, `2641a856`
 - Lake-bed Erase correction and test: `ea94e653`, `672cb4a4`
 - Lake-bed curved clipping correction and test: `0ebc41c7`, `252c9cb8`
-- Playtest smoke run: `50142331568` — success.
-- Playtest validation run: `50142331563` — success.
+- Playtest smoke run: `50142977544` — success.
+- Playtest validation run: `50142977610` — success.
