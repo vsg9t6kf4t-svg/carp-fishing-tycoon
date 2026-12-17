@@ -299,6 +299,8 @@ button:disabled{opacity:.42;cursor:not-allowed}
 <div aria-label="Choose lake style" class="lake-style-options" role="group">
 <button aria-pressed="false" class="lake-style-option" data-lake-style="parkland" type="button">Parkland horseshoe</button>
 <button aria-pressed="true" class="lake-style-option" data-lake-style="woodland" type="button">Woodland ribbon</button>
+<button aria-pressed="false" class="lake-style-option" data-lake-style="quarry" type="button">Old quarry bowl</button>
+<button aria-pressed="false" class="lake-style-option" data-lake-style="twin" type="button">Twin basins</button>
 </div>
 <div class="lake-style-apply-row" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 14px"><button class="btn primary" id="applyLakeLayout" type="button">Apply selected layout to construction</button><span aria-live="polite" class="muted" id="lakeLayoutStatus">Preview only until you apply a layout.</span></div>
 <svg aria-label="Woodland ribbon lake concept with narrow winding water, wooded banks, a central island and secluded swims" class="lake-style-visual" id="lakeStyleWoodland" role="img" viewbox="0 0 960 540">
@@ -382,18 +384,19 @@ window.addEventListener('cft:history-restored',()=>{const active=window.CFTSiteL
 window.addEventListener('cft:lake-outline-finished',e=>{const pts=e.detail&&Array.isArray(e.detail.vertices)?e.detail.vertices:[];if(pts.length<3)return;vertices=pts.map(p=>[+p[0],+p[1]]);pegs=[];selected=0;depthMarks=[];depthGrid=Array.from({length:32},()=>Array(40).fill(null));drawVertices();updatePegs();drawDepth();save();$('#toolHint').textContent='Lake outline connected. Open Depths, choose a depth band and paint inside the lake. Your depth grid now follows this new shoreline.';});
   resetConstructionState();load();if(vertices.length>=3)normalisePegsToBank();$('.name').textContent=fisheryName;$('#ownedCount').textContent=fisheryCount;renderLakeSelector();if(catchCount){$('#walkNote').textContent='Session log: '+catchCount+' catch'+(catchCount===1?'':'es')+' recorded in this prototype. Your previous session has been restored.'}updatePegs();drawVertices();drawDepth();if($('#groundOverlay'))$('#groundOverlay').className='ground-overlay '+ground;if($('#groundTitle'))$('#groundTitle').textContent='';document.querySelectorAll('#groundChoices .ground').forEach(x=>x.classList.toggle('active',x.dataset.ground===ground));
 window.CFTApplyLakeLayout=function(style){
- if(style==='parkland'){
-  vertices=[[95,260],[145,145],[285,105],[430,125],[555,100],[710,115],[850,190],[910,320],[865,485],[760,620],[600,690],[420,705],[250,650],[125,535],[70,390]];
-  pegs=[{id:1,x:150,y:310},{id:2,x:300,y:135},{id:3,x:510,y:145},{id:4,x:760,y:175},{id:5,x:865,y:340},{id:6,x:770,y:585},{id:7,x:500,y:675},{id:8,x:170,y:555}];
- }else{
-  vertices=[[90,270],[140,190],[245,185],[310,240],[365,290],[430,300],[490,250],[560,190],[650,185],[690,250],[730,315],[675,365],[610,350],[535,330],[485,370],[420,400],[340,440],[260,400],[240,345],[215,285],[150,320],[110,345]];
-  pegs=[{id:1,x:125,y:300},{id:2,x:260,y:205},{id:3,x:450,y:285},{id:4,x:620,y:215},{id:5,x:690,y:330},{id:6,x:430,y:420}];
- }
+ const layouts={
+  parkland:{vertices:[[95,260],[145,145],[285,105],[430,125],[555,100],[710,115],[850,190],[910,320],[865,485],[760,620],[600,690],[420,705],[250,650],[125,535],[70,390]],pegs:[[150,310],[300,135],[510,145],[760,175],[865,340],[770,585],[500,675],[170,555]]},
+  woodland:{vertices:[[90,270],[140,190],[245,185],[310,240],[365,290],[430,300],[490,250],[560,190],[650,185],[690,250],[730,315],[675,365],[610,350],[535,330],[485,370],[420,400],[340,440],[260,400],[240,345],[215,285],[150,320],[110,345]],pegs:[[125,300],[260,205],[450,285],[620,215],[690,330],[430,420]]},
+  quarry:{vertices:[[170,175],[310,115],[470,125],[620,95],[790,165],[875,300],[830,455],[740,570],[585,635],[405,620],[250,570],[125,455],[95,310],[125,225]],pegs:[[180,290],[330,145],[560,130],[785,235],[785,470],[575,600],[340,585],[145,430]]},
+  twin:{vertices:[[95,330],[125,235],[220,180],[335,195],[405,265],[475,280],[535,205],[640,155],[760,185],[865,265],[900,365],[845,465],[735,505],[625,475],[545,405],[470,410],[390,505],[270,555],[155,505],[90,420]],pegs:[[150,330],[260,205],[390,300],[535,270],[690,180],[830,330],[735,470],[285,520]]}
+ };
+ const layout=layouts[style]||layouts.woodland;
+ vertices=layout.vertices.map(p=>p.slice());pegs=layout.pegs.map((p,i)=>({id:i+1,x:p[0],y:p[1]}));
  normalisePegsToBank();selected=1;depthMarks=[];depthGrid=Array.from({length:32},()=>Array(40).fill(null));
  tool='select';document.querySelectorAll('#mapTools .tool').forEach(x=>x.classList.toggle('active',x.dataset.tool==='select'));
  $('#toolHint').textContent='Layout applied. Select a swim, reshape the shoreline or paint the lake depths.';
  updatePegs();drawVertices();drawDepth();save();
- return {swims:pegs.length,style};
+ return {swims:pegs.length,style,vertices:vertices.length};
 };
 
 // New-game plot selection: separate save namespace; existing Willow Meadow remains untouched.
@@ -517,10 +520,12 @@ load();$('#stockRegion').value=region;syncFromOps();render();
  const water=document.getElementById('lakeStyleWater');
  const fishing=document.getElementById('lakeStyleFishing');
  const descriptions={
-  woodland:{character:'Secluded, winding and intimate',water:'Narrow channels, central island and tucked-away bays',fishing:'Fewer sightlines, quieter swims and close-range features'},
-  parkland:{character:'Open, spacious and traditional',water:'Broad horseshoe water, sweeping margins and two islands',fishing:'Longer sightlines, open-water casts and visible swims'}
+  woodland:{character:'Secluded, winding and intimate',water:'Narrow channels, hooked bays and a central island',fishing:'Close-range features, tucked-away swims and varied margins'},
+  parkland:{character:'Open, spacious and traditional',water:'Broad horseshoe water, sweeping margins and two islands',fishing:'Longer sightlines, open-water casts and visible swims'},
+  quarry:{character:'Steep-sided, deep and dramatic',water:'Irregular excavated bowl with hard points and deep-water corners',fishing:'Long casts, pronounced depth changes and defined features'},
+  twin:{character:'Complex, varied and strategic',water:'Two connected basins with a narrow neck and multiple points',fishing:'Contrasting water zones, pinch points and separated swim areas'}
  };
- function choose(style){const isWoodland=style==='woodland';woodland.style.display=isWoodland?'block':'none';parkland.style.display=isWoodland?'none':'block';buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lakeStyle===style)));const d=descriptions[style];character.textContent=d.character;water.textContent=d.water;fishing.textContent=d.fishing;}
+ function choose(style){const isWoodland=style==='woodland'||style==='twin';woodland.style.display=isWoodland?'block':'none';parkland.style.display=isWoodland?'none':'block';buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lakeStyle===style)));const d=descriptions[style]||descriptions.woodland;character.textContent=d.character;water.textContent=d.water;fishing.textContent=d.fishing;}
  buttons.forEach(b=>b.addEventListener('click',()=>choose(b.dataset.lakeStyle)));
  choose('woodland');
 })();
@@ -582,14 +587,15 @@ load();$('#stockRegion').value=region;syncFromOps();render();
 })();</script><script id="lakeTerrainPreset125">(()=>{'use strict';
  const apply=document.getElementById('applyLakeLayout');if(!apply||!window.CFTApplyLakeLayout)return;
  const status=document.getElementById('lakeLayoutStatus');let chosen='woodland';
- document.querySelectorAll('[data-lake-style]').forEach(b=>b.addEventListener('click',()=>{chosen=b.dataset.lakeStyle;status.textContent=(chosen==='parkland'?'Parkland horseshoe':'Woodland ribbon')+' selected. Preview only; construction unchanged.';}));
+ const labels={parkland:'Parkland horseshoe',woodland:'Woodland ribbon',quarry:'Old quarry bowl',twin:'Twin basins'};
+ document.querySelectorAll('[data-lake-style]').forEach(b=>b.addEventListener('click',()=>{chosen=b.dataset.lakeStyle;status.textContent=labels[chosen]+' selected. Preview only; construction unchanged.';}));
  apply.addEventListener('click',()=>{
-  const label=chosen==='parkland'?'Parkland horseshoe':'Woodland ribbon';
+  const label=labels[chosen]||labels.woodland;
   if(!window.confirm('Apply '+label+' to your construction? This replaces the current shoreline, swim positions and depth painting on this device.'))return;
   const result=window.CFTApplyLakeLayout(chosen);
-  const heroButton=document.querySelector('[data-hero-lake="'+(chosen==='parkland'?'parkland':'willow')+'"]');if(heroButton)heroButton.click();
+  const heroButton=document.querySelector('[data-hero-lake="'+(chosen==='parkland'||chosen==='quarry'?'parkland':'willow')+'"]');if(heroButton)heroButton.click();
   try{localStorage.setItem('cft_active_terrain_preset_v125',chosen)}catch(e){}
-  status.textContent=label+' applied: '+result.swims+' swims placed. You can now edit the shoreline and depths.';
+  status.textContent=label+' applied: '+result.swims+' swims placed across '+result.vertices+' shoreline points. You can now edit the shoreline and depths.';
  });
 })();</script><script id="birdseyeEditor131">
 (()=>{
