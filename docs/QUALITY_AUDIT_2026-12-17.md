@@ -6,9 +6,9 @@ Review roles: player/angler, game designer/product owner, visual/art director, m
 
 ## Executive assessment
 
-**Not ready for an external/player playtest yet.** The latest Playtest smoke and Playtest validation workflows both pass on commit `252c9cb8fc41d3dab1c1329495f6085ebcdcbdc8`:
-- Smoke run `50109629938`: success.
-- Validation run `50109630114`: success.
+**Not ready for an external/player playtest yet.** The latest Playtest smoke and Playtest validation workflows both pass on commit `e8c9579458316c02698d3f008bc354d287ab9907`:
+- Smoke run `50110581484`: success.
+- Validation run `50110581503`: success.
 - HTML and inline JavaScript parsing passes.
 - Desktop, tablet and iPhone-sized Chromium profiles pass, including page-error, console-error and broken-image checks.
 
@@ -65,7 +65,7 @@ The browser tests are not physical iPhone Safari or iPad Safari acceptance. No e
 - All five depth values are painted through the visible UI and stored inside the active water boundary; clipping and undo/redo are tested.
 - Bank finishes and access paths are covered for paint, completion, reload, erase, clear and clear-after-reload.
 - Lake-bed materials now have automated paint, direct erase, clear and reload coverage, with curved-shoreline clipping alignment.
-- Remaining gap: lake-bed material saves need explicit lake-switch isolation coverage, and all terrain/dependent layers must be checked after shoreline edits and resets.
+- Lake-bed material save isolation is now tested: a material painted in the main lake is absent from the specimen lake and restored when returning to the main lake. Remaining gap: verify all terrain/dependent layers after shoreline edits and resets.
 
 ### Mobile UX
 - Desktop, tablet and iPhone-sized Chromium profiles pass.
@@ -98,7 +98,7 @@ Automated tests prove that four presets create distinct shoreline geometry and v
 
 ## Remaining priority work
 
-1. Validate the new lake-bed per-lake persistence test: paint in the main lake, switch to the specimen lake and prove it remains empty, then return and prove the original material is restored.
+1. Verify undo/redo and reset interactions for bank and lake-bed edits, including empty-state restoration and lake switching.
 2. Verify shoreline edits and clears keep swims, depth, bank finishes, lake-bed materials and habitat aligned.
 3. Add undo/redo coverage for bank and lake-bed edit operations, including empty-state restoration and lake switching.
 4. Review the complete construction journey from the player's perspective and assess naturalness of generated lakes, clarity of tools and recovery from mistakes.
@@ -124,5 +124,5 @@ Do not merge this branch, replace the live build or invite an external player un
 - Bank Erase player feedback: `cb9fc7e2`, `2641a856`
 - Lake-bed Erase correction and test: `ea94e653`, `672cb4a4`
 - Lake-bed curved clipping correction and test: `0ebc41c7`, `252c9cb8`
-- Playtest smoke run: `50109629938` — success.
-- Playtest validation run: `50109630114` — success.
+- Playtest smoke run: `50110581484` — success.
+- Playtest validation run: `50110581503` — success.
