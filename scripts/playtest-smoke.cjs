@@ -268,7 +268,7 @@ const server=http.createServer((req,res)=>{
   if(!hint.toLowerCase().includes('outside the water'))failures.push(label+' swim placement guidance is incorrect');
   await page.locator('.nav [data-go="stock"]').click();
   const beforeStock=Number((await page.locator('#stockCount').textContent()).replace(/[^0-9]/g,''));
-  const ecologyBeforeStock=await page.evaluate(()=>{const k=Object.keys(localStorage).find(x=>x.startsWith('cft_ops_lake_')||x==='cft_ops_v1_newgame'||x==='cft_ops_v1');try{return k?JSON.parse(localStorage.getItem(k)):null}catch(_){return null}});
+  const ecologyBeforeStock=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive?.()?.lake?.id;const k=id?'cft_ops_lake_'+id:(Object.keys(localStorage).find(x=>x==='cft_ops_v1_newgame'||x==='cft_ops_v1'));try{return k?JSON.parse(localStorage.getItem(k)):null}catch(_){return null}});
   const cashText=await page.locator('#opsCash').textContent().catch(()=> '£8,500');
   const beforeCash=Number(cashText.replace(/[^0-9.]/g,''));
   await page.locator('#stockAddCount').fill('3');
@@ -282,7 +282,7 @@ const server=http.createServer((req,res)=>{
   const afterStock=Number((await page.locator('#stockCount').textContent()).replace(/[^0-9]/g,''));
   if(afterStock!==beforeStock+3)failures.push(label+' stocking quantity did not add exactly three individual carp');
   if(!(await page.locator('#stockBiomass').textContent()).trim())failures.push(label+' total biomass is missing after stocking');
-  const ecologyAfterStock=await page.evaluate(()=>{const k=Object.keys(localStorage).find(x=>x.startsWith('cft_ops_lake_')||x==='cft_ops_v1_newgame'||x==='cft_ops_v1');try{return k?JSON.parse(localStorage.getItem(k)):null}catch(_){return null}});
+  const ecologyAfterStock=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive?.()?.lake?.id;const k=id?'cft_ops_lake_'+id:(Object.keys(localStorage).find(x=>x==='cft_ops_v1_newgame'||x==='cft_ops_v1'));try{return k?JSON.parse(localStorage.getItem(k)):null}catch(_){return null}});
   if(ecologyBeforeStock&&ecologyAfterStock&&!(ecologyAfterStock.nutrientLoad>ecologyBeforeStock.nutrientLoad))failures.push(label+' stocking did not increase the persistent organic load');
   if(ecologyBeforeStock&&ecologyAfterStock&&!(ecologyAfterStock.oxygen<ecologyBeforeStock.oxygen))failures.push(label+' stocking did not increase immediate oxygen demand');
   const afterCash=Number((await page.locator('#opsCash').textContent()).replace(/[^0-9.]/g,''));
@@ -300,9 +300,9 @@ const server=http.createServer((req,res)=>{
   await page.waitForTimeout(120);
   if((await page.locator('#opsDay').textContent()).trim()===dayBefore)failures.push(label+' end-day action did not advance the management simulation');
   if(!/^\d+(\.\d+)? mg\/L$/.test((await page.locator('#opsOxygen').textContent()).trim()))failures.push(label+' dissolved oxygen display is not numeric');
-  const ecologyState=await page.evaluate(()=>{const k=Object.keys(localStorage).find(x=>x.startsWith('cft_ops_lake_')||x==='cft_ops_v1_newgame'||x==='cft_ops_v1');try{return k?JSON.parse(localStorage.getItem(k)):null}catch(_){return null}});
+  const ecologyState=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive?.()?.lake?.id;const k=id?'cft_ops_lake_'+id:(Object.keys(localStorage).find(x=>x==='cft_ops_v1_newgame'||x==='cft_ops_v1'));try{return k?JSON.parse(localStorage.getItem(k)):null}catch(_){return null}});
   if(!ecologyState||!(ecologyState.waterQuality>=5&&ecologyState.waterQuality<=100)||!(ecologyState.nutrientLoad>=0&&ecologyState.nutrientLoad<=100))failures.push(label+' ecology state did not persist within valid ranges');
-  const stockState=await page.evaluate(()=>{const k=Object.keys(localStorage).find(x=>x.startsWith('cft_stock_lake_')||x==='cft_stock_v1_newgame'||x==='cft_stock_v1');try{return k?JSON.parse(localStorage.getItem(k)):null}catch(_){return null}});
+  const stockState=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive?.()?.lake?.id;const k=id?'cft_stock_lake_'+id:(Object.keys(localStorage).find(x=>x==='cft_stock_v1_newgame'||x==='cft_stock_v1'));try{return k?JSON.parse(localStorage.getItem(k)):null}catch(_){return null}});
   if(!stockState||!Array.isArray(stockState.fish)||!stockState.fish.some(f=>f.growth>0))failures.push(label+' individual carp growth was not recorded after a simulated day');
   if(!/^\d+ \/ 100$/.test((await page.locator('#opsWaterQuality').textContent()).trim()))failures.push(label+' water quality display is missing or non-numeric');
   if(!/^Organic load: \d+ \/ 100$/.test((await page.locator('#opsNutrientLoad').textContent()).trim()))failures.push(label+' organic load display is missing or non-numeric');
