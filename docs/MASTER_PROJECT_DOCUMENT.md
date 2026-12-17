@@ -220,15 +220,15 @@ Repository: `vsg9t6kf4t-svg/carp-fishing-tycoon`
 ### PR #2
 - Title: **Fix mobile lake construction and habitat placement**
 - Branch: `fix/mobile-editor-feedback-2026-12-17`
-- Latest tested code/test head: `e8c9579458316c02698d3f008bc354d287ab9907`.
+- Latest tested code/test head: `44101490fb541b1b1e6378ad2efda128c2adab95`.
 - State: open, draft; not merged or deployed.
 - Base: `main`.
 
 ### Latest validation status — 17 December 2026
 
-Both current GitHub Actions workflows pass on commit `e8c9579458316c02698d3f008bc354d287ab9907`:
-- Playtest smoke run `50110581484`: **success**.
-- Playtest validation run `50110581503`: **success**.
+Both current GitHub Actions workflows pass on commit `44101490fb541b1b1e6378ad2efda128c2adab95`:
+- Playtest smoke run `50111915551`: **success**.
+- Playtest validation run `50111915540`: **success**.
 - HTML and inline JavaScript validation passes.
 - Desktop, tablet and iPhone-sized Chromium suites pass with page-error, console-error and broken-image checks.
 - Physical iPhone Safari and iPad Safari have not yet been tested. These automated profiles are not a substitute.
@@ -245,7 +245,7 @@ Both current GitHub Actions workflows pass on commit `e8c9579458316c02698d3f008b
 
 ### Immediate priorities
 
-1. Verify undo/redo and reset interactions for bank and lake-bed edits, including empty-state restoration and lake switching.
+1. Extend undo/redo coverage to shoreline, swims and landscaping, including empty-state restoration and lake switching. Bank and lake-bed edits are now covered.
 2. Verify shoreline edits and resets keep all dependent layers aligned: swims, depth, bank finishes, lake-bed materials and habitat.
 3. Extend undo/redo coverage to bank and lake-bed edits, including empty-state restoration and lake switching.
 4. Review bank and lake-bed mode feedback on a physical touch device; test scroll position, pointer cancellation and accidental gestures.
@@ -341,7 +341,7 @@ The user has explicitly required that an issue which has occurred once must have
 | Bank Erase test clicked outside the viewport | The Erase control scrolled the page down; the test derived an SVG coordinate while the map was offscreen. | Scroll the map into view after entering Erase mode and recalculate screen coordinates. Corrective commit: `741ffc8`. | Corrected; current smoke and validation pass. |
 | Bank Erase mode lacked clear player feedback | The control did not expose its selected state or a clear exit action. | Add `aria-pressed`, selected styling and “Exit erase mode”; reset the state on Clear. | Corrected and regression-tested in commits `cb9fc7e` and `2641a85`. |
 | Lake-bed Erase was inert when painting was disabled | The erase button set the active mode but left `panel.dataset.enabled` false; the SVG pointer handler returned before calling paint. | Enter enabled panel state when Erase is activated; make Erase a visible toggle and test direct activation, exit, clear and reload. | Corrected and regression-tested in `ea94e65` and `672cb4a`; current workflows pass. |
-| Lake-bed material clipping was empty/misaligned | The shoreline is a curved SVG `path` with `d`, but the clip code read `points`, so its polygon clip had no geometry. | Use the actual shoreline path as the clip shape with user-space units; observe `d`/point changes and test against terrain preset updates. | Corrected and regression-tested in `0ebc41c` and `252c9cb`; current workflows pass. |
+| Undo restored bank storage but the painted cell remained visible | The bank history-restoration listener reloaded from localStorage, but the bank `load()` function only replaced its in-memory grid when a saved object existed. Undo correctly removed the newly-created storage key, but the previous in-memory cell remained rendered. | Reset the bank grid and paths to empty defaults before attempting to parse the active lake save; reload and redraw on every `cft:history-restored` event. Corrective commit: `2ac141a96e9954eec7a35caa55a3d0cd1315907a`. | Corrected; regression tests cover bank paint undo/redo, erase undo/redo, Clear undo/redo, plus lake-bed paint and Clear undo/redo. Smoke run 50111915551 and validation run 50111915540 pass. |\n| Lake-bed material clipping was empty/misaligned | The shoreline is a curved SVG `path` with `d`, but the clip code read `points`, so its polygon clip had no geometry. | Use the actual shoreline path as the clip shape with user-space units; observe `d`/point changes and test against terrain preset updates. | Corrected and regression-tested in `0ebc41c` and `252c9cb`; current workflows pass. |
 
 ### Defect closure checklist
 
