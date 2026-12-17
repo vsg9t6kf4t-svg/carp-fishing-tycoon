@@ -204,3 +204,41 @@ Do not merge this branch, replace the live build or invite an external player un
 - Lake-bed curved clipping correction and test: `0ebc41c7`, `252c9cb8`
 - Playtest smoke run: `50145246899` — success.
 - Playtest validation run: `50145246850` — success.
+
+
+## Closeout update — 17 December 2026, 22:04 UTC
+
+### Current branch and CI evidence
+- PR #2 remains open, draft, unmerged and un-deployed: https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/pull/2
+- Branch head reviewed: `c8d844c417da13e6550c54e03fbecd9345393f72` (commit message: `docs: record shoreline geometry regression gate`). The audit's earlier “latest tested” reference to `8444976` is stale; this run found newer CI attached to the current head.
+- Playtest validation run `50167365134` (run 257): success. Job `validate`; HTML/inline-JS validation, Chromium install and desktop/tablet/iPhone smoke step all completed successfully.
+- Playtest smoke run `50167365095` (run 202): success. Job `browser-smoke`; desktop/tablet/iPhone smoke completed successfully.
+- Both logs end with the smoke suite PASS line. Both report a Node `punycode` deprecation warning and GitHub Actions warning that Node 20 is deprecated and actions are being forced onto Node 24. These are maintenance warnings, not test failures.
+- Current branch head is ahead of `8444976` by 22 commits, with no behind commits. The latest head commit records geometry/touch coverage evidence from tested commit `04f456d` and the passing runs `50166956139` and `50166955857`.
+
+### Newly confirmed coverage
+- Touchscreen tap coverage now checks the intended in-water depth cell rather than incorrectly requiring the brush to change exactly one cell.
+- Shoreline control points are checked for finite values, map-canvas containment, self-intersection and degenerate area; rendered curve bounds are checked while the Build pane is visible.
+- Depth clip/path identity and stored depth-cell centres are checked against the water polygon.
+- Desktop, tablet and iPhone-sized Chromium smoke and validation runs pass on the current head.
+
+### Role-based closeout
+- **Player/angler:** key prior editor defects have regression coverage for depth, bank finishes, access paths, lake-bed materials, erasing, clear, undo/redo, per-lake isolation, swim anchors and landscape persistence. A smooth, attractive natural lake is not proven by these assertions; the generated result still needs visual judgement.
+- **Product owner/game designer:** the three starting water roles have differentiated first-pass booking economics (day-ticket, specimen and match). Match-day scheduling, role-specific stock targets/capacity trade-offs and longitudinal progression remain unproven/unimplemented priorities; current prices and demand are prototype tuning only.
+- **Visual/art director:** the agreed realistic-but-stylised direction is documented. Four terrain presets are distinct geometrically, but there is no screenshot-based art sign-off for shoreline flow, coves, peninsulas, island placement, bank transitions, vegetation density or finished-lake composition.
+- **Mobile UX/accessibility:** erase controls expose selected state and an exit action. Responsive Chromium profiles and Playwright touch APIs pass; physical iPhone Safari/iPad Safari, VoiceOver, real gesture conflicts, zoom/pan and device-specific touch ergonomics remain unverified.
+- **Developer/architect:** the main architecture risk remains the large coupled `index.html` and separate per-lake persistence/history layers. CI shows no current syntax/smoke failure. The current logs include viewport diagnostics with negative SVG top coordinates on desktop and iPhone after scroll; tests recalculate coordinates and pass, but this does not establish a real Safari defect. Retain as a diagnostic to review during device testing rather than misclassifying it as a confirmed failure.
+- **Independent QA/release:** current automated gates pass; no physical-device acceptance, complete art/product review or user sign-off exists. Keep PR draft and live build untouched.
+
+### Outstanding work and exact blockers
+1. **Physical Safari acceptance (blocked):** no physical iPhone/iPad Safari execution is available in this run. Smallest next action: user opens the isolated candidate on both devices and follows the acceptance checklist; record device/iOS/Safari version and evidence.
+2. **Visual/player review (blocked by no rendered candidate capture in this run):** automated geometry is not an art review. Smallest next action: capture desktop/tablet/iPhone screenshots of each preset and a player-made shoreline, then review finished-lake view at native aspect ratios.
+3. **Further geometry edge cases (not yet proven):** smooth-curve containment versus intended polygon, narrow coves, sharp peninsulas, near-touching edges and post-drag alignment/persistence of all dependent layers need explicit regression assertions. Do not call these fixed based on current general geometry checks.
+4. **Progression/economy (unfinished design work):** match scheduling, role-specific stocking/capacity decisions and daily revenue balance remain prototype gaps; need a defined gameplay spec and tests before implementation can be judged.
+5. **CI maintenance warning (non-blocking):** update action/runtime dependencies when compatible and tested; no action taken here because no source change is warranted solely by a deprecation warning.
+
+### Work performed in this closeout
+- Re-fetched PR #2 metadata, changed-file list, branch head, current commit, compare range, both current workflow runs, job steps and full job log tails.
+- Confirmed no PR review threads or submitted reviews.
+- Reconciled the audit's stale test-head/run references against current head/run evidence.
+- No source-code edit was made: the current run supplied passing automation but no reproducible new product defect; adding unexecuted code without a local runner would increase regression risk. No tests were weakened or removed. No merge, deploy, publish or spending occurred.
