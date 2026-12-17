@@ -77,7 +77,7 @@ const server=http.createServer((req,res)=>{
   await page.locator('#bankAccessPanel [data-finish="grass"]').click();
   await page.locator('#bankPaintEnable').click();
   await page.locator('#mapSvg').scrollIntoViewIfNeeded();
-  const bankTarget=await page.evaluate(()=>{const p=(document.querySelector('#shoreline')?.getAttribute('data-points')||'').trim().split(/\s+/)[0]?.split(',').map(Number)||[500,400];const svg=document.querySelector('#mapSvg'),pt=svg.createSVGPoint();pt.x=p[0]+8;pt.y=p[1]+8;const q=pt.matrixTransform(svg.getScreenCTM());return{x:q.x,y:q.y}});
+  const bankTarget=await page.evaluate(()=>{const raw=(document.querySelector('#shoreline')?.getAttribute('data-points')||'').trim();const parsed=raw.split(/\s+/)[0]?.split(',').map(Number)||[];const p=parsed.length===2&&parsed.every(Number.isFinite)?parsed:[500,400];const svg=document.querySelector('#mapSvg'),pt=svg.createSVGPoint();pt.x=p[0]+8;pt.y=p[1]+8;const q=pt.matrixTransform(svg.getScreenCTM());return{x:q.x,y:q.y}});
   await page.mouse.click(bankTarget.x,bankTarget.y);
   if(await page.locator('#bankAccessLayer rect').count()===0)failures.push(label+' bank finishing did not paint any bank cells');
   // Aquatic lilies belong in water; bank reeds and trees must not be planted in water.
