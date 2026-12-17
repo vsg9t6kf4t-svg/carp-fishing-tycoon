@@ -147,7 +147,9 @@ const server=http.createServer((req,res)=>{
    if(restoredDepth===0)failures.push(label+' main lake depth map was not preserved after switching lakes');
   }
   // Each terrain preset must create its own editable shoreline and valid bank-side swims.
-  await page.locator('.nav [data-go="map"]').click();
+  await page.locator('[data-go="map"]').first().evaluate(el=>el.click());
+  await page.waitForFunction(()=>document.querySelector("#map")?.classList.contains("active"));
+  await page.locator("#lakeStyleLab").waitFor({state:"visible"});
   const presetSignatures=[];
   for(const style of ['parkland','woodland','quarry','twin']){
    const button=page.locator('[data-lake-style="'+style+'"]');
