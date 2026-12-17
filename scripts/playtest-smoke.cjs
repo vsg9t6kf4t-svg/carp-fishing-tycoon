@@ -264,6 +264,17 @@ const server=http.createServer((req,res)=>{
   await page.waitForTimeout(100);
   const afterClearUndo=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;const d=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}');return{vertices:d.vertices||[],pegs:d.pegs||[],depthCells:(d.depthGrid||[]).flat().filter(v=>v!==null).length,landscape:window.CFTGetLandscapeObjects?.()||[]}});
   if(JSON.stringify(afterClearUndo)!==JSON.stringify(clearSnapshot))failures.push(label+' undo did not fully restore shoreline, swims and depth painting after clear');
+  // A second clear must remain cleared after a full reload; stale scenery must not reappear on opening.
+  page.once('dialog',dialog=>dialog.accept());
+  await page.locator('#shoreClear').scrollIntoViewIfNeeded();
+  await page.locator('#shoreClear').click();
+  await page.waitForTimeout(100);
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForTimeout(650);
+  await page.locator('.nav [data-go="map"]').click();
+  await page.waitForTimeout(120);
+  const clearReloadAudit=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;const d=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}');return{vertices:d.vertices||[],pegs:d.pegs||[],depthCells:(d.depthGrid||[]).flat().filter(v=>v!==null).length,landscape:window.CFTGetLandscapeObjects?.()||[]}}); 
+  if(clearReloadAudit.vertices.length||clearReloadAudit.pegs.length||clearReloadAudit.depthCells||clearReloadAudit.landscape.length)failures.push(label+' cleared construction objects reappeared after reload: '+JSON.stringify({vertices:clearReloadAudit.vertices.length,pegs:clearReloadAudit.pegs.length,depthCells:clearReloadAudit.depthCells,landscape:clearReloadAudit.landscape.length}));
   // Each terrain preset must create its own editable shoreline and valid bank-side swims.
   await page.locator('.nav [data-go="map"]').evaluate(el=>el.click());
   await page.waitForFunction(()=>document.querySelector("#map")?.classList.contains("active"));
