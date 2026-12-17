@@ -6,9 +6,9 @@ Review roles: player/angler, game designer/product owner, visual/art director, m
 
 ## Executive assessment
 
-**Not ready for an external/player playtest yet.** The latest Playtest smoke and Playtest validation workflows both pass on commit `44101490fb541b1b1e6378ad2efda128c2adab95`:
-- Smoke run `50111915551`: success.
-- Validation run `50111915540`: success.
+**Not ready for an external/player playtest yet.** The latest Playtest smoke and Playtest validation workflows both pass on commit `41df81da66e31d99a14ebc8ab292f01e32d49bec`:
+- Smoke run `50114050931`: success.
+- Validation run `50114050939`: success.
 - HTML and inline JavaScript parsing passes.
 - Desktop, tablet and iPhone-sized Chromium profiles pass, including page-error, console-error and broken-image checks.
 
@@ -30,6 +30,15 @@ The browser tests are not physical iPhone Safari or iPad Safari acceptance. No e
 - **Cause:** the Erase control set `active='erase'` but did not enable the panel's pointer handler. With ordinary painting disabled, the SVG handler returned before the erase operation.
 - **Fix:** activating Erase enables the panel and exposes its selected state; tapping it again exits. Clear resets the panel state.
 - **Evidence:** regression test paints a material, disables ordinary painting, activates Erase directly, checks saved and rendered cell removal, exits erase mode, clears the layer, reloads and verifies it stays empty. Commits `ea94e653` and `672cb4a4`; current smoke/validation pass.
+
+### 3. Landscaping global Undo/Redo and test baseline
+
+- The first landscape Undo test incorrectly expected an empty layer after Undo. The test plot already contained one oak before the test added a second.
+- The diagnostic history snapshot proved the sequence: one existing oak before placement, two afterwards, and one remaining after Undo. The app correctly restored the pre-placement state.
+- The test now captures the actual baseline and asserts Undo restores it and Redo restores the post-placement count.
+- Landscape mutations now call the global history recorder explicitly before changes; duplicate snapshots are deduplicated. This makes placement, move, rotate, duplicate and delete participate in global Undo/Redo.
+- Commits: `d5cb074c7e82370f9406861db2a36b25bf8779f9` and `41df81da66e31d99a14ebc8ab292f01e32d49bec`.
+- Evidence: smoke run `50114050931` and validation run `50114050939` pass.
 
 ### 3. Bank and lake-bed Undo/Redo restoration
 
@@ -74,6 +83,7 @@ The browser tests are not physical iPhone Safari or iPad Safari acceptance. No e
 - All five depth values are painted through the visible UI and stored inside the active water boundary; clipping and undo/redo are tested.
 - Bank finishes and access paths are covered for paint, completion, reload, erase, clear and clear-after-reload. Bank finish paint, erase and Clear are also covered through Undo/Redo, with both stored and rendered state asserted.
 - Lake-bed materials now have automated paint, direct erase, clear and reload coverage, with curved-shoreline clipping alignment. Paint and Clear are covered through Undo/Redo, including visible-layer restoration.
+- Landscaping placement is covered through global Undo/Redo. The assertion compares against the real pre-placement baseline, including pre-existing objects.
 - Lake-bed material save isolation is now tested: a material painted in the main lake is absent from the specimen lake and restored when returning to the main lake. Remaining gap: verify all terrain/dependent layers after shoreline edits and resets.
 
 ### Mobile UX
@@ -107,7 +117,7 @@ Automated tests prove that four presets create distinct shoreline geometry and v
 
 ## Remaining priority work
 
-1. Extend undo/redo coverage to shoreline, swims and landscaping, including empty-state restoration and lake switching. Bank and lake-bed edits now have coverage.
+1. Extend undo/redo coverage to shoreline, swims and depth edits, including empty-state restoration and lake switching. Bank, lake-bed and landscaping placement now have coverage.
 2. Verify shoreline edits and clears keep swims, depth, bank finishes, lake-bed materials and habitat aligned.
 3. Add undo/redo coverage for bank and lake-bed edit operations, including empty-state restoration and lake switching.
 4. Review the complete construction journey from the player's perspective and assess naturalness of generated lakes, clarity of tools and recovery from mistakes.
@@ -133,5 +143,5 @@ Do not merge this branch, replace the live build or invite an external player un
 - Bank Erase player feedback: `cb9fc7e2`, `2641a856`
 - Lake-bed Erase correction and test: `ea94e653`, `672cb4a4`
 - Lake-bed curved clipping correction and test: `0ebc41c7`, `252c9cb8`
-- Playtest smoke run: `50111915551` — success.
-- Playtest validation run: `50111915540` — success.
+- Playtest smoke run: `50114050931` — success.
+- Playtest validation run: `50114050939` — success.
