@@ -1,111 +1,121 @@
 # Carp Fishing Tycoon — Independent Quality Audit
 Date: 17 December 2026
 Branch reviewed: `fix/mobile-editor-feedback-2026-12-17`
-Scope: player experience, implementation risks, browser test coverage and playtest readiness.
+Current tested code/test commit: `741ffc88b0c00b7f0f2205b785487e77998f68fa`
+Review roles: player/angler, game designer, visual/art director, mobile UX, developer/architect, independent QA/release reviewer.
 
 ## Executive assessment
 
-**Not ready for an external/player playtest.** The latest PR head (`7ae3151a12c4976f30aff0f17e3b6c37a92aa5f8`) passes both current GitHub Actions workflows: HTML/inline-JavaScript validation and the Playwright smoke suite. This supersedes the initial failing run recorded when this audit was first written.
+**Not ready for an external/player playtest yet.** The latest Playtest smoke and Playtest validation workflows both pass on commit `741ffc88b0c00b7f0f2205b785487e77998f68fa`:
+- Smoke run `50108533139`: success.
+- Validation run `50108533187`: success.
+- HTML/inline JavaScript parsing and duplicate-ID checks pass.
+- Browser coverage passes on desktop, tablet and iPhone-sized Chromium profiles.
+- The current suite reports no uncaught page errors or console errors in those profiles.
 
-The smoke suite completed on desktop, tablet and iPhone-sized Chromium profiles. It reported no uncaught page errors or console errors, and the migration reload scenario passed. These are automated browser results, not physical iPhone Safari acceptance.
+This is automated Chromium coverage, not physical iPhone Safari or iPad Safari acceptance. No public playtest is authorised or ready.
 
-## Previously confirmed failures — latest regression status
+## Latest incident closure — bank finish Erase
 
-### P0 — Initial-load runtime JavaScript error
-- Historical failure: `TypeError: Cannot read properties of null (reading 'style')`, previously observed across desktop, tablet and iPhone browser profiles.
-- Latest regression status: **not reproduced** by the current smoke suite, which attaches page-error and console-error listeners to all three profiles.
-- Evidence: Playtest smoke run `50083097334`, commit `7ae3151a12c4976f30aff0f17e3b6c37a92aa5f8`, completed successfully.
-- Closure caveat: the original failing statement and definitive application root cause are not yet recorded in the incident register. Keep the historical incident open for root-cause documentation even though the current regression check is green.
+The previous smoke/validation runs failed on bank Erase across all three viewport profiles. The investigation separated two causes:
 
-### P1 — Migrated landscaping reload persistence
-- Historical failure: an oak placed through the public landscape API was saved but absent after reload.
-- Latest regression status: **the migration scenario now passes**. The test seeds legacy scenery, verifies migration behaviour, writes a new oak through the public API, reloads, and asserts that the object is still present.
-- Evidence: the same latest smoke run `50083097334`, commit `7ae3151a12c4976f30aff0f17e3b6c37a92aa5f8`.
-- Closure caveat: record the original application root cause and exact corrective commit before marking the historical incident fully closed. Do not infer the cause from the passing test alone.
+### Application defect
+The bank-grid paint function calculated distance from the current shoreline before checking erase mode. The 48-unit distance threshold is appropriate for constraining *new paint* to the bank margin, but it was incorrectly applied to erase as well. A saved bank-finish cell could be valid and visible while its centre lay outside that threshold, so tapping it in Erase mode did nothing.
 
-## Player-experience findings / risks
+**Correction:** commit `e6f71757ef49966e44ff61d7989f6110feed4475` branches into erase before applying the new-paint shoreline-distance restriction. Erase now clears an occupied cell, redraws and saves it.
+
+### Test-harness defect
+The Erase control is below the map. Clicking it scrolls the page to the control; the test then used the SVG screen transform without bringing the map back into view. The resulting click coordinates were outside the viewport (the diagnostics showed negative SVG screen Y positions on desktop and iPhone).
+
+**Correction:** commit `741ffc88b0c00b7f0f2205b785487e77998f68fa` scrolls the map into view after entering Erase mode, waits for layout, and then derives fresh coordinates. The test verifies both saved data and visible SVG cell counts decrease. It then verifies Clear removes bank finishes and access paths and that the empty state survives reload.
+
+**Status:** both causes corrected; both current workflows pass on commit `741ffc88b0c00b7f0f2205b785487e77998f68fa`. This is a confirmed automated regression pass, not physical Safari sign-off.
+
+## Player / angler experience
 
 ### Construction flow
-- Latest smoke coverage now selects a grass finish, enables painting, clicks a shoreline-relative land point and asserts that bank cells render. This is a useful end-to-end check, but it does not yet cover every finish type, erase, clear, reload persistence or immediate visual update after changing finish.
-- Depth painting is tested through the visible Build-to-Depths route, with five choices present, visible painted cells, shoreline/background alignment, undo/redo, and per-lake persistence on switching. Still add explicit assertions that every selectable depth value paints correctly, cells remain clipped inside water, and depth survives a full page reload.
-- Shoreline drawing, undo and clear have some coverage. The test must additionally verify vertex dragging, point deletion, reset, and that all dependent layers (swims, depth, bank finishes, lake-bed materials and landscaping) stay aligned.
-- A freeform shoreline should be judged by the result it lets a player create, not only by whether it stores points. The current presets and editor need a visual quality review on a real touch device.
+- The Build shortcut now routes to the Depths tab where all five depth values are selectable. The suite paints each value and checks stored water-only cells and matching shoreline clipping.
+- Bank finish paint, access path drawing, reload persistence, erase, clear and clear-after-reload now have end-to-end coverage.
+- The player's bank workflow still needs a usability pass: clear active-mode indication, a safe and obvious way to leave Erase mode, and clear feedback about whether bank painting is enabled.
+- Lake-bed material editing remains a major coverage gap. Paint, erase, clear, live rendering, reload and per-lake isolation must be verified.
+- Shoreline editing should be judged by the quality and flexibility of the resulting lake shape, not only the number of stored vertices. A visual review on a physical touch device remains outstanding.
 
 ### Mobile usability
-- Responsive browser profiles are useful but are not equivalent to physical iPhone Safari.
-- The test logs show the editor canvas is positioned partly outside the viewport in some diagnostics before the test scrolls it into place. This is a warning to inspect actual navigation, scrolling and touch hit targets.
-- The mobile acceptance pass must cover one-handed tap targets, scroll position changes after actions, pointer cancellation, accidental page scrolling during drawing, and whether the player can recover from mistakes.
+- Automated iPhone-sized Chromium and tablet profiles pass.
+- They do not establish Safari behaviour, iOS pointer capture, browser chrome viewport changes, touch cancellation or actual one-handed usability.
+- Physical testing must cover touch targets, scrolling between lower controls and map, drawing while the page is scrolled, gesture cancellation, map zoom/pan and recovery from mistakes.
+- The earlier negative SVG screen-coordinate diagnostics exposed a test navigation issue and are now accounted for in the bank erase test. Continue checking scroll/viewport changes after every map tool action.
 
 ### Gameplay and retention
-- The current smoke test checks stocking, cash deduction, day progression and oxygen display. That establishes basic interactions, not a balanced or compelling management loop.
-- A player-facing test still needs to establish that stocking, biomass, fish growth/health, oxygen, feeding, aeration, weather/seasons, bookings and revenue affect one another in understandable ways.
-- The three-water starting venue is a stronger foundation than a single-lake game, but each water needs a distinct reason to exist and a meaningful progression role. At present, this is a design requirement, not something proven by the automated checks.
-- The fishery must offer satisfying short sessions and longer-term goals; otherwise the management screen risks feeling like repetitive maintenance.
+- The three-water venue is a better foundation than a single-lake game, but the waters need genuinely different purposes, constraints and rewards.
+- The automated suite checks stocking/cash deduction, day progression and oxygen display. This does not yet prove a satisfying or balanced management loop.
+- A player session must make the relationship between stock, biomass, growth, oxygen, feeding, aeration, seasons, bookings, income and reputation understandable.
+- Short daily sessions need meaningful decisions, not repetitive maintenance. Long-term progression should include fishery development, distinct lakes, upgrades and expansion.
+- Player testing should measure whether the game gives anglers a reason to return, not simply whether the interface can be operated.
+
+## Visual / art direction
+
+- Maintain the agreed realistic-but-stylised direction: attractive natural environments, believable water and shoreline forms, and detailed habitat without photorealism or cartoonish mobile-tycoon styling.
+- Terrain presets generate distinct shoreline geometry and valid swim placement in the current automated suite.
+- A proper visual critique is still required for shoreline naturalness, lake proportions, bank transitions, water edge readability, depth/weed placement, habitat density and camera framing.
+- Avoid allowing functional editor layers (grid cells, handles, markers and overlays) to dominate the finished-lake view.
 
 ## Development and architecture risks
 
-1. **Large single-file application:** most of the application is concentrated in `index.html` with many inline scripts. This increases coupling, makes error locations harder to diagnose and raises regression risk. Avoid a risky wholesale rewrite during the current stabilization pass, but progressively isolate core modules and define explicit interfaces.
-2. **Multiple persistence layers:** construction, landscape, lake-bed, bank access, stock, operations, site registry and editor history use separate localStorage keys. Every subsystem needs one authoritative active-lake identity and a documented save/load contract.
-3. **Cross-layer consistency:** shoreline geometry is a dependency for swims, depth painting, bank finishes, lake-bed clipping and landscape placement. A shoreline edit/reset must either update or deliberately preserve each dependent layer. Silent stale overlays are unacceptable.
-4. **Undo/redo consistency:** there are separate shoreline undo and global snapshot history mechanisms. Test that they do not conflict, leak across lakes, or restore partial state.
-5. **Persistence safety:** malformed or unavailable localStorage should not silently erase data. Migration must be idempotent and preserve user-created content.
-6. **Simulation validity:** ecological and financial values are prototype rules. They need transparent balancing and boundary tests before being presented as realistic simulation.
-7. **Performance:** test repeated drawing, large numbers of landscape objects, multiple lakes, long sessions and low-memory mobile browser behaviour. No reliable performance benchmark is currently evidenced by the latest smoke logs.
+1. **Single-file coupling:** much of the app remains in `index.html`. Avoid a destabilising rewrite during the current stabilisation phase, but isolate editor subsystems behind clear interfaces as follow-up work.
+2. **Separate persistence layers:** construction, landscape, lake-bed, bank access, stock, operations, site registry and editor history need documented ownership and consistent active-lake identity.
+3. **Cross-layer geometry:** shoreline edits and clears must keep swims, depth, bank finishes, lake-bed materials and habitat aligned.
+4. **Undo/redo consistency:** test all edit types, including empty-state restoration and lake switching. Shoreline undo and general snapshot history must not conflict.
+5. **Persistence safety:** test reload, malformed storage, migration idempotence and per-lake isolation without losing user-created data.
+6. **Simulation validity:** ecology and finance remain prototype rules until calibrated and transparently balanced.
+7. **Performance:** no reliable benchmark is yet evidenced for long sessions, large habitat counts, repeated drawing or low-memory mobile browsers.
 
-## Existing automated coverage observed
+## Automated coverage currently evidenced
 
 The current Playwright smoke suite exercises:
-- desktop, tablet and iPhone-sized layouts;
-- stock purchase/cash deduction and fish record display;
-- day advancement and oxygen display;
-- new-game creation and three starting lakes;
-- blank-plot landscaping clear/undo;
-- shoreline drawing, undo and touch-drag stroke;
-- undo history isolation between lakes;
-- shoreline persistence when switching lakes;
-- depth painting and depth persistence on lake switching;
-- clear/undo restoration of shoreline, swims, depth and landscape;
-- four terrain presets and their distinct geometry/swim placement.
+- desktop, tablet and iPhone-sized Chromium profiles;
+- page errors, console errors and broken image checks;
+- visible Build-to-Depths navigation and five depth choices;
+- depth painting for all five values, shoreline alignment, water-only saved cells and clipping;
+- depth undo/redo;
+- bank finish painting, access-path drawing and save/reload;
+- bank finish erase, stored/rendered removal, clear and clear-after-reload;
+- finished-lake view toggle;
+- invalid habitat placement checks;
+- stocking/cashflow/day progression/oxygen display;
+- new-game creation and three starting waters;
+- blank-plot landscape clear/undo;
+- shoreline drawing, undo, drag, lake switching and persistence;
+- four terrain presets and their distinct geometry/swim placement;
+- legacy landscape migration and subsequent save/reload.
 
-Latest suite status: **passed** on desktop, tablet and iPhone-sized Chromium profiles (run `50083097334`, commit `7ae3151a12c4976f30aff0f17e3b6c37a92aa5f8`). The initial-load error listener and migration save/reload scenario both passed. This does not establish physical Safari compatibility.
+Latest evidence: smoke run `50108533139` and validation run `50108533187`, both successful on commit `741ffc88b0c00b7f0f2205b785487e77998f68fa`.
 
-## Missing tests to add before playtest
+## Remaining priority work
 
-- Bank finish enable/select/paint/erase/clear/save/reload.
-- Access path start, finish validation, render, erase and reload.
-- Lake-bed material painting, clipping, erase, clear and reload.
-- Landscape placement constraints (trees on land, lilies in water, reeds at margins), move, rotate, duplicate, delete and reload.
-- Per-lake save/load for every subsystem, including switching away and back.
-- New-game reset isolation: existing lakes and their saves remain untouched.
-- Browser reload at each stage of new-game setup and migration.
-- Undo/redo across all supported edit types, including after lake switches.
-- Zero uncaught page errors and zero console errors across all target profiles.
-- Physical iPhone Safari acceptance checklist with user-visible pass/fail evidence.
-
-## Prioritised remediation plan
-
-1. Fix and regression-test the initial-load runtime error.
-2. Fix landscape migration/reload persistence without deleting user data.
-3. Add bank-finishing and path end-to-end tests, then verify the reported user workflow.
-4. Add lake-bed and cross-layer persistence tests.
-5. Run the full browser suite until clean on desktop/tablet/iPhone profiles.
-6. Conduct physical iPhone Safari acceptance on the unmerged preview.
-7. Only then invite a player playtest and assess game feel, progression and retention.
+1. Add complete lake-bed material tests: visible painting, each material, erase, clear, reload and per-lake separation.
+2. Improve bank Erase and painting mode feedback, then add tests for accessible mode state and exit/reset behaviour.
+3. Verify shoreline editing updates dependent layers consistently, including swims, depth, bank finishes, lake-bed and habitat.
+4. Trace the original historical initial-load `Cannot read properties of null (reading 'style')` error to its exact failing statement and corrective commit; a green current smoke run does not close the historical incident.
+5. Trace the original landscaping migration/reload loss to its exact application root cause and corrective commit; current passing migration tests alone do not close the historical incident.
+6. Add robustness tests for per-lake persistence and new-game reset isolation across all subsystems.
+7. Conduct physical iPhone Safari and iPad Safari acceptance.
+8. Run a player-focused review of the build-to-open-lake journey, then assess whether the game is enjoyable, legible and worth returning to.
 
 ## Release gate
 
-Do not merge this branch or replace the live build until:
-- the historical initial-load and landscape migration incidents have documented root causes and corrective commits, with their regression tests remaining green;
-- all new critical subsystem tests pass;
-- no uncaught page errors occur across the supported browser profiles;
+Do not merge this branch, replace the live build or invite an external player until:
+- the historical initial-load and migration incidents have documented root causes and corrective commits;
+- all critical editor subsystems (including lake-bed) pass regression coverage;
 - per-lake persistence and reset isolation are proven;
-- the player can complete a fresh build-to-open-lake journey on physical iPhone Safari;
-- the user has reviewed and accepted the resulting playtest build.
+- no uncaught page errors occur in supported automated profiles;
+- a fresh build-to-open-lake journey works on physical iPhone Safari and iPad Safari;
+- the user has reviewed and accepted the candidate.
 
 ## Evidence references
 
 - Pull request #2: https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/pull/2
-- Master project document: https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/blob/fix/mobile-editor-feedback-2026-12-17/docs/MASTER_PROJECT_DOCUMENT.md
-- Latest tested commit at audit start: `b071132a118de295aa4d33b3ca7b39327b5a59af`
-- Latest browser smoke workflow: run `50074778578` — failed.
-- Latest browser validation workflow: run `50074778803` — failed.
+- Bank Erase implementation correction: `e6f71757ef49966e44ff61d7989f6110feed4475`
+- Bank Erase viewport test correction: `741ffc88b0c00b7f0f2205b785487e77998f68fa`
+- Playtest smoke run: `50108533139` — success.
+- Playtest validation run: `50108533187` — success.
