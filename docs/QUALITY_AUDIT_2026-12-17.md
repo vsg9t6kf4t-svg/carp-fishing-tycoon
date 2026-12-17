@@ -1,7 +1,7 @@
 # Carp Fishing Tycoon — Independent Quality Audit
 Date: 17 December 2026
 Branch: `fix/mobile-editor-feedback-2026-12-17`
-Latest tested code/test commit: `252c9cb8fc41d3dab1c1329495f6085ebcdcbdc8`
+Latest fully tested code/test commit: `252c9cb8fc41d3dab1c1329495f6085ebcdcbdc8`\nNew per-lake lake-bed persistence regression test added in `1a983338f7a080e51e5fa5f0882adbd230ecd0ec`; validation is pending.
 Review roles: player/angler, game designer/product owner, visual/art director, mobile UX, developer/architect, independent QA/release reviewer.
 
 ## Executive assessment
@@ -98,7 +98,7 @@ Automated tests prove that four presets create distinct shoreline geometry and v
 
 ## Remaining priority work
 
-1. Add lake-bed per-lake persistence tests: paint in one lake, switch to another, verify it remains empty there, then return and verify the original material.
+1. Validate the new lake-bed per-lake persistence test: paint in the main lake, switch to the specimen lake and prove it remains empty, then return and prove the original material is restored.
 2. Verify shoreline edits and clears keep swims, depth, bank finishes, lake-bed materials and habitat aligned.
 3. Add undo/redo coverage for bank and lake-bed edit operations, including empty-state restoration and lake switching.
 4. Review the complete construction journey from the player's perspective and assess naturalness of generated lakes, clarity of tools and recovery from mistakes.
