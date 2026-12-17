@@ -43,6 +43,7 @@ const server=http.createServer((req,res)=>{
   await page.waitForFunction(()=>document.querySelector('#depth')?.classList.contains('active'));
   await page.locator('#depthTools [data-depth="3.5"]').click({force:true});
   const depthSvg=page.locator('#depthSvg');
+  await depthSvg.scrollIntoViewIfNeeded();
   const depthBox=await depthSvg.boundingBox();
   if(!depthBox)failures.push(label+' depth canvas is not visible');
   else {
@@ -77,6 +78,7 @@ const server=http.createServer((req,res)=>{
   await page.locator('#bankAccessPanel [data-finish="grass"]').click();
   await page.locator('#bankPaintEnable').click();
   await page.locator('#mapSvg').scrollIntoViewIfNeeded();
+   await page.waitForTimeout(80);
   const bankTarget=await page.evaluate(()=>{const raw=(document.querySelector('#shoreline')?.getAttribute('data-points')||'').trim();const parsed=raw.split(/\s+/)[0]?.split(',').map(Number)||[];const p=parsed.length===2&&parsed.every(Number.isFinite)?parsed:[500,400];const svg=document.querySelector('#mapSvg'),pt=svg.createSVGPoint();pt.x=p[0]+8;pt.y=p[1]+8;const q=pt.matrixTransform(svg.getScreenCTM());return{x:q.x,y:q.y}});
   await page.mouse.click(bankTarget.x,bankTarget.y);
   if(await page.locator('#bankAccessLayer rect').count()===0)failures.push(label+' bank finishing did not paint any bank cells');
