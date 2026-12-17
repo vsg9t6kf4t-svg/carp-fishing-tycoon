@@ -156,6 +156,8 @@ const server=http.createServer((req,res)=>{
    if(await button.count()!==1){failures.push(label+' missing '+style+' terrain preset button');continue}
    await button.click();
    if(await button.getAttribute('aria-pressed')!=='true')failures.push(label+' '+style+' preset button did not retain selected state');
+   const visiblePreview=await page.evaluate(()=>['woodland','parkland','quarry','twin'].filter(s=>{const el=document.querySelector('#lakeStyle'+s[0].toUpperCase()+s.slice(1));return el&&getComputedStyle(el).display!=='none'}));
+   if(visiblePreview.length!==1||visiblePreview[0]!==style)failures.push(label+' '+style+' selection shows the wrong concept preview: '+visiblePreview.join(','));
    const result=await page.evaluate(style=>window.CFTApplyLakeLayout(style),style);
    const audit=await page.evaluate(()=>{
     const state=window.CFTGetConstructionState?.()||{};
