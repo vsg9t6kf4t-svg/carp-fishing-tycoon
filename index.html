@@ -534,10 +534,10 @@ let opsBeforeAdvance=null;
 $('#opsAdvance').addEventListener('click',()=>{try{opsBeforeAdvance=JSON.parse(localStorage.getItem(opsStorageKey())||'null')}catch(_){opsBeforeAdvance=null}},true);
 $('#opsAdvance').addEventListener('click',()=>{setTimeout(()=>{let after=null;try{after=JSON.parse(localStorage.getItem(opsStorageKey())||'null')}catch(_){}const deltaKg=after&&opsBeforeAdvance&&Number.isFinite(after.avg)&&Number.isFinite(opsBeforeAdvance.avg)?after.avg-opsBeforeAdvance.avg:0;const deltaLb=deltaKg*2.2046226218;if(Number.isFinite(deltaLb)&&deltaLb!==0){for(let f of live()){f.previous=f.weight;f.weight=+(Math.max(2.2,f.weight+deltaLb)).toFixed(2);f.growth=+(f.growth+deltaLb).toFixed(2)}}opsBeforeAdvance=null;persist();render()},0)});
 $('#opsStockBtn').addEventListener('click',()=>setTimeout(()=>{syncFromOps();render()},0));
-window.addEventListener('cft:newgame',()=>{key=stockKey();region='uk';fish=[];load();$('#stockRegion').value=region;syncFromOps();render()});
-window.addEventListener('cft:lake-changed',()=>{key=stockKey();fish=[];region='uk';load();$('#stockRegion').value=region;syncFromOps();render()});
-window.addEventListener('cft:history-restored',()=>{key=stockKey();fish=[];region='uk';load();$('#stockRegion').value=region;syncFromOps();render()});
-load();$('#stockRegion').value=region;syncFromOps();render();
+window.addEventListener('cft:newgame',()=>{key=stockKey();region='uk';fish=[];load();$('#stockRegion').value=region;syncFromOps();render();updateStockPreview()});
+window.addEventListener('cft:lake-changed',()=>{key=stockKey();fish=[];region='uk';load();$('#stockRegion').value=region;syncFromOps();render();updateStockPreview()});
+window.addEventListener('cft:history-restored',()=>{key=stockKey();fish=[];region='uk';load();$('#stockRegion').value=region;syncFromOps();render();updateStockPreview()});
+load();$('#stockRegion').value=region;syncFromOps();render();updateStockPreview();
 })();
 </script>
 <script id="lakeStylePreviewScript">
