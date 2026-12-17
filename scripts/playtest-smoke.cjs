@@ -26,7 +26,7 @@ const server=http.createServer((req,res)=>{
   await page.waitForFunction(()=>[...document.images].every(img=>img.complete),null,{timeout:15000});
   const brokenImages=await page.locator('img').evaluateAll(imgs=>imgs.filter(img=>!img.complete||img.naturalWidth===0).map(img=>img.getAttribute('src')||img.id||'unnamed image'));
   if(brokenImages.length)failures.push(label+' broken imagery: '+brokenImages.join(', '));
-  const initialPegAudit=await page.evaluate(()=>{const poly=document.querySelector('#shoreline'),markers=[...document.querySelectorAll('#pegs .peg')];const inside=(x,y)=>{const pts=poly.points;let v=false;for(let i=0,j=pts.numberOfItems-1;i<pts.numberOfItems;j=i++){const a=pts.getItem(i),b=pts.getItem(j);if(((a.y>y)!==(b.y>y))&&(x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x))v=!v}return v};return markers.map(m=>{const t=m.getAttribute('transform').match(/translate\(([-\d.]+)\s+([-\d.]+)\)/);return t?inside(+t[1],+t[2]):true})});
+  const initialPegAudit=await page.evaluate(()=>{const poly=document.querySelector('#shoreline'),markers=[...document.querySelectorAll('#pegs .peg')];const pts=poly&&poly.getAttribute('d');const inside=(x,y)=>{if(!pts)return false;const tmp=document.createElementNS('http://www.w3.org/2000/svg','path');tmp.setAttribute('d',pts);return tmp.isPointInFill(new DOMPoint(x,y))};return markers.map(m=>{const t=m.getAttribute('transform').match(/translate\(([-\d.]+)\s+([-\d.]+)\)/);return t?inside(+t[1],+t[2]):true})});
   if(initialPegAudit.some(Boolean))failures.push(label+' default swim markers start in the water');
   if(await page.locator('.nav [data-go="swims"],.nav [data-go="walk"]').count()!==0)failures.push(label+' decorative swim/walk tabs remain in navigation');
   if(await page.locator('#groundOverlay').count()!==0)failures.push(label+' obsolete artificial flooring overlay is still present');
@@ -36,7 +36,27 @@ const server=http.createServer((req,res)=>{
   const depthSvg=page.locator('#depthSvg');
   const depthBox=await depthSvg.boundingBox();
   if(!depthBox)failures.push(label+' depth canvas is not visible');
-  else {await page.mouse.move(depthBox.x+depthBox.width*.48,depthBox.y+depthBox.height*.48);await page.mouse.down();await page.mouse.move(depthBox.x+depthBox.width*.53,depthBox.y+depthBox.height*.52,{steps:8});await page.mouse.up();await page.waitForTimeout(120);if(await page.locator('#depthPaint rect').count()===0)failures.push(label+' depth painting did not create visible depth cells');}
+  else {
+   await page.mouse.move(depthBox.x+depthBox.width*.48,depthBox.y+depthBox.height*.48);
+   await page.mouse.down();await page.mouse.move(depthBox.x+depthBox.width*.53,depthBox.y+depthBox.height*.52,{steps:8});await page.mouse.up();await page.waitForTimeout(120);
+   const paintedCells=await page.locator('#depthPaint rect').count();
+   if(paintedCells===0)failures.push(label+' depth painting did not create visible depth cells');
+   await page.locator('.nav [data-go="map"]').click();
+   const undo=page.locator('#cftUndo'),redo=page.locator('#cftRedo');
+   if(await undo.count()!==1)failures.push(label+' editor undo control is missing');
+   else {
+    if(await undo.isDisabled())failures.push(label+' depth stroke was not recorded in undo history');
+    else {
+     const beforeUndo=await page.evaluate(()=>({grid:(JSON.parse(localStorage.getItem('cft_construction_lake_lake_willow_meadow_001')||localStorage.getItem('cft_construction_lake_lake_newgame_001')||'{}').depthGrid||[]).flat().filter(v=>v!==null).length,history:JSON.parse(localStorage.getItem('cft_editor_history_170')||'{"undo":[],"redo":[]}').undo.length}));
+     await undo.click();await page.waitForTimeout(120);
+     const undoneCells=await page.locator('#depthPaint rect').count();
+     const afterUndo=await page.evaluate(()=>({keys:Object.keys(localStorage).filter(k=>k.includes('construction_lake')),history:JSON.parse(localStorage.getItem('cft_editor_history_170')||'{"undo":[],"redo":[]}').undo.length,grids:Object.keys(localStorage).filter(k=>k.includes('construction_lake')).map(k=>({k,n:(JSON.parse(localStorage.getItem(k)||'{}').depthGrid||[]).flat().filter(v=>v!==null).length}))}));
+     if(undoneCells>=paintedCells)failures.push(label+' undo did not remove depth stroke in place: '+JSON.stringify({paintedCells,undoneCells,beforeUndo,afterUndo}));
+     if(await redo.isDisabled())failures.push(label+' redo was not enabled after undo');
+     else {await redo.click();await page.waitForTimeout(120);await page.locator('.nav [data-go="depth"]').click();await page.waitForTimeout(80);if(await page.locator('#depthPaint rect').count()!==paintedCells)failures.push(label+' redo did not restore the depth stroke');}
+    }
+   }
+  }
   await page.locator('.nav [data-go="map"]').click();
   const view=page.locator('#toggleLakeView');
   if(await view.count()!==1)failures.push(label+' finished-lake view control is missing');
@@ -79,6 +99,131 @@ const server=http.createServer((req,res)=>{
   await page.locator('.nav [data-go="stock"]').click();
   if((await page.locator('#stockCount').textContent()).trim()!=='0')failures.push(label+' newly created lake should begin with zero carp');
   if((await page.locator('#stockBiomass').textContent()).trim()!=='0kg')failures.push(label+' newly created lake should begin with zero carp biomass');
+  const starterLakeOptions=await page.locator('#lakeSelect option').evaluateAll(opts=>opts.map(o=>o.textContent));
+  if(starterLakeOptions.length!==3)failures.push(label+' new fishery should start with exactly three lakes');
+  if(!starterLakeOptions.some(n=>n.includes('Specimen'))||!starterLakeOptions.some(n=>n.includes('Match')))failures.push(label+' starter lakes do not include specimen and match waters');
+  const firstLakeId=await page.locator('#lakeSelect').inputValue();
+  await page.locator('#lakeSelect').selectOption({label:'The Specimen Lake'});
+  await page.waitForTimeout(100);
+  if((await page.locator('#stockCount').textContent()).trim()!=='0')failures.push(label+' specimen lake should have an independent empty stock record');
+  await page.locator('#lakeSelect').selectOption(firstLakeId);
+  await page.waitForTimeout(100);
+  await page.locator('.nav [data-go="map"]').click();
+  const buildCanvas=page.locator('#mapSvg');
+  await page.locator('#mapTools [data-tool="shape"]').click();
+  await page.evaluate(()=>{document.documentElement.style.scrollBehavior='auto';window.scrollTo(0,0)});
+  await page.waitForFunction(()=>{const r=document.querySelector('#mapSvg').getBoundingClientRect();return r.width>100&&r.height>100&&r.top>=0&&r.top<window.innerHeight&&r.bottom>window.innerHeight*.55;});
+  const buildBox=await buildCanvas.boundingBox();
+  if(!buildBox)failures.push(label+' new-lake shoreline canvas is not visible');
+  else {
+   for(const [x,y] of [[.28,.28],[.72,.30],[.68,.72],[.30,.70]]){
+    await page.mouse.click(buildBox.x+buildBox.width*x,buildBox.y+buildBox.height*y);
+   }
+   const pointsBeforeUndo=await page.evaluate(()=>window.CFTGetConstructionState?.().vertices.length||0);
+   await page.locator('#shoreUndo').click();
+   await page.waitForTimeout(80);
+   const pointsAfterUndo=await page.evaluate(()=>window.CFTGetConstructionState?.().vertices.length||0);
+   if(pointsAfterUndo!==pointsBeforeUndo-1)failures.push(label+' shoreline undo did not revert the last complete drawing action ('+pointsBeforeUndo+' -> '+pointsAfterUndo+')');
+   const mapSurface=page.locator('#mapSvg');
+   await mapSurface.scrollIntoViewIfNeeded();
+   await page.waitForFunction(()=>{const r=document.querySelector('#mapSvg').getBoundingClientRect();return r.width>100&&r.height>100&&r.top>=0&&r.bottom<=window.innerHeight;});
+   const undoBox=await mapSurface.boundingBox();
+   if(undoBox)await page.mouse.click(undoBox.x+undoBox.width*.30,undoBox.y+undoBox.height*.70);
+   await page.waitForTimeout(120);
+   const beforeFingerStroke=await page.evaluate(()=>window.CFTGetConstructionState?.().vertices.length||0);
+   // Clicking the Undo button can scroll the long editor section. Reposition the map
+   // before calculating mouse coordinates, otherwise the simulated drag starts off-screen.
+   await mapSurface.scrollIntoViewIfNeeded();
+   await page.waitForFunction(()=>{const r=document.querySelector('#mapSvg').getBoundingClientRect();return r.width>100&&r.height>100&&r.top>=0&&r.bottom<=window.innerHeight;});
+   const strokeBox=await mapSurface.boundingBox();
+   if(strokeBox){const sx=strokeBox.x+strokeBox.width*.36,sy=strokeBox.y+strokeBox.height*.42;await page.mouse.move(sx,sy);await page.mouse.down();await page.mouse.move(sx+strokeBox.width*.25,sy+strokeBox.height*.08,{steps:12});await page.mouse.up();await page.waitForTimeout(80);}
+   const afterFingerStroke=await page.evaluate(()=>window.CFTGetConstructionState?.().vertices.length||0);
+   if(afterFingerStroke<=beforeFingerStroke+1)failures.push(label+' shoreline drag did not create a continuous multi-point stroke');
+   await page.locator('#shoreUndo').click();
+   await page.waitForTimeout(80);
+   const afterFingerUndo=await page.evaluate(()=>window.CFTGetConstructionState?.().vertices.length||0);
+   if(afterFingerUndo!==beforeFingerStroke)failures.push(label+' one undo did not reverse the entire shoreline drag gesture ('+beforeFingerStroke+' -> '+afterFingerStroke+' -> '+afterFingerUndo+')');
+   const verticesBeforeLakeSwitch=await page.evaluate(()=>window.CFTGetConstructionState?.().vertices.length||0);
+   await page.locator('#lakeSelect').selectOption({label:'The Specimen Lake'});
+   await page.waitForTimeout(100);
+   await page.locator('#shoreUndo').click();
+   const undoAfterSwitch=(await page.locator('#toast').textContent()).trim();
+   if(!undoAfterSwitch.includes('Nothing to undo'))failures.push(label+' shoreline undo history leaked into a different lake: '+undoAfterSwitch);
+   await page.locator('#lakeSelect').selectOption(firstLakeId);
+   await page.waitForTimeout(100);
+   const verticesAfterLakeReturn=await page.evaluate(()=>window.CFTGetConstructionState?.().vertices.length||0);
+   if(verticesAfterLakeReturn!==verticesBeforeLakeSwitch)failures.push(label+' shoreline was not preserved after switching lakes');
+   const shorePath=await page.locator('#shoreline').getAttribute('d');if(!shorePath||!shorePath.includes('C'))failures.push(label+' new-lake shoreline was not rendered as a smooth curve');if(await page.locator('#shoreUndo').count()!==1||await page.locator('#shoreFinish').count()!==1||await page.locator('#shoreClear').count()!==1)failures.push(label+' shoreline editing controls are incomplete');
+   const finish=page.locator('#finishLakeOutline');
+   if(await finish.count()!==1)failures.push(label+' new-lake outline completion control is missing');
+   else {const debug=await page.evaluate(()=>({state:window.CFTGetConstructionState?.(),active:window.CFTSiteLakeRegistry?.getActive()?.lake?.id,toolHint:document.querySelector('#toolHint')?.textContent,toolActive:document.querySelector('#mapTools [data-tool="shape"]')?.className,svgPointerEvents:getComputedStyle(document.querySelector('#mapSvg')).pointerEvents,svgRect:(()=>{const r=document.querySelector('#mapSvg').getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height}})(),hit:(()=>{const r=document.querySelector('#mapSvg').getBoundingClientRect();return document.elementFromPoint(r.x+r.width*.5,r.y+r.height*.5)?.outerHTML?.slice(0,220)})()}));console.log(label+' shoreline diagnostic '+JSON.stringify(debug));if(await finish.isDisabled())failures.push(label+' shoreline input failed: '+JSON.stringify(debug));else {await finish.click();await page.waitForTimeout(120);}}
+   await page.locator('.nav [data-go="depth"]').click();
+   await page.evaluate(()=>{document.documentElement.style.scrollBehavior='auto';window.scrollTo(0,0)});
+   await page.waitForTimeout(80);
+   const outline=page.locator('#depthShoreline');
+   if(await outline.count()!==1)failures.push(label+' depth editor does not show the lake shoreline');
+   else {
+    const points=await outline.getAttribute('points');
+    if(!points||points.split(' ').length<3)failures.push(label+' depth shoreline boundary is empty or incomplete');
+    const depthArea=await page.locator('#depthSvg').boundingBox();
+    await page.locator('#depthTools [data-depth="3.5"]').click();
+    if(depthArea){await page.mouse.move(depthArea.x+depthArea.width*.5,depthArea.y+depthArea.height*.5);await page.mouse.down();await page.mouse.move(depthArea.x+depthArea.width*.53,depthArea.y+depthArea.height*.52,{steps:5});await page.mouse.up();await page.waitForTimeout(120);if(await page.locator('#depthPaint rect').count()===0)failures.push(label+' depth painting failed on a newly created lake with a finished shoreline');}
+   }
+   const mainState=await page.evaluate(()=>window.CFTGetConstructionState?.());
+   await page.locator('#lakeSelect').selectOption({label:'The Specimen Lake'});await page.waitForTimeout(120);
+   const specimenState=await page.evaluate(()=>window.CFTGetConstructionState?.());
+   if((specimenState?.vertices||[]).length!==0)failures.push(label+' specimen lake inherited the main lake shoreline');
+   await page.locator('#lakeSelect').selectOption(firstLakeId);await page.waitForTimeout(120);
+   const restoredMain=await page.evaluate(()=>window.CFTGetConstructionState?.());
+   if((restoredMain?.vertices||[]).length!==(mainState?.vertices||[]).length||!(restoredMain?.vertices||[]).length)failures.push(label+' main lake shoreline was not preserved after switching lakes');
+   const restoredDepth=await page.evaluate(()=>{const a=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;const d=JSON.parse(localStorage.getItem('cft_construction_lake_'+a)||'{}');return(d.depthGrid||[]).flat().filter(v=>v!==null).length});
+   if(restoredDepth===0)failures.push(label+' main lake depth map was not preserved after switching lakes');
+  }
+  // Clearing a shoreline must be reversible, including swims and depth painting.
+  await page.locator('.nav [data-go="map"]').click();
+  const clearSnapshot=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;const d=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}');return{vertices:d.vertices||[],pegs:d.pegs||[],depthCells:(d.depthGrid||[]).flat().filter(v=>v!==null).length}});
+  page.once('dialog',dialog=>dialog.accept());
+  await page.locator('#shoreClear').click();
+  await page.waitForTimeout(80);
+  const cleared=await page.evaluate(()=>window.CFTGetConstructionState?.().vertices.length||0);
+  if(cleared!==0)failures.push(label+' clear shoreline action did not clear the outline');
+  await page.locator('#shoreUndo').click();
+  await page.waitForTimeout(100);
+  const afterClearUndo=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;const d=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}');return{vertices:d.vertices||[],pegs:d.pegs||[],depthCells:(d.depthGrid||[]).flat().filter(v=>v!==null).length}});
+  if(JSON.stringify(afterClearUndo)!==JSON.stringify(clearSnapshot))failures.push(label+' undo did not fully restore shoreline, swims and depth painting after clear');
+  // Each terrain preset must create its own editable shoreline and valid bank-side swims.
+  await page.locator('.nav [data-go="map"]').evaluate(el=>el.click());
+  await page.waitForFunction(()=>document.querySelector("#map")?.classList.contains("active"));
+  const presetToggle=page.locator('#map .cft-preset-toggle');
+  if(await presetToggle.count()!==1)failures.push(label+' terrain preset disclosure control is missing');
+  else {await presetToggle.click();await page.waitForFunction(()=>!document.querySelector("#lakeStyleLab")?.classList.contains("cft-collapsed"));}
+  await page.locator("#lakeStyleLab").waitFor({state:"visible"});
+  const presetSignatures=[];
+  for(const style of ['parkland','woodland','quarry','twin']){
+   const button=page.locator('[data-lake-style="'+style+'"]');
+   if(await button.count()!==1){failures.push(label+' missing '+style+' terrain preset button');continue}
+   await button.click();
+   if(await button.getAttribute('aria-pressed')!=='true')failures.push(label+' '+style+' preset button did not retain selected state');
+   const visiblePreview=await page.evaluate(()=>['woodland','parkland','quarry','twin'].filter(s=>{const el=document.querySelector('#lakeStyle'+s[0].toUpperCase()+s.slice(1));return el&&getComputedStyle(el).display!=='none'}));
+   if(visiblePreview.length!==1||visiblePreview[0]!==style)failures.push(label+' '+style+' selection shows the wrong concept preview: '+visiblePreview.join(','));
+   page.once('dialog',dialog=>dialog.accept());
+   await page.locator('#applyLakeLayout').click();
+   await page.waitForFunction(()=>document.querySelector('#lakeLayoutStatus')?.textContent.includes('applied:'));
+   const result=await page.evaluate(style=>{const state=window.CFTGetConstructionState?.()||{};return{style,swims:document.querySelectorAll('#pegs .peg').length,vertices:state.vertices?.length||0}},style);
+   const audit=await page.evaluate(()=>{
+    const state=window.CFTGetConstructionState?.()||{};
+    const path=document.querySelector('#shoreline');
+    const d=path?.getAttribute('d')||'';
+    const inside=(x,y)=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);return p.isPointInFill(new DOMPoint(x,y))};
+    const pegs=[...document.querySelectorAll('#pegs .peg')].map(m=>{const t=m.getAttribute('transform')?.match(/translate\(([-0-9.]+)\s+([-0-9.]+)\)/);return t?inside(+t[1],+t[2]):true});
+    return{vertices:state.vertices||[],pegs,depth:(state.depthGrid||[]).flat().filter(v=>v!==null).length};
+   });
+   presetSignatures.push(JSON.stringify(audit.vertices));
+   if(result?.swims<5||result?.vertices<12||audit.vertices.length<12)failures.push(label+' '+style+' preset generated incomplete geometry or too few swims');
+   if(audit.pegs.some(Boolean))failures.push(label+' '+style+' preset placed a swim inside the water');
+   if(audit.depth!==0)failures.push(label+' '+style+' preset did not clear old depth painting');
+  }
+  if(new Set(presetSignatures).size!==4)failures.push(label+' terrain presets do not all produce distinct shoreline geometry');
   await context.close();
  }
  try{
@@ -87,5 +232,5 @@ const server=http.createServer((req,res)=>{
   await check('iPhone',{...devices['iPhone 14']});
  }finally{await browser.close();server.close()}
  if(failures.length){console.error(failures.join('\n'));process.exit(1)}
- console.log('PASS: desktop, tablet and iPhone smoke tests; navigation, touch depth painting, finished-lake toggle, swim placement and single-fish stocking, fishery cashflow, day progression, three starting plots and an empty new-lake start.');
+ console.log('PASS: desktop, tablet and iPhone smoke tests; navigation, touch depth painting, smooth shoreline rendering and editing controls, finished-lake toggle, swim placement and single-fish stocking, fishery cashflow, day progression, three starting plots and an empty new-lake start.');
 })().catch(e=>{console.error(e);server.close();process.exit(1)});
