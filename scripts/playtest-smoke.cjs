@@ -121,6 +121,9 @@ const server=http.createServer((req,res)=>{
    return{painted,outside,paintClip:document.querySelector('#depthPaint')?.getAttribute('clip-path'),clipMatchesShore:!!clip&&clip.getAttribute('d')===(shore?.getAttribute('d')||'')};
   });
   if(!depthClipAudit.painted||depthClipAudit.outside.length||depthClipAudit.paintClip!=='url(#depthWaterClip)'||!depthClipAudit.clipMatchesShore)failures.push(label+' depth grid or rendered clip is not constrained to the shoreline: '+JSON.stringify(depthClipAudit));
+  // Make the construction SVG measurable before checking its rendered curve bounds (hidden SVGs report a zero box).
+  await page.locator('.nav [data-go="map"]').click();
+  await page.waitForFunction(()=>document.querySelector('#map')?.classList.contains('active'));
   // Geometry invariant: the editable shoreline polygon and its rendered outline must remain inside the lake canvas.
   const shorelineBoundsAudit=await page.evaluate(()=>{
    const svg=document.querySelector('#mapSvg'),path=document.querySelector('#shoreline'),state=window.CFTGetConstructionState?.()||{},pts=state.vertices||[];
