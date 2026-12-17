@@ -43,3 +43,6 @@ The three documentation commits are after the passing CI head; no application so
 
 ### Mergeability recheck
 A subsequent fresh PR fetch/update response reports `mergeable: true` (open, draft, unmerged). The branch comparison still shows 3 commits behind current main. Earlier `mergeable: false` was a transient response and has been superseded; the three main-only commits remain unreviewed here, so integration should still be considered deliberately rather than assumed unnecessary.
+
+## Daytime task-list reconciliation
+The accepted individual-carp-condition task from the daytime session is complete: per-fish condition is saved in the active lake stock record; low oxygen/poor water quality reduce condition; healthy conditions permit recovery; stock rows show condition percentage and Good/Fair/Poor/Critical bands. Regression coverage explicitly checks deterioration, recovery, persistence and display. This is included in the passing smoke/validation run on code/test head `c8d844c`. Mortality and disease remain deliberately deferred. A complete separate 05:30 task-list artifact was not located in the accessible repository/library results; the above task was recovered from the prior conversation context and checked against current source/tests.
