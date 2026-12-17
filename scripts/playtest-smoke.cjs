@@ -137,6 +137,11 @@ const server=http.createServer((req,res)=>{
   if(reloadedBankCells<1||await page.locator('#bankAccessLayer rect').count()<1)failures.push(label+' bank finish did not survive reload in both saved data and visible rendering');
   // Erase must remove a painted bank cell and persist that removal, not merely change the tool label.
   await page.locator('#bankAccessErase').click();
+  const eraseButton=page.locator('#bankAccessErase');
+  if(await eraseButton.getAttribute('aria-pressed')!=='true'||!(await eraseButton.textContent()).includes('Exit erase mode'))failures.push(label+' Erase mode does not expose its active state to the player');
+  await eraseButton.click();
+  if(await eraseButton.getAttribute('aria-pressed')!=='false'||!(await eraseButton.textContent()).includes('Erase mode'))failures.push(label+' player cannot clearly exit Erase mode');
+  await eraseButton.click();
   // The erase control sits below the map. Return the map to the visible viewport before
   // deriving screen coordinates; otherwise the SVG CTM can point above the viewport.
   await page.locator('#mapSvg').scrollIntoViewIfNeeded();
@@ -150,6 +155,7 @@ const server=http.createServer((req,res)=>{
   await page.locator('#bankAccessClear').click();
   const clearedBank=await page.evaluate(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('cft_bankaccess_lake_'));return k?JSON.parse(localStorage.getItem(k)||'{}'):{bank:[],paths:[]}});
   if(await page.locator('#bankAccessLayer rect').count()!==0||await page.locator('#bankAccessLayer polyline').count()!==0)failures.push(label+' clear bank & paths left visible bank objects behind');
+  if(await page.locator('#bankAccessErase').getAttribute('aria-pressed')!=='false')failures.push(label+' Clear did not reset the visible Erase mode state');
   if(clearedBank.paths?.length!==0||clearedBank.bank?.some(row=>row.some(Boolean)))failures.push(label+' clear bank & paths did not persist an empty bank save');
   await page.reload({waitUntil:'domcontentloaded'});await page.waitForTimeout(650);
   await page.locator('.nav [data-go="map"]').click();await page.waitForTimeout(100);
