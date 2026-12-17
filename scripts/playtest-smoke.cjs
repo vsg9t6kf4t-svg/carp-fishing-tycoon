@@ -300,6 +300,29 @@ const server=http.createServer((req,res)=>{
   await page.waitForTimeout(120);
   if((await page.locator('#opsDay').textContent()).trim()===dayBefore)failures.push(label+' end-day action did not advance the management simulation');
   if(!/^\d+(\.\d+)? mg\/L$/.test((await page.locator('#opsOxygen').textContent()).trim()))failures.push(label+' dissolved oxygen display is not numeric');
+  // Test-water and aeration actions must charge correctly, update the player log and enforce one use per day.
+  const cashBeforeWaterTest=Number((await page.locator('#opsCash').textContent()).replace(/[^0-9.]/g,''));
+  await page.locator('#opsTest').click();
+  const cashAfterWaterTest=Number((await page.locator('#opsCash').textContent()).replace(/[^0-9.]/g,''));
+  if(Math.abs((cashBeforeWaterTest-cashAfterWaterTest)-12)>0.01)failures.push(label+' water test did not deduct its £12 cost');
+  if(!(await page.locator('#opsLog').textContent()).includes('Water test complete'))failures.push(label+' water test did not report its result to the player');
+  if(!await page.locator('#opsTest').isDisabled())failures.push(label+' water test remained available for a second use on the same day');
+  const oxygenBeforeAeration=Number((await page.locator('#opsOxygen').textContent()).match(/[0-9.]+/)?.[0]||0);
+  const cashBeforeAeration=Number((await page.locator('#opsCash').textContent()).replace(/[^0-9.]/g,''));
+  await page.locator('#opsAerate').click();
+  const oxygenAfterAeration=Number((await page.locator('#opsOxygen').textContent()).match(/[0-9.]+/)?.[0]||0);
+  const cashAfterAeration=Number((await page.locator('#opsCash').textContent()).replace(/[^0-9.]/g,''));
+  if(Math.abs((cashBeforeAeration-cashAfterAeration)-35)>0.01)failures.push(label+' aeration did not deduct its £35 cost');
+  if(!(oxygenAfterAeration>oxygenBeforeAeration))failures.push(label+' aeration did not increase dissolved oxygen');
+  if(!await page.locator('#opsAerate').isDisabled())failures.push(label+' aeration remained available for a second use on the same day');
+  await page.locator('#opsAdvance').click();await page.waitForTimeout(100);
+  if(await page.locator('#opsTest').isDisabled()||await page.locator('#opsAerate').isDisabled())failures.push(label+' daily water-test/aeration actions did not reset after advancing the day');
+  // Verify the seasonal boundary is reflected in the player-facing season label.
+  await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive?.()?.lake?.id;const key=id?'cft_ops_lake_'+id:'cft_ops_v1_newgame';const state=JSON.parse(localStorage.getItem(key)||'{}');state.day=30;localStorage.setItem(key,JSON.stringify(state));});
+  await page.reload({waitUntil:'domcontentloaded'});await page.waitForTimeout(180);
+  await page.locator('.nav [data-go="operate"]').click();
+  await page.locator('#opsAdvance').click();await page.waitForTimeout(100);
+  if((await page.locator('#opsDay').textContent()).trim()!=='Day 31'||(await page.locator('#opsSeason').textContent()).trim()!=='Early summer')failures.push(label+' seasonal progression did not transition correctly from spring to early summer');
   const ecologyState=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive?.()?.lake?.id;const k=id?'cft_ops_lake_'+id:(Object.keys(localStorage).find(x=>x==='cft_ops_v1_newgame'||x==='cft_ops_v1'));try{return k?JSON.parse(localStorage.getItem(k)):null}catch(_){return null}});
   if(!ecologyState||!(ecologyState.waterQuality>=5&&ecologyState.waterQuality<=100)||!(ecologyState.nutrientLoad>=0&&ecologyState.nutrientLoad<=100))failures.push(label+' ecology state did not persist within valid ranges');
   const stockState=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive?.()?.lake?.id;const k=id?'cft_stock_lake_'+id:(Object.keys(localStorage).find(x=>x==='cft_stock_v1_newgame'||x==='cft_stock_v1'));try{return k?JSON.parse(localStorage.getItem(k)):null}catch(_){return null}});
