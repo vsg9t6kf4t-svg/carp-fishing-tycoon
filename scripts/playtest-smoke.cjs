@@ -161,6 +161,39 @@ const server=http.createServer((req,res)=>{
   await page.locator('.nav [data-go="map"]').click();await page.waitForTimeout(100);
   const afterClearReload=await page.evaluate(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('cft_bankaccess_lake_'));return k?JSON.parse(localStorage.getItem(k)||'{}'):{bank:[],paths:[]}});
   if(afterClearReload.paths?.length!==0||afterClearReload.bank?.some(row=>row.some(Boolean))||await page.locator('#bankAccessLayer rect').count()!==0||await page.locator('#bankAccessLayer polyline').count()!==0)failures.push(label+' cleared bank objects reappeared after reload');
+  // Lake-bed editing must support direct erase even after painting has been disabled.
+  await page.locator('#lakeBedEnable').click();
+  await page.locator('#lakeBedChoices [data-material="weed"]').click();
+  await page.locator('#mapSvg').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(80);
+  const materialTarget=await page.evaluate(()=>{
+   const svg=document.querySelector('#mapSvg'),vertices=window.CFTGetConstructionState?.().vertices||[];
+   if(!svg||vertices.length<3)return null;
+   const inside=(x,y)=>{let yes=false;for(let i=0,j=vertices.length-1;i<vertices.length;j=i++){const [xi,yi]=vertices[i],[xj,yj]=vertices[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)yes=!yes}return yes};
+   for(let y=0;y<32;y++)for(let x=0;x<40;x++){const px=(x+.5)*25,py=(y+.5)*(810/32);if(inside(px,py)){const p=svg.createSVGPoint();p.x=px;p.y=py;const q=p.matrixTransform(svg.getScreenCTM());return{x:q.x,y:q.y}}}
+   return null;
+  });
+  if(!materialTarget)failures.push(label+' could not find an interior lake-bed material cell');
+  else await page.mouse.click(materialTarget.x,materialTarget.y);
+  const materialPainted=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,key='cft_materials_lake_'+id,g=JSON.parse(localStorage.getItem(key)||'[]');return{cells:g.flat().filter(Boolean).length,visible:document.querySelectorAll('#lakeBedLayer rect').length,key}});
+  if(materialPainted.cells<1||materialPainted.visible<1)failures.push(label+' lake-bed material did not paint and persist: '+JSON.stringify(materialPainted));
+  await page.locator('#lakeBedEnable').click(); // Disable ordinary painting before testing direct Erase activation.
+  await page.locator('#lakeBedErase').click();
+  if(await page.locator('#lakeBedErase').getAttribute('aria-pressed')!=='true'||!((await page.locator('#lakeBedErase').textContent()).includes('Exit erase mode')))failures.push(label+' lake-bed Erase mode did not expose an active state');
+  await page.locator('#mapSvg').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(80);
+  const materialEraseTarget=await page.evaluate(()=>{const svg=document.querySelector('#mapSvg'),r=document.querySelector('#lakeBedLayer rect');if(!svg||!r)return null;const p=svg.createSVGPoint();p.x=Number(r.getAttribute('x'))+Number(r.getAttribute('width'))/2;p.y=Number(r.getAttribute('y'))+Number(r.getAttribute('height'))/2;const q=p.matrixTransform(svg.getScreenCTM());return{x:q.x,y:q.y}});
+  if(materialEraseTarget)await page.mouse.click(materialEraseTarget.x,materialEraseTarget.y);
+  const materialErased=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,g=JSON.parse(localStorage.getItem('cft_materials_lake_'+id)||'[]');return{cells:g.flat().filter(Boolean).length,visible:document.querySelectorAll('#lakeBedLayer rect').length}});
+  if(materialErased.cells>=materialPainted.cells||materialErased.visible>=materialPainted.visible)failures.push(label+' lake-bed Erase did not remove the saved/rendered cell: '+JSON.stringify({materialPainted,materialErased}));
+  await page.locator('#lakeBedErase').click();
+  if(await page.locator('#lakeBedErase').getAttribute('aria-pressed')!=='false')failures.push(label+' lake-bed Erase mode did not exit');
+  await page.locator('#lakeBedClear').click();
+  const materialCleared=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,g=JSON.parse(localStorage.getItem('cft_materials_lake_'+id)||'[]');return{cells:g.flat().filter(Boolean).length,visible:document.querySelectorAll('#lakeBedLayer rect').length}});
+  if(materialCleared.cells!==0||materialCleared.visible!==0)failures.push(label+' lake-bed Clear did not remove all saved/rendered cells: '+JSON.stringify(materialCleared));
+  await page.reload({waitUntil:'domcontentloaded'});await page.waitForTimeout(650);await page.locator('.nav [data-go="map"]').click();await page.waitForTimeout(100);
+  const materialReload=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,g=JSON.parse(localStorage.getItem('cft_materials_lake_'+id)||'[]');return{cells:g.flat().filter(Boolean).length,visible:document.querySelectorAll('#lakeBedLayer rect').length}});
+  if(materialReload.cells!==0||materialReload.visible!==0)failures.push(label+' cleared lake-bed materials reappeared after reload');
   // Aquatic lilies belong in water; bank reeds and trees must not be planted in water.
   const landscapeBefore=await page.evaluate(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('cft_landscape_lake_'));return k?JSON.parse(localStorage.getItem(k)||'[]').length:0});
   await page.locator('#landscapeTools [data-landscape="lilies"]').click();
