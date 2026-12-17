@@ -118,7 +118,7 @@ const server=http.createServer((req,res)=>{
    const shorePath=await page.locator('#shoreline').getAttribute('d');if(!shorePath||!shorePath.includes('C'))failures.push(label+' new-lake shoreline was not rendered as a smooth curve');if(await page.locator('#shoreUndo').count()!==1||await page.locator('#shoreFinish').count()!==1||await page.locator('#shoreClear').count()!==1)failures.push(label+' shoreline editing controls are incomplete');
    const finish=page.locator('#finishLakeOutline');
    if(await finish.count()!==1)failures.push(label+' new-lake outline completion control is missing');
-   else {await finish.click();await page.waitForTimeout(120);}
+   else {const debug=await page.evaluate(()=>({state:window.CFTGetConstructionState?.(),active:window.CFTSiteLakeRegistry?.getActive()?.lake?.id,toolHint:document.querySelector('#toolHint')?.textContent,toolActive:document.querySelector('#mapTools [data-tool="shape"]')?.className,svgPointerEvents:getComputedStyle(document.querySelector('#mapSvg')).pointerEvents,svgRect:(()=>{const r=document.querySelector('#mapSvg').getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height}})(),hit:(()=>{const r=document.querySelector('#mapSvg').getBoundingClientRect();return document.elementFromPoint(r.x+r.width*.5,r.y+r.height*.5)?.outerHTML?.slice(0,220)})()}));console.log(label+' shoreline diagnostic '+JSON.stringify(debug));if(await finish.isDisabled())failures.push(label+' shoreline input failed: '+JSON.stringify(debug));else {await finish.click();await page.waitForTimeout(120);}}
    await page.locator('.nav [data-go="depth"]').click();
    const outline=page.locator('#depthShoreline');
    if(await outline.count()!==1)failures.push(label+' depth editor does not show the lake shoreline');
