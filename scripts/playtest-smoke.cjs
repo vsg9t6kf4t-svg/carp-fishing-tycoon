@@ -21,10 +21,11 @@ const server=http.createServer((req,res)=>{
   const page=await context.newPage();
   page.on('pageerror',e=>failures.push(label+' page error: '+e.message));
   page.on('console',m=>{if(m.type()==='error')failures.push(label+' console: '+m.text())});
-  if(label==='iPhone')await page.addInitScript(()=>{localStorage.setItem('cft_newgame',JSON.stringify({version:2,plot:'small',name:'Meadow field',cash:6000,stage:'land'}));localStorage.setItem('cft_landscape_lake_lake_newgame_001',JSON.stringify([{type:'oak',x:100,y:100,rotation:0},{type:'reeds',x:140,y:140,rotation:0}]));});
   await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
   await page.waitForTimeout(700);
   if(label==='iPhone'){
+   await page.evaluate(()=>{localStorage.setItem('cft_newgame',JSON.stringify({version:2,plot:'small',name:'Meadow field',cash:6000,stage:'land'}));localStorage.setItem('cft_landscape_lake_lake_newgame_001',JSON.stringify([{type:'oak',x:100,y:100,rotation:0},{type:'reeds',x:140,y:140,rotation:0}]));});
+   await page.reload({waitUntil:'domcontentloaded'});await page.waitForTimeout(200);
    const migration=await page.evaluate(()=>({count:window.CFTGetLandscapeObjects?.().length??-1,version:JSON.parse(localStorage.getItem('cft_newgame')||'{}').landscapeVersion}));
    if(migration.count!==0||migration.version!==1)failures.push(label+' legacy demo landscape was not cleared on first opening: '+JSON.stringify(migration));
    await page.evaluate(()=>window.CFTSetLandscapeObjects?.([{type:'oak',x:120,y:120,rotation:0}]));
