@@ -136,6 +136,15 @@ const server=http.createServer((req,res)=>{
     await page.locator('#depthTools [data-depth="3.5"]').click();
     if(depthArea){await page.mouse.move(depthArea.x+depthArea.width*.5,depthArea.y+depthArea.height*.5);await page.mouse.down();await page.mouse.move(depthArea.x+depthArea.width*.53,depthArea.y+depthArea.height*.52,{steps:5});await page.mouse.up();await page.waitForTimeout(120);if(await page.locator('#depthPaint rect').count()===0)failures.push(label+' depth painting failed on a newly created lake with a finished shoreline');}
    }
+   const mainState=await page.evaluate(()=>window.CFTGetConstructionState?.());
+   await page.locator('#lakeSelect').selectOption({label:'The Specimen Lake'});await page.waitForTimeout(120);
+   const specimenState=await page.evaluate(()=>window.CFTGetConstructionState?.());
+   if((specimenState?.vertices||[]).length!==0)failures.push(label+' specimen lake inherited the main lake shoreline');
+   await page.locator('#lakeSelect').selectOption(firstLakeId);await page.waitForTimeout(120);
+   const restoredMain=await page.evaluate(()=>window.CFTGetConstructionState?.());
+   if((restoredMain?.vertices||[]).length!==(mainState?.vertices||[]).length||!(restoredMain?.vertices||[]).length)failures.push(label+' main lake shoreline was not preserved after switching lakes');
+   const restoredDepth=await page.evaluate(()=>{const a=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;const d=JSON.parse(localStorage.getItem('cft_construction_lake_'+a)||'{}');return(d.depthGrid||[]).flat().filter(v=>v!==null).length});
+   if(restoredDepth===0)failures.push(label+' main lake depth map was not preserved after switching lakes');
   }
   await context.close();
  }
