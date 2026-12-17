@@ -77,8 +77,12 @@ const server=http.createServer((req,res)=>{
   if(await page.locator('#bankAccessLayer rect').count()===0)failures.push(label+' bank finishing did not paint any bank cells');
   // Access paths are a separate workflow: trace from near the shoreline out onto land.
   await page.locator('#bankPathMode').click();
-  await page.mouse.click(bankTargets.near.x,bankTargets.near.y);
-  await page.mouse.click(bankTargets.far.x,bankTargets.far.y);
+  // Clicking the tool button may scroll the page; recompute screen coordinates afterwards.
+  await page.locator('#mapSvg').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(80);
+  const pathTargets=await page.evaluate(()=>{const state=window.CFTGetConstructionState?.(),pts=state?.vertices||[],svg=document.querySelector('#mapSvg');if(pts.length<3||!svg)return null;const p=pts[0],q=pts[1],cx=pts.reduce((n,v)=>n+v[0],0)/pts.length,cy=pts.reduce((n,v)=>n+v[1],0)/pts.length,dx=q[0]-p[0],dy=q[1]-p[1],n=Math.hypot(dx,dy)||1;let nx=-dy/n,ny=dx/n;if(nx*(p[0]-cx)+ny*(p[1]-cy)<0){nx=-nx;ny=-ny}const screenAt=d=>{const pt=svg.createSVGPoint();pt.x=p[0]+nx*d;pt.y=p[1]+ny*d;const screen=pt.matrixTransform(svg.getScreenCTM());return{x:screen.x,y:screen.y}};return{near:screenAt(18),far:screenAt(110)}});
+  await page.mouse.click(pathTargets.near.x,pathTargets.near.y);
+  await page.mouse.click(pathTargets.far.x,pathTargets.far.y);
   await page.locator('#bankPathFinish').click();
   const savedBankPaths=await page.evaluate(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('cft_bankaccess_lake_'));return k?JSON.parse(localStorage.getItem(k)||'{}').paths||[]:[]});
   if(savedBankPaths.length!==1||await page.locator('#bankAccessLayer polyline').count()<2){const bankDebug=await page.evaluate(()=>({status:document.querySelector('#bankAccessStatus')?.textContent,mode:document.querySelector('#bankAccessPanel')?.dataset.enabled,rects:document.querySelectorAll('#bankAccessLayer rect').length,polylines:document.querySelectorAll('#bankAccessLayer polyline').length,save:Object.keys(localStorage).filter(k=>k.includes('bankaccess')).map(k=>({k,value:localStorage.getItem(k)}))}));failures.push(label+' bank access path did not complete and persist: '+JSON.stringify({savedBankPaths,bankDebug,bankTargets}));}
