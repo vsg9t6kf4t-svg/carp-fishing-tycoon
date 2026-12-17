@@ -6,9 +6,9 @@ Review roles: player/angler, game designer/product owner, visual/art director, m
 
 ## Executive assessment
 
-**Not ready for an external/player playtest yet.** The latest Playtest smoke and Playtest validation workflows both pass on commit `41df81da66e31d99a14ebc8ab292f01e32d49bec`:
-- Smoke run `50114050931`: success.
-- Validation run `50114050939`: success.
+**Not ready for an external/player playtest yet.** The latest Playtest smoke and Playtest validation workflows both pass on commit `83f17f8255db1fe9fab5b1944d55e2e69d752693`:
+- Smoke run `50115139533`: success.
+- Validation run `50115139476`: success.
 - HTML and inline JavaScript parsing passes.
 - Desktop, tablet and iPhone-sized Chromium profiles pass, including page-error, console-error and broken-image checks.
 
@@ -30,6 +30,13 @@ The browser tests are not physical iPhone Safari or iPad Safari acceptance. No e
 - **Cause:** the Erase control set `active='erase'` but did not enable the panel's pointer handler. With ordinary painting disabled, the SVG handler returned before the erase operation.
 - **Fix:** activating Erase enables the panel and exposes its selected state; tapping it again exits. Clear resets the panel state.
 - **Evidence:** regression test paints a material, disables ordinary painting, activates Erase directly, checks saved and rendered cell removal, exits erase mode, clears the layer, reloads and verifies it stays empty. Commits `ea94e653` and `672cb4a4`; current smoke/validation pass.
+
+### 4. Swim placement test route and global history
+
+- The first swim test clicked the polygon centroid, which is inside the water. The app correctly rejected it because swims belong on the bank just outside the water. This was a test setup error, not a product defect.
+- The corrected test calculates an outward normal from the shoreline edge, targets the bank, brings the correct part of the map into the visible viewport and recalculates screen coordinates.
+- It verifies the new swim is saved and rendered outside the water, then checks global Undo returns to the pre-placement count and Redo restores it.
+- Evidence: smoke run `50115139533` and validation run `50115139476` pass on commit `83f17f8255db1fe9fab5b1944d55e2e69d752693`.
 
 ### 3. Landscaping global Undo/Redo and test baseline
 
@@ -117,7 +124,7 @@ Automated tests prove that four presets create distinct shoreline geometry and v
 
 ## Remaining priority work
 
-1. Extend undo/redo coverage to shoreline, swims and depth edits, including empty-state restoration and lake switching. Bank, lake-bed and landscaping placement now have coverage.
+1. Extend undo/redo coverage to shoreline and depth editing, including empty-state restoration and lake switching. Bank, lake-bed, landscaping and swim placement now have coverage.
 2. Verify shoreline edits and clears keep swims, depth, bank finishes, lake-bed materials and habitat aligned.
 3. Add undo/redo coverage for bank and lake-bed edit operations, including empty-state restoration and lake switching.
 4. Review the complete construction journey from the player's perspective and assess naturalness of generated lakes, clarity of tools and recovery from mistakes.
@@ -143,5 +150,5 @@ Do not merge this branch, replace the live build or invite an external player un
 - Bank Erase player feedback: `cb9fc7e2`, `2641a856`
 - Lake-bed Erase correction and test: `ea94e653`, `672cb4a4`
 - Lake-bed curved clipping correction and test: `0ebc41c7`, `252c9cb8`
-- Playtest smoke run: `50114050931` — success.
-- Playtest validation run: `50114050939` — success.
+- Playtest smoke run: `50115139533` — success.
+- Playtest validation run: `50115139476` — success.
