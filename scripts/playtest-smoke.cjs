@@ -18,6 +18,7 @@ const server=http.createServer((req,res)=>{
  const failures=[];
  async function check(label,contextOptions){
   const context=await browser.newContext(contextOptions);
+  await context.addInitScript(()=>{document.documentElement.style.scrollBehavior='auto';const native=window.scrollTo.bind(window);window.scrollTo=(...args)=>{if(args[0]&&typeof args[0]==='object')args[0]={...args[0],behavior:'instant'};return native(...args)};});
   const page=await context.newPage();
   page.on('pageerror',e=>failures.push(label+' page error: '+e.message));
   page.on('console',m=>{if(m.type()==='error')failures.push(label+' console: '+m.text())});
@@ -44,6 +45,7 @@ const server=http.createServer((req,res)=>{
   await page.locator('#depthTools [data-depth="3.5"]').click({force:true});
   const depthSvg=page.locator('#depthSvg');
   await depthSvg.scrollIntoViewIfNeeded();
+  await page.waitForFunction(()=>{const r=document.querySelector('#depthSvg').getBoundingClientRect();return r.width>100&&r.height>100&&r.top>=0&&r.bottom<=window.innerHeight;},null,{timeout:5000});
   const depthBox=await depthSvg.boundingBox();
   if(!depthBox)failures.push(label+' depth canvas is not visible');
   else {
