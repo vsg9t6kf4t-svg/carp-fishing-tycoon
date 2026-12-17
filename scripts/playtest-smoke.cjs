@@ -304,6 +304,26 @@ const server=http.createServer((req,res)=>{
   if(!ecologyState||!(ecologyState.waterQuality>=5&&ecologyState.waterQuality<=100)||!(ecologyState.nutrientLoad>=0&&ecologyState.nutrientLoad<=100))failures.push(label+' ecology state did not persist within valid ranges');
   const stockState=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive?.()?.lake?.id;const k=id?'cft_stock_lake_'+id:(Object.keys(localStorage).find(x=>x==='cft_stock_v1_newgame'||x==='cft_stock_v1'));try{return k?JSON.parse(localStorage.getItem(k)):null}catch(_){return null}});
   if(!stockState||!Array.isArray(stockState.fish)||!stockState.fish.some(f=>f.growth>0))failures.push(label+' individual carp growth was not recorded after a simulated day');
+  if(!stockState||!stockState.fish.length||stockState.fish.some(f=>!Number.isFinite(f.condition)||f.condition<0||f.condition>100))failures.push(label+' individual carp condition was not persisted within 0–100');
+  const conditionBefore=stockState?.fish?.[0]?.condition??null;
+  if(conditionBefore===null)failures.push(label+' first carp condition is missing');
+  // Force a controlled poor-water day, then verify individual condition deteriorates.
+  await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive?.()?.lake?.id,k=id?'cft_ops_lake_'+id:'cft_ops_v1_newgame';const o=JSON.parse(localStorage.getItem(k)||'{}');o.oxygen=3.2;o.waterQuality=25;o.nutrientLoad=90;localStorage.setItem(k,JSON.stringify(o));});
+  await page.reload({waitUntil:'domcontentloaded'});await page.waitForTimeout(250);
+  await page.locator('.nav [data-go="operate"]').click();
+  await page.locator('#opsAdvance').click();await page.waitForTimeout(180);
+  const stressedStock=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive?.()?.lake?.id,k=id?'cft_stock_lake_'+id:'cft_stock_v1_newgame';try{return JSON.parse(localStorage.getItem(k)||'null')}catch(_){return null}});
+  if(!stressedStock?.fish?.length||!(stressedStock.fish[0].condition<conditionBefore))failures.push(label+' poor oxygen and water quality did not reduce individual carp condition');
+  // Restore healthy conditions and verify condition can recover rather than only decline.
+  await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive?.()?.lake?.id,k=id?'cft_ops_lake_'+id:'cft_ops_v1_newgame';const o=JSON.parse(localStorage.getItem(k)||'{}');o.oxygen=8.2;o.waterQuality=85;o.nutrientLoad=10;localStorage.setItem(k,JSON.stringify(o));});
+  await page.reload({waitUntil:'domcontentloaded'});await page.waitForTimeout(250);
+  await page.locator('.nav [data-go="operate"]').click();
+  await page.locator('#opsAdvance').click();await page.waitForTimeout(180);
+  const recoveredStock=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive?.()?.lake?.id,k=id?'cft_stock_lake_'+id:'cft_stock_v1_newgame';try{return JSON.parse(localStorage.getItem(k)||'null')}catch(_){return null}});
+  if(!recoveredStock?.fish?.length||!(recoveredStock.fish[0].condition>stressedStock?.fish?.[0]?.condition))failures.push(label+' healthy water did not improve individual carp condition');
+  await page.locator('.nav [data-go="stock"]').click();
+  await page.locator('#stockSearch').fill(recoveredStock?.fish?.[0]?.name||'');
+  if(!(await page.locator('#stockList').textContent()).includes('Condition'))failures.push(label+' stock list does not display individual carp condition');
   if(!/^\d+ \/ 100$/.test((await page.locator('#opsWaterQuality').textContent()).trim()))failures.push(label+' water quality display is missing or non-numeric');
   if(!/^Organic load: \d+ \/ 100$/.test((await page.locator('#opsNutrientLoad').textContent()).trim()))failures.push(label+' organic load display is missing or non-numeric');
   await page.locator('.nav [data-go="newgame"]').click();
