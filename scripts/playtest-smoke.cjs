@@ -95,6 +95,19 @@ const server=http.createServer((req,res)=>{
    const stored=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,d=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}');return(d.depthGrid||[]).flat().filter(v=>v!==null)});
    if(!stored.some(v=>Math.abs(Number(v)-Number(value))<0.001))failures.push(label+' selecting '+value+'m did not write that exact depth into the saved grid');
   }
+  // On touch-capable profiles, use the actual touchscreen API rather than mouse emulation.
+  if(contextOptions.hasTouch){
+   const touchTarget=await page.evaluate(()=>{
+    const svg=document.querySelector('#depthSvg'),vertices=window.CFTGetConstructionState?.().vertices||[],id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,grid=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}').depthGrid||[];
+    if(!svg||vertices.length<3)return null;
+    const inside=(x,y)=>{let yes=false;for(let i=0,j=vertices.length-1;i<vertices.length;j=i++){const [xi,yi]=vertices[i],[xj,yj]=vertices[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)yes=!yes}return yes};
+    for(let gy=0;gy<32;gy++)for(let gx=0;gx<40;gx++){const x=(gx+.5)*25,y=(gy+.5)*(810/32);if((grid[gy]?.[gx]??null)===null&&inside(x,y)){const p=svg.createSVGPoint();p.x=x;p.y=y;const q=p.matrixTransform(svg.getScreenCTM());return{x:q.x,y:q.y,gx,gy}}}
+    return null;
+   });
+   const beforeTouch=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,d=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}');return(d.depthGrid||[]).flat().filter(v=>v!==null).length});
+   if(!touchTarget)failures.push(label+' could not find an unpainted in-water cell for a real touchscreen tap');
+   else {await page.touchscreen.tap(touchTarget.x,touchTarget.y);await page.waitForTimeout(100);const afterTouch=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,d=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}');return(d.depthGrid||[]).flat().filter(v=>v!==null).length});if(afterTouch!==beforeTouch+1)failures.push(label+' real touchscreen tap did not paint exactly one depth cell: '+JSON.stringify({beforeTouch,afterTouch,touchTarget}));}
+  }
   const depthClipAudit=await page.evaluate(()=>{
    const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,grid=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}').depthGrid||[],shore=document.querySelector('#shoreline'),vertices=window.CFTGetConstructionState?.().vertices||[];
    const inside=(x,y)=>{let yes=false;for(let i=0,j=vertices.length-1;i<vertices.length;j=i++){const [xi,yi]=vertices[i],[xj,yj]=vertices[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)yes=!yes}return yes};
