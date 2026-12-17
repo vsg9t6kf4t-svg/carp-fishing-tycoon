@@ -274,7 +274,7 @@ const server=http.createServer((req,res)=>{
   await check('iPhone',{...devices['iPhone 14']});
   // Keep the legacy migration scenario isolated from the main device profiles.
   const migrationContext=await browser.newContext({...devices['iPhone 14']});
-  await migrationContext.addInitScript(()=>{localStorage.setItem('cft_newgame',JSON.stringify({version:2,plot:'small',name:'Meadow field',cash:6000,stage:'land'}));localStorage.setItem('cft_landscape_lake_lake_newgame_001',JSON.stringify([{type:'oak',x:100,y:100,rotation:0},{type:'reeds',x:140,y:140,rotation:0}]));});
+  await migrationContext.addInitScript(()=>{if(!localStorage.getItem('cft_newgame')){localStorage.setItem('cft_newgame',JSON.stringify({version:2,plot:'small',name:'Meadow field',cash:6000,stage:'land'}));localStorage.setItem('cft_landscape_lake_lake_newgame_001',JSON.stringify([{type:'oak',x:100,y:100,rotation:0},{type:'reeds',x:140,y:140,rotation:0}]));}});
   const migrationPage=await migrationContext.newPage();
   migrationPage.on('pageerror',e=>failures.push('migration page error: '+(e.stack||e.message)));
   await migrationPage.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});await migrationPage.waitForTimeout(300);
