@@ -486,3 +486,19 @@ The latest construction test pass is on commit `04f456da3dec9e9621fcdf4051768b22
 6. Review visual alignment at actual phone/tablet aspect ratios. Automated geometric assertions do not establish that the outline visually follows the intended lake edge in the rendered scene.
 
 PR #2 remains draft, unmerged and unpublished. No live deployment has been made. Keep the stable/main build untouched until the full acceptance gate and physical Safari test pass.
+
+
+## 20. Closeout reconciliation — 17 December 2026, 22:04 UTC
+
+PR #2 current head at closeout: `c8d844c417da13e6550c54e03fbecd9345393f72`. Current workflow evidence:
+- Playtest validation run `50167365134` — success (run 257).
+- Playtest smoke run `50167365095` — success (run 202).
+- Both execute desktop, tablet and iPhone-sized Chromium smoke coverage. Logs end with PASS. Physical iPhone/iPad Safari is still not verified.
+- The latest head's documentation records geometry and genuine-touch assertions passing on `04f456da3dec9e9621fcdf4051768b228fa7dbbe`, runs `50166956139` and `50166955857`.
+- CI emits non-blocking Node `punycode` and Node 20/action-runtime deprecation warnings.
+
+The quality audit has been reconciled to this current head and current runs. Do not treat the earlier `8444976` audit baseline as the latest tested state.
+
+Still open: physical Safari acceptance; screenshot-based visual and player review; curve-versus-polygon containment and difficult shoreline shapes; dependent-layer verification after live vertex edits across undo/redo, clear, reload and lake switching; and deeper match/specimen/day-ticket progression and economy balancing. Automated geometry checks do not prove natural-looking or enjoyable lakes.
+
+No new source defect was reproducible from current CI evidence, so no speculative source patch was made in this closeout. PR #2 remains draft; main/live remains untouched. See `docs/QUALITY_AUDIT_2026-12-17.md` for the full role-based assessment and blocker list.
