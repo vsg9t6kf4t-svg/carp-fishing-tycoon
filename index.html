@@ -577,7 +577,7 @@ load();$('#stockRegion').value=region;syncFromOps();render();
   hero.alt=style==='parkland'?'Parkland horseshoe carp lake example with two islands and open grassy banks':'Willow Meadow original landscaped woodland carp fishery';
   if(heroLabel){heroLabel.querySelector('b').textContent=labels[style][0];heroLabel.querySelector('small').textContent=labels[style][1];}
   heroSwitch.querySelectorAll('[data-hero-lake]').forEach(b=>{let on=b.dataset.heroLake===style;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));});
-  styleButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lakeStyle===(style==='parkland'?'parkland':'woodland'))));
+  styleButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lakeStyle===style)));
   const lab=document.getElementById('lakeStyleLab');if(lab){const p=lab.querySelector('.lake-style-head .muted');if(p)p.textContent='Main view and map backgrounds now show '+(style==='parkland'?'the parkland example':'Willow Meadow')+'.';}
   try{sessionStorage.setItem('cftLakeVisualStyle',style)}catch(e){}
  }
