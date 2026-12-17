@@ -149,6 +149,9 @@ const server=http.createServer((req,res)=>{
   // Each terrain preset must create its own editable shoreline and valid bank-side swims.
   await page.locator('.nav [data-go="map"]').evaluate(el=>el.click());
   await page.waitForFunction(()=>document.querySelector("#map")?.classList.contains("active"));
+  const presetToggle=page.locator('#map .cft-preset-toggle');
+  if(await presetToggle.count()!==1)failures.push(label+' terrain preset disclosure control is missing');
+  else {await presetToggle.click();await page.waitForFunction(()=>!document.querySelector("#lakeStyleLab")?.classList.contains("cft-collapsed"));}
   await page.locator("#lakeStyleLab").waitFor({state:"visible"});
   const presetSignatures=[];
   for(const style of ['parkland','woodland','quarry','twin']){
