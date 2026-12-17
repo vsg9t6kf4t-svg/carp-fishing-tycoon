@@ -137,6 +137,10 @@ const server=http.createServer((req,res)=>{
   if(reloadedBankCells<1||await page.locator('#bankAccessLayer rect').count()<1)failures.push(label+' bank finish did not survive reload in both saved data and visible rendering');
   // Erase must remove a painted bank cell and persist that removal, not merely change the tool label.
   await page.locator('#bankAccessErase').click();
+  // The erase control sits below the map. Return the map to the visible viewport before
+  // deriving screen coordinates; otherwise the SVG CTM can point above the viewport.
+  await page.locator('#mapSvg').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(80);
   const eraseTarget=await page.evaluate(()=>{const svg=document.querySelector('#mapSvg'),r=document.querySelector('#bankAccessLayer rect');if(!svg||!r)return null;const x=Number(r.getAttribute('x'))+Number(r.getAttribute('width'))/2,y=Number(r.getAttribute('y'))+Number(r.getAttribute('height'))/2,p=svg.createSVGPoint();p.x=x;p.y=y;const q=p.matrixTransform(svg.getScreenCTM());return{x:q.x,y:q.y}});
   if(!eraseTarget)failures.push(label+' could not locate a rendered bank cell for erase regression');
   else await page.mouse.click(eraseTarget.x,eraseTarget.y);
