@@ -5,8 +5,9 @@ Branch: fix/mobile-editor-feedback-2026-12-17
 PR: https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/pull/2
 
 ## Status
-- PR #2: open, draft, mergeable, not merged or deployed.
-- Head: c8d844c417da13e6550c54e03fbecd9345393f72.
+- PR #2: open, draft, currently reported `mergeable: false`, not merged or deployed.
+- Code head tested by CI: `c8d844c417da13e6550c54e03fbecd9345393f72`; documentation-only closeout commits subsequently advanced the branch to `210f0d253db4427df3ac9b062601413fd4e3eb21`.
+- Compared with current `main`: branch is diverged, 201 commits ahead and 3 commits behind; mergeability is false. This needs a controlled review of the three main-only commits and conflict resolution before any future merge consideration.
 - Playtest validation #50167365134 (run 257): SUCCESS.
 - Playtest smoke #50167365095 (run 202): SUCCESS.
 - Both latest jobs completed all steps; logs end with PASS for desktop, tablet and iPhone-sized Chromium. Node punycode and Node 20/action-runtime deprecation warnings remain non-blocking.
@@ -35,3 +36,6 @@ PR: https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/pull/2
 5. CI warnings — action/runtime deprecations are maintenance work, not a current failing gate.
 
 No merge, deployment, publication, spending or paid service use. Keep PR #2 draft and main/live untouched.
+
+## Final reconciliation
+The three documentation commits are after the passing CI head; no application source or test file changed in those commits. The latest passing CI therefore still applies to the exact code/test snapshot `c8d844c`, not to a newly executed workflow on documentation head `210f0d2`. PR metadata now reports `mergeable: false`; branch comparison confirms three commits on main absent from this branch. Treat this as a release/integration blocker, not as a reason to merge main blindly.
