@@ -72,9 +72,21 @@ const server=http.createServer((req,res)=>{
   await page.locator('#bankPaintEnable').click();
   await page.locator('#mapSvg').scrollIntoViewIfNeeded();
    await page.waitForTimeout(80);
-  const bankTarget=await page.evaluate(()=>{const state=window.CFTGetConstructionState?.(),pts=state?.vertices||[],svg=document.querySelector('#mapSvg');if(pts.length<3||!svg)return null;const p=pts[0],q=pts[1],cx=pts.reduce((n,v)=>n+v[0],0)/pts.length,cy=pts.reduce((n,v)=>n+v[1],0)/pts.length,dx=q[0]-p[0],dy=q[1]-p[1],n=Math.hypot(dx,dy)||1;let nx=-dy/n,ny=dx/n;if(nx*(p[0]-cx)+ny*(p[1]-cy)<0){nx=-nx;ny=-ny}const pt=svg.createSVGPoint();pt.x=p[0]+nx*18;pt.y=p[1]+ny*18;const screen=pt.matrixTransform(svg.getScreenCTM());return{x:screen.x,y:screen.y}});
-  await page.mouse.click(bankTarget.x,bankTarget.y);
+  const bankTargets=await page.evaluate(()=>{const state=window.CFTGetConstructionState?.(),pts=state?.vertices||[],svg=document.querySelector('#mapSvg');if(pts.length<3||!svg)return null;const p=pts[0],q=pts[1],cx=pts.reduce((n,v)=>n+v[0],0)/pts.length,cy=pts.reduce((n,v)=>n+v[1],0)/pts.length,dx=q[0]-p[0],dy=q[1]-p[1],n=Math.hypot(dx,dy)||1;let nx=-dy/n,ny=dx/n;if(nx*(p[0]-cx)+ny*(p[1]-cy)<0){nx=-nx;ny=-ny}const screenAt=d=>{const pt=svg.createSVGPoint();pt.x=p[0]+nx*d;pt.y=p[1]+ny*d;const screen=pt.matrixTransform(svg.getScreenCTM());return{x:screen.x,y:screen.y}};return{near:screenAt(18),far:screenAt(110)}});
+  await page.mouse.click(bankTargets.near.x,bankTargets.near.y);
   if(await page.locator('#bankAccessLayer rect').count()===0)failures.push(label+' bank finishing did not paint any bank cells');
+  // Access paths are a separate workflow: trace from near the shoreline out onto land.
+  await page.locator('#bankPathMode').click();
+  await page.mouse.click(bankTargets.near.x,bankTargets.near.y);
+  await page.mouse.click(bankTargets.far.x,bankTargets.far.y);
+  await page.locator('#bankPathFinish').click();
+  const savedBankPaths=await page.evaluate(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('cft_bankaccess_lake_'));return k?JSON.parse(localStorage.getItem(k)||'{}').paths||[]:[]});
+  if(savedBankPaths.length!==1||await page.locator('#bankAccessLayer polyline').count()<2)failures.push(label+' bank access path did not complete and persist from shoreline onto land: '+JSON.stringify(savedBankPaths));
+  // Clear must remove both painted bank cells and completed paths, and persist the empty state.
+  await page.locator('#bankAccessClear').click();
+  const clearedBank=await page.evaluate(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('cft_bankaccess_lake_'));return k?JSON.parse(localStorage.getItem(k)||'{}'):{bank:[],paths:[]}});
+  if(await page.locator('#bankAccessLayer rect').count()!==0||await page.locator('#bankAccessLayer polyline').count()!==0)failures.push(label+' clear bank & paths left visible bank objects behind');
+  if(clearedBank.paths?.length!==0||clearedBank.bank?.some(row=>row.some(Boolean)))failures.push(label+' clear bank & paths did not persist an empty bank save');
   // Aquatic lilies belong in water; bank reeds and trees must not be planted in water.
   const landscapeBefore=await page.evaluate(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('cft_landscape_lake_'));return k?JSON.parse(localStorage.getItem(k)||'[]').length:0});
   await page.locator('#landscapeTools [data-landscape="lilies"]').click();
