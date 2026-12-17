@@ -226,6 +226,12 @@ Repository: `vsg9t6kf4t-svg/carp-fishing-tycoon`
 - This is the latest active fix branch and the immediate validation focus.
 
 ### Latest known failing checks on PR #2
+
+The previous failing checks were run against the earlier code head (`8ff6094cdb59253d35212f72c6ca7685b572d8a1`). A follow-up code commit (`53a717eae5c2a1abe38281b2b1c0d026156d2d2b`) has since:
+- Added a defensive guard around the optional dissolved-oxygen bar/subtitle UI, preventing a missing optional display node from crashing the management render.
+- Re-synchronised the landscape storage key against the active lake registry before drawing and before the public get/set landscape APIs run. This addresses a suspected stale-key timing issue during initial new-game registry setup and reload.
+
+**Important:** these are targeted code fixes based on the failure evidence and code inspection. No new Actions run was returned for the follow-up commit at the time of this update, so neither fix is yet marked validated.
 GitHub Actions on the PR #2 head commit reported:
 - Playtest validation run #143: **failed**.
 - Playtest smoke tests run #88: **failed**.
