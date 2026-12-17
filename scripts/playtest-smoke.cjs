@@ -359,7 +359,11 @@ const server=http.createServer((req,res)=>{
    await page.locator('.nav [data-go="map"]').click();
    const pegsBeforePlacement=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,d=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}');return{saved:(d.pegs||[]).length,visible:document.querySelectorAll('#pegs .peg').length}});
    await page.locator('#mapTools [data-tool="peg"]').click();
-   await page.locator('#mapSvg').scrollIntoViewIfNeeded();await page.waitForTimeout(80);
+   await page.locator('#mapSvg').scrollIntoViewIfNeeded();
+   // The map is taller than a phone viewport; scroll to its upper portion so the
+   // chosen bank coordinate is actually on-screen, then derive a fresh SVG transform.
+   await page.evaluate(()=>{document.documentElement.style.scrollBehavior='auto';window.scrollTo(0,0)});
+   await page.waitForTimeout(80);
    const swimTarget=await page.evaluate(()=>{const svg=document.querySelector('#mapSvg'),v=window.CFTGetConstructionState?.().vertices||[];if(!svg||v.length<3)return null;const a=v[0],b=v[1],cx=v.reduce((n,p)=>n+p[0],0)/v.length,cy=v.reduce((n,p)=>n+p[1],0)/v.length,dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1;let nx=-dy/len,ny=dx/len;if(nx*(a[0]-cx)+ny*(a[1]-cy)<0){nx=-nx;ny=-ny}const p=svg.createSVGPoint();p.x=a[0]+nx*18;p.y=a[1]+ny*18;const q=p.matrixTransform(svg.getScreenCTM());return{x:q.x,y:q.y}});
    if(swimTarget)await page.mouse.click(swimTarget.x,swimTarget.y);
    const pegsAfterPlacement=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,d=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}'),p=(d.pegs||[]).slice(-1)[0],v=window.CFTGetConstructionState?.().vertices||[];let inside=false;if(p&&v.length>=3){for(let i=0,j=v.length-1;i<v.length;j=i++){const [xi,yi]=v[i],[xj,yj]=v[j];if((yi>p.y)!==(yj>p.y)&&p.x<(xj-xi)*(p.y-yi)/(yj-yi)+xi)inside=!inside}}return{saved:(d.pegs||[]).length,visible:document.querySelectorAll('#pegs .peg').length,insideWater:inside}});
