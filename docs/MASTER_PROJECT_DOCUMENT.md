@@ -421,9 +421,35 @@ Regression coverage added:
 - A controlled healthy-water day must allow condition recovery.
 - The stock list must display condition.
 
-The condition implementation and new regression assertions are committed to PR #2 in commits `281846e` and `586f29b`. Fresh workflows must pass on the latest branch head before this milestone is accepted. Keep PR #2 draft, unmerged and unpublished. Physical iPhone/iPad Safari testing remains outstanding.
+The condition implementation and new regression assertions are committed to PR #2 in commits `281846e` and `586f29b`. The latest branch-head workflows have now passed on `db3170b95e0e0c3dc1c256cef61aea6c5bef95a3`: playtest smoke run `50161945943` and validation run `50161945985`. The smoke suite passed desktop, tablet and iPhone-sized Chromium; validation passed HTML/inline-JavaScript checks and desktop/tablet/iPhone responsive browser checks. This accepts the condition milestone for automated-browser testing, but not physical Safari acceptance. Keep PR #2 draft, unmerged and unpublished. Physical iPhone/iPad Safari testing remains outstanding.
 
 
 ### Condition/growth balance refinement
 
 During code review, the individual growth weighting was normalized across the combined size and condition factors, rather than applying condition after normalization. This preserves the existing aggregate lake-average growth total while allowing condition to affect which individual carp gain more. The correction is in commit `21ed4c5`; the final branch-head workflows must validate this exact revision.
+
+
+## 18. Current functional-playtest readiness and timeline — 17 December 2026
+
+### Verified now
+- Individual carp condition is implemented and its persistence, poor-water deterioration, healthy-water recovery and stock-list display are covered by passing automated tests.
+- Latest branch-head Playwright smoke run: `50161945943` — passed desktop, tablet and iPhone-sized Chromium profiles.
+- Latest branch-head validation run: `50161945985` — passed HTML/inline-JavaScript validation and responsive desktop/tablet/iPhone browser checks.
+- PR #2 remains draft, unmerged and unpublished. The stable/main build has not been replaced.
+
+### Definition of “functional” for the next playtest
+A controlled playtest candidate means a player can start a fishery, shape and finish a lake, edit depths and lake-bed/bank finishes, place and move swims and habitat, use Undo/Redo/Clear without stale layers, save and reload the design, then run the core fishery loop (stock, feed, test water, aerate, advance days/seasons, inspect fish condition and finances) without blocking defects on a real iPhone/iPad Safari session. It does not mean the full multi-lake progression, all species/ecology balancing, monetisation or final visual polish are complete.
+
+### Remaining gates and planning estimate
+1. **Focused code and regression audit — next 1–2 development cycles.** Review the existing acceptance coverage against the functional definition above; add/fix any missing critical end-to-end checks without weakening existing tests.
+2. **Physical-device acceptance — one user session.** Open the candidate in Safari on iPhone (and iPad if available), exercise construction, undo/redo, save/reload and operations. Automated iPhone-sized Chromium is not a substitute for Safari.
+3. **Defect correction and retest — allow 1–3 focused cycles.** Resolve any reproducible blocker, rerun both workflows on the final candidate, and repeat the affected Safari checks.
+4. **Playtest hand-off — only after gates 1–3 pass.** Provide one clear Safari URL/instruction set and a short test script. Keep the candidate isolated until accepted.
+
+**Estimate:** approximately **2–4 focused development days** to reach a controlled, functionally complete playtest candidate if the next audit finds no major architecture defect; allow **up to 5–7 days** if physical Safari exposes substantial touch, persistence or layout defects. This is an estimate, not a guarantee. A full commercial-quality game is a much larger milestone and is not included in this timeline.
+
+### Release safeguards
+- Do not merge PR #2 or overwrite the stable build merely because automated tests pass.
+- Do not add mortality/disease or broaden the ecology model until condition behaviour has been reviewed in play.
+- No paid hosting, APIs, tools or services without explicit approval.
+- Record every discovered defect with reproduction, root cause, fix, regression evidence and physical-device status.
