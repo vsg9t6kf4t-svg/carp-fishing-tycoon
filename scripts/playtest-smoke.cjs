@@ -124,11 +124,18 @@ const server=http.createServer((req,res)=>{
    await page.waitForTimeout(80);
    const pointsAfterUndo=await page.evaluate(()=>window.CFTGetConstructionState?.().vertices.length||0);
    if(pointsAfterUndo!==pointsBeforeUndo-1)failures.push(label+' shoreline undo did not revert the last complete drawing action ('+pointsBeforeUndo+' -> '+pointsAfterUndo+')');
-   const undoBox=await page.locator('#mapSvg').boundingBox();
+   const mapSurface=page.locator('#mapSvg');
+   await mapSurface.scrollIntoViewIfNeeded();
+   await page.waitForFunction(()=>{const r=document.querySelector('#mapSvg').getBoundingClientRect();return r.width>100&&r.height>100&&r.top>=0&&r.bottom<=window.innerHeight;});
+   const undoBox=await mapSurface.boundingBox();
    if(undoBox)await page.mouse.click(undoBox.x+undoBox.width*.30,undoBox.y+undoBox.height*.70);
    await page.waitForTimeout(120);
    const beforeFingerStroke=await page.evaluate(()=>window.CFTGetConstructionState?.().vertices.length||0);
-   const strokeBox=await page.locator('#mapSvg').boundingBox();
+   // Clicking the Undo button can scroll the long editor section. Reposition the map
+   // before calculating mouse coordinates, otherwise the simulated drag starts off-screen.
+   await mapSurface.scrollIntoViewIfNeeded();
+   await page.waitForFunction(()=>{const r=document.querySelector('#mapSvg').getBoundingClientRect();return r.width>100&&r.height>100&&r.top>=0&&r.bottom<=window.innerHeight;});
+   const strokeBox=await mapSurface.boundingBox();
    if(strokeBox){const sx=strokeBox.x+strokeBox.width*.36,sy=strokeBox.y+strokeBox.height*.42;await page.mouse.move(sx,sy);await page.mouse.down();await page.mouse.move(sx+strokeBox.width*.25,sy+strokeBox.height*.08,{steps:12});await page.mouse.up();await page.waitForTimeout(80);}
    const afterFingerStroke=await page.evaluate(()=>window.CFTGetConstructionState?.().vertices.length||0);
    if(afterFingerStroke<=beforeFingerStroke+1)failures.push(label+' shoreline drag did not create a continuous multi-point stroke');
