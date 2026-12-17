@@ -67,7 +67,7 @@ const server=http.createServer((req,res)=>{
   // Bank finishes must paint against the same editable shoreline geometry on touch and desktop.
   await page.locator('#bankAccessPanel [data-finish="grass"]').click();
   await page.locator('#bankPaintEnable').click();
-  const bankTarget=await page.evaluate(()=>{const p=(document.querySelector('#shoreline')?.getAttribute('data-points')||'').trim().split(/\\s+/)[0]?.split(',').map(Number)||[500,400];const r=document.querySelector('#mapSvg').getBoundingClientRect();return{x:r.left+p[0]/1000*r.width,y:r.top+p[1]/810*r.height}});
+  const bankTarget=await page.evaluate(()=>{const p=(document.querySelector('#shoreline')?.getAttribute('data-points')||'').trim().split(/\s+/)[0]?.split(',').map(Number)||[500,400];const r=document.querySelector('#mapSvg').getBoundingClientRect();return{x:r.left+p[0]/1000*r.width,y:r.top+p[1]/810*r.height}});
   await page.mouse.click(bankTarget.x,bankTarget.y);
   if(await page.locator('#bankAccessLayer rect').count()===0)failures.push(label+' bank finishing did not paint any bank cells');
   // Aquatic lilies belong in water; bank reeds and trees must not be planted in water.
