@@ -268,6 +268,7 @@ const server=http.createServer((req,res)=>{
   if(!hint.toLowerCase().includes('outside the water'))failures.push(label+' swim placement guidance is incorrect');
   await page.locator('.nav [data-go="stock"]').click();
   const beforeStock=Number((await page.locator('#stockCount').textContent()).replace(/[^0-9]/g,''));
+  const ecologyBeforeStock=await page.evaluate(()=>{const k=Object.keys(localStorage).find(x=>x.startsWith('cft_ops_lake_')||x==='cft_ops_v1_newgame'||x==='cft_ops_v1');try{return k?JSON.parse(localStorage.getItem(k)):null}catch(_){return null}});
   const cashText=await page.locator('#opsCash').textContent().catch(()=> '£8,500');
   const beforeCash=Number(cashText.replace(/[^0-9.]/g,''));
   await page.locator('#stockAddCount').fill('3');
@@ -281,6 +282,9 @@ const server=http.createServer((req,res)=>{
   const afterStock=Number((await page.locator('#stockCount').textContent()).replace(/[^0-9]/g,''));
   if(afterStock!==beforeStock+3)failures.push(label+' stocking quantity did not add exactly three individual carp');
   if(!(await page.locator('#stockBiomass').textContent()).trim())failures.push(label+' total biomass is missing after stocking');
+  const ecologyAfterStock=await page.evaluate(()=>{const k=Object.keys(localStorage).find(x=>x.startsWith('cft_ops_lake_')||x==='cft_ops_v1_newgame'||x==='cft_ops_v1');try{return k?JSON.parse(localStorage.getItem(k)):null}catch(_){return null}});
+  if(ecologyBeforeStock&&ecologyAfterStock&&!(ecologyAfterStock.nutrientLoad>ecologyBeforeStock.nutrientLoad))failures.push(label+' stocking did not increase the persistent organic load');
+  if(ecologyBeforeStock&&ecologyAfterStock&&!(ecologyAfterStock.oxygen<ecologyBeforeStock.oxygen))failures.push(label+' stocking did not increase immediate oxygen demand');
   const afterCash=Number((await page.locator('#opsCash').textContent()).replace(/[^0-9.]/g,''));
   if(Number.isFinite(orderCost)&&Math.abs((beforeCash-afterCash)-orderCost)>0.01)failures.push(label+' stocking cost was not deducted correctly from fishery cash');
   await page.locator('#stockSearch').fill('Carp 181');
