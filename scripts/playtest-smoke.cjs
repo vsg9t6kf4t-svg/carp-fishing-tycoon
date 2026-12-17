@@ -177,6 +177,8 @@ const server=http.createServer((req,res)=>{
   else await page.mouse.click(materialTarget.x,materialTarget.y);
   const materialPainted=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,key='cft_materials_lake_'+id,g=JSON.parse(localStorage.getItem(key)||'[]');return{cells:g.flat().filter(Boolean).length,visible:document.querySelectorAll('#lakeBedLayer rect').length,key}});
   if(materialPainted.cells<1||materialPainted.visible<1)failures.push(label+' lake-bed material did not paint and persist: '+JSON.stringify(materialPainted));
+  const materialClipAudit=await page.evaluate(()=>({clip:document.querySelector('#lakeBedClipPath')?.getAttribute('d')||'',shore:document.querySelector('#shoreline')?.getAttribute('d')||'',units:document.querySelector('#lakeBedClip')?.getAttribute('clipPathUnits')}));
+  if(!materialClipAudit.clip||materialClipAudit.clip!==materialClipAudit.shore||materialClipAudit.units!=='userSpaceOnUse')failures.push(label+' lake-bed material clip does not match the curved shoreline: '+JSON.stringify(materialClipAudit));
   await page.locator('#lakeBedEnable').click(); // Disable ordinary painting before testing direct Erase activation.
   await page.locator('#lakeBedErase').click();
   if(await page.locator('#lakeBedErase').getAttribute('aria-pressed')!=='true'||!((await page.locator('#lakeBedErase').textContent()).includes('Exit erase mode')))failures.push(label+' lake-bed Erase mode did not expose an active state');
@@ -381,6 +383,8 @@ const server=http.createServer((req,res)=>{
    page.once('dialog',dialog=>dialog.accept());
    await page.locator('#applyLakeLayout').click();
    await page.waitForFunction(()=>document.querySelector('#lakeLayoutStatus')?.textContent.includes('applied:'));
+   const presetClip=await page.evaluate(()=>({clip:document.querySelector('#lakeBedClipPath')?.getAttribute('d')||'',shore:document.querySelector('#shoreline')?.getAttribute('d')||''}));
+   if(!presetClip.clip||presetClip.clip!==presetClip.shore)failures.push(label+' lake-bed clip did not follow shoreline after terrain preset change: '+style);
    const result=await page.evaluate(style=>{const state=window.CFTGetConstructionState?.()||{};return{style,swims:document.querySelectorAll('#pegs .peg').length,vertices:state.vertices?.length||0}},style);
    const audit=await page.evaluate(()=>{
     const state=window.CFTGetConstructionState?.()||{};
