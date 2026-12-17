@@ -1,14 +1,14 @@
 # Carp Fishing Tycoon — Independent Quality Audit
 Date: 17 December 2026
 Branch: `fix/mobile-editor-feedback-2026-12-17`
-Latest fully tested code/test commit: `e39a5b0d90a82c988f88515ae3ce7b656299ac27`\nNew per-lake lake-bed persistence regression test added in `1a983338f7a080e51e5fa5f0882adbd230ecd0ec`; validation is pending.
+Latest fully tested code/test commit: `8444976cfd6928a3cdb4b6c1a5f751b16b921406`\nNew per-lake lake-bed persistence regression test added in `1a983338f7a080e51e5fa5f0882adbd230ecd0ec`; validation is pending.
 Review roles: player/angler, game designer/product owner, visual/art director, mobile UX, developer/architect, independent QA/release reviewer.
 
 ## Executive assessment
 
-**Not ready for an external/player playtest yet.** The latest Playtest smoke and Playtest validation workflows both pass on commit `e39a5b0d90a82c988f88515ae3ce7b656299ac27`:
-- Smoke run `50144578606`: success.
-- Validation run `50144578671`: success.
+**Not ready for an external/player playtest yet.** The latest Playtest smoke and Playtest validation workflows both pass on commit `8444976cfd6928a3cdb4b6c1a5f751b16b921406`:
+- Smoke run `50145246899`: success.
+- Validation run `50145246850`: success.
 - HTML and inline JavaScript parsing passes.
 - Desktop, tablet and iPhone-sized Chromium profiles pass, including page-error, console-error and broken-image checks.
 
@@ -40,6 +40,13 @@ The browser tests are not physical iPhone Safari or iPad Safari acceptance. No e
 - **Regression:** the smoke test audits all saved bank cells against the active polygon and 48-unit margin, then verifies the number of rendered cells equals the number of valid saved cells.
 - **Evidence:** implementation commits `f49ee03a13f24fd054f840fbceaf4a4aa05d8532` and `ed3e59bab005cebe3cd799744f45a29094e844db`; regression test commit `33177a491bc77fcd271330c55edcf7673017e114`. Smoke run `50142977544` and validation run `50142977610` both pass.
 - **Remaining limitation:** the automated check validates the active geometry and render state in Chromium. Physical Safari testing and a dedicated manual vertex-drag review are still required.
+
+### 6. Global Undo/Redo for Shoreline Clear
+
+- **Cause:** the global editor history selector included bank Clear and lake-bed Clear but omitted the Shoreline Clear button. The separate shoreline undo stack could restore the clear, but the main Undo/Redo controls did not record it.
+- **Correction:** include `#shoreClear` in the global history action selector so the complete pre-clear state is snapshotted before the confirmation/action.
+- **Regression:** after painting bank and lake-bed data on a shaped lake, the test runs Shoreline Clear and checks all saved and rendered dependent layers are empty. It then uses global Undo to restore the shoreline and dependent layers, global Redo to clear them again, and a final Undo to restore the fixture for subsequent tests.
+- **Evidence:** implementation commit `d568771c588c7c1b41fab2041671393589c5beb6`; test commit `8444976cfd6928a3cdb4b6c1a5f751b16b921406`. Smoke run `50145246899` and validation run `50145246850` both pass.
 
 ### 4. Swim anchor movement, persistence and Shoreline Undo
 
@@ -195,5 +202,5 @@ Do not merge this branch, replace the live build or invite an external player un
 - Bank Erase player feedback: `cb9fc7e2`, `2641a856`
 - Lake-bed Erase correction and test: `ea94e653`, `672cb4a4`
 - Lake-bed curved clipping correction and test: `0ebc41c7`, `252c9cb8`
-- Playtest smoke run: `50144578606` — success.
-- Playtest validation run: `50144578671` — success.
+- Playtest smoke run: `50145246899` — success.
+- Playtest validation run: `50145246850` — success.
