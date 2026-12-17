@@ -220,15 +220,15 @@ Repository: `vsg9t6kf4t-svg/carp-fishing-tycoon`
 ### PR #2
 - Title: **Fix mobile lake construction and habitat placement**
 - Branch: `fix/mobile-editor-feedback-2026-12-17`
-- Latest tested code/test head: `fb5e460efdfb3b9c79f85acaa5d5cf01dd59c117`.
+- Latest tested code/test head: `c48bd19850bf58f4237c15ffa1ed32d07dae0903`.
 - State: open, draft; not merged or deployed.
 - Base: `main`.
 
 ### Latest validation status — 17 December 2026
 
-Both current GitHub Actions workflows pass on commit `fb5e460efdfb3b9c79f85acaa5d5cf01dd59c117`:
-- Playtest smoke run `50115866244`: **success**.
-- Playtest validation run `50115866233`: **success**.
+Both current GitHub Actions workflows pass on commit `c48bd19850bf58f4237c15ffa1ed32d07dae0903`:
+- Playtest smoke run `50116359213`: **success**.
+- Playtest validation run `50116359182`: **success**.
 - HTML and inline JavaScript validation passes.
 - Desktop, tablet and iPhone-sized Chromium suites pass with page-error, console-error and broken-image checks.
 - Physical iPhone Safari and iPad Safari have not yet been tested. These automated profiles are not a substitute.
@@ -245,7 +245,7 @@ Both current GitHub Actions workflows pass on commit `fb5e460efdfb3b9c79f85acaa5
 
 ### Immediate priorities
 
-1. Extend undo/redo coverage to shoreline and depth editing, including empty-state restoration and lake switching. Bank, lake-bed, landscaping and swim placement now have coverage. Bank and lake-bed data isolation across lakes is now verified.
+1. Extend undo/redo coverage to shoreline and depth editing, including empty-state restoration and lake switching. Bank, lake-bed, landscaping and swim placement now have coverage. Bank, lake-bed and landscaping data isolation across lakes is now verified.
 2. Verify shoreline edits and resets keep all dependent layers aligned: swims, depth, bank finishes, lake-bed materials and habitat.
 3. Extend undo/redo coverage to bank and lake-bed edits, including empty-state restoration and lake switching.
 4. Review bank and lake-bed mode feedback on a physical touch device; test scroll position, pointer cancellation and accidental gestures.
