@@ -743,7 +743,7 @@ load();$('#stockRegion').value=region;syncFromOps();render();
  toggle.addEventListener('click',()=>{panel.dataset.enabled=panel.dataset.enabled==='true'?'false':'true';toggle.textContent=panel.dataset.enabled==='true'?'Lake-bed painting enabled':'Enable lake-bed painting';if(panel.dataset.enabled!=='true')active=null;else active=active||'gravel';window.dispatchEvent(new CustomEvent('cft:editor-mode',{detail:{owner:panel.dataset.enabled==='true'?'materials':'none',label:panel.dataset.enabled==='true'?'Lake bed · '+materials[active].label:'No active editing tool'}}));draw()});
  window.addEventListener('cft:newgame',e=>{key=getKey();active=null;panel.dataset.enabled='false';toggle.textContent='Enable lake-bed painting';if(e.detail&&e.detail.restore)switchLake();else{grid=Array.from({length:rows},()=>Array(cols).fill(null));draw();save()}});
  window.addEventListener('cft:lake-changed',()=>{active=null;panel.dataset.enabled='false';toggle.textContent='Enable lake-bed painting';switchLake()});
- window.addEventListener('cft:lake-outline-finished',()=>{draw()});
+ window.addEventListener('cft:lake-outline-finished',()=>{draw()});window.addEventListener('cft:history-restored',()=>{load()});
  // Keep clipping aligned when the shoreline vertices are dragged.
  const observer=new MutationObserver(()=>{if($('#shoreline'))draw()});observer.observe($('#shoreline'),{attributes:true,attributeFilter:['d','data-points']});
  load();
@@ -791,7 +791,7 @@ load();$('#stockRegion').value=region;syncFromOps();render();
  const enable=document.createElement('button');enable.type='button';enable.id='bankPaintEnable';enable.className='btn';enable.textContent='Enable bank painting';enable.style.marginLeft='auto';panel.insertBefore(enable,panel.querySelector('#bankPathMode'));enable.addEventListener('click',()=>{panel.dataset.enabled=panel.dataset.enabled==='true'?'false':'true';enable.textContent=panel.dataset.enabled==='true'?'Bank painting enabled':'Enable bank painting';window.dispatchEvent(new CustomEvent('cft:editor-mode',{detail:{owner:panel.dataset.enabled==='true'?'bank':'none',label:panel.dataset.enabled==='true'?'Bank finish · '+(finishes[active]?.label||'Choose finish'):'No active editing tool'}}));});
  window.addEventListener('cft:newgame',e=>{draft=[];mode='finish';erase=false;if(e.detail&&e.detail.restore)switchLake();else{bank=Array.from({length:R},()=>Array(C).fill(null));paths=[];key();save();draw()}});
  window.addEventListener('cft:lake-changed',()=>{draft=[];mode='finish';erase=false;switchLake()});
- window.addEventListener('cft:lake-outline-finished',draw);
+ window.addEventListener('cft:lake-outline-finished',draw);window.addEventListener('cft:history-restored',()=>{switchLake()});
  load();
 })();
 </script>
@@ -869,7 +869,7 @@ const controls=document.createElement('div');controls.id='cftHistoryControls';co
 controls.innerHTML='<button id="cftUndo" class="btn" type="button" data-cft-history="undo" disabled>↶ Undo</button><button id="cftRedo" class="btn" type="button" data-cft-history="redo" disabled>↷ Redo</button><span style="font-size:11px;color:#bdc9bb">Undo / redo your latest design changes</span>';
 const mapTools=document.getElementById('mapTools');if(mapTools)mapTools.before(controls);
 controls.addEventListener('click',e=>{const b=e.target.closest('[data-cft-history]');if(b){e.preventDefault();e.stopPropagation();travel(b.dataset.cftHistory)}});
-const actionSelector='#groundChoices button,#applyLakeLayout,#mapReset,#removePeg';
+const actionSelector='#groundChoices button,#applyLakeLayout,#mapReset,#removePeg,#bankAccessClear,#lakeBedClear,#bankPathFinish';
 document.addEventListener('click',e=>{if(e.target.closest('[data-cft-history]'))return;if(e.target.closest(actionSelector))record()},true);
 let pointerRecorded=false;
 document.addEventListener('pointerdown',e=>{if(pointerRecorded)return;if(e.target.closest('#mapSvg,#depthSvg')){pointerRecorded=true;record()}},true);
