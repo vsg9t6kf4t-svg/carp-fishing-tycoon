@@ -300,3 +300,52 @@ These are historical/reference artifacts. Do not assume an older file is the lat
 ---
 
 **Current handover point:** Continue from PR #2's failing migration and landscape-persistence tests. Preserve PR #1 and the live site. The immediate goal is a stable, fully validated mobile construction editor, not a premature public launch.
+
+## 14. Mandatory engineering and regression policy
+
+The user has explicitly required that an issue which has occurred once must have its cause identified and corrected so it does not recur. This is a release-quality rule, not a preference.
+
+### Root-cause workflow — mandatory for every defect
+
+1. **Reproduce:** capture the exact user action sequence, device/profile, starting state and observable failure. If it cannot be reproduced, preserve evidence and do not guess.
+2. **Localise:** identify the responsible code path, state transition, event ordering, coordinate transform, persistence key or lifecycle boundary. Record evidence such as logs, state snapshots and storage values.
+3. **Explain the cause:** distinguish the underlying cause from the visible symptom. Do not label a workaround or test adjustment as a product fix.
+4. **Correct the cause:** change the smallest responsible implementation surface. Avoid unrelated rewrites and preserve existing saves and working behaviour.
+5. **Add a regression test:** create a test that would fail on the old behaviour and pass only when the cause is corrected. Test the actual user workflow, not merely internal state or element existence.
+6. **Run adjacent regression coverage:** test related tools, screen sizes, lake switching, reload, clear, undo/redo and error handling as relevant.
+7. **Record evidence:** log defect, root cause, code change, test added, test result, commit and any remaining limitation.
+8. **Close honestly:** only call the defect fixed when the regression test passes. If the cause is uncertain or a test is missing, keep it open.
+
+### Non-negotiable safeguards
+
+- Never weaken, delete, skip or loosen a failing test simply to obtain a green build.
+- Never treat a test-harness failure as a product defect without checking the harness, and never treat a harness adjustment as proof that the product is fixed.
+- A test must enter the relevant screen and state through the same visible route a player uses. Hidden controls must not be clicked as a shortcut unless the test explicitly targets a lower-level component.
+- Recompute screen coordinates after any action that can scroll, resize, zoom or transform the map. Prefer locator-based interactions where practical.
+- Persistence tests must inspect both visible rendering and the authoritative saved data after reload. Clear tests must prove objects remain absent after a second reload.
+- Per-lake data must be tested across switching away and back; reset/new-game tests must prove existing lakes are untouched.
+- Every browser profile must fail on uncaught page errors and unexpected console errors.
+- Desktop/tablet/iPhone-sized Chromium checks are not physical Safari acceptance. Never describe them as such.
+- No merge, live deployment or external playtest until the agreed release gate passes and the user accepts the candidate.
+- No spending or paid infrastructure without explicit approval.
+
+### Incident register — 17 December 2026
+
+| Incident | Evidence-based cause | Corrective action / prevention | Status |
+|---|---|---|---|
+| Bank path test intermittently produced zero draft points | The test computed SVG screen coordinates before clicking the path tool. That click scrolled the page, invalidating the coordinates; the pointer then landed away from the intended map point. This was a stale-coordinate test-harness defect, not evidence that the path algorithm itself was broken. | Scroll the SVG back into view and recompute screen coordinates after entering path mode. Keep the regression test for all three viewport profiles. | Corrected; subsequent run passed. |
+| Depth editing was confusing from Build | Build exposed a generic “Paint depth” mode while exact depth selection lived in a separate Depths pane. The UI allowed the player to enter a mode without making the required depth values available there. | Rename the Build control to “Depths · paint”, route it to the Depths pane, and test that the five depth choices are visible. | Implementation committed; latest test exposed a test setup issue and was corrected to navigate from the visible Build pane. Awaiting fresh CI. |
+| Depth shortcut regression test failed with “Element is not visible” | The test tried to click a Build-only control while the Depths pane was active and the Build pane was hidden. The test did not follow the real player route. | Navigate to the Build pane first, then activate the depth shortcut and assert the Depths pane and five choices. Do not force-click hidden UI. | Test correction committed; awaiting fresh CI. |
+
+### Defect closure checklist
+
+For each future defect, the pull request or audit record must state:
+- Reproduction steps.
+- Root cause and supporting evidence.
+- Why the earlier implementation failed.
+- Exact corrective change.
+- Regression test name and what it proves.
+- Desktop, tablet and iPhone-profile results.
+- Persistence/undo/clear checks where relevant.
+- Physical Safari status where relevant.
+- Commit reference and unresolved risks.
