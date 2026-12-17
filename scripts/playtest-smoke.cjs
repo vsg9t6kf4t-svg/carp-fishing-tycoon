@@ -119,6 +119,13 @@ const server=http.createServer((req,res)=>{
    for(const [x,y] of [[.28,.28],[.72,.30],[.68,.72],[.30,.70]]){
     await page.mouse.click(buildBox.x+buildBox.width*x,buildBox.y+buildBox.height*y);
    }
+   const pointsBeforeUndo=await page.evaluate(()=>window.CFTGetConstructionState?.().vertices.length||0);
+   await page.locator('#shoreUndo').click();
+   await page.waitForTimeout(80);
+   const pointsAfterUndo=await page.evaluate(()=>window.CFTGetConstructionState?.().vertices.length||0);
+   if(pointsAfterUndo!==pointsBeforeUndo-1)failures.push(label+' shoreline undo did not revert the last complete drawing action ('+pointsBeforeUndo+' -> '+pointsAfterUndo+')');
+   const undoBox=await page.locator('#mapSvg').boundingBox();
+   if(undoBox)await page.mouse.click(undoBox.x+undoBox.width*.30,undoBox.y+undoBox.height*.70);
    await page.waitForTimeout(120);
    const shorePath=await page.locator('#shoreline').getAttribute('d');if(!shorePath||!shorePath.includes('C'))failures.push(label+' new-lake shoreline was not rendered as a smooth curve');if(await page.locator('#shoreUndo').count()!==1||await page.locator('#shoreFinish').count()!==1||await page.locator('#shoreClear').count()!==1)failures.push(label+' shoreline editing controls are incomplete');
    const finish=page.locator('#finishLakeOutline');
