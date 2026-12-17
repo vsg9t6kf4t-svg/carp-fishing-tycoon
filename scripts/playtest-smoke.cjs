@@ -41,6 +41,9 @@ const server=http.createServer((req,res)=>{
    await page.mouse.down();await page.mouse.move(depthBox.x+depthBox.width*.53,depthBox.y+depthBox.height*.52,{steps:8});await page.mouse.up();await page.waitForTimeout(120);
    const paintedCells=await page.locator('#depthPaint rect').count();
    if(paintedCells===0)failures.push(label+' depth painting did not create visible depth cells');
+   const depthAlignment=await page.evaluate(()=>({outline:document.querySelector('#depthShoreline')?.getAttribute('d')||'',shore:document.querySelector('#shoreline')?.getAttribute('d')||'',depthImage:document.querySelector('#depthLakeImage')?.getAttribute('src')||'',mapImage:document.querySelector('#constructionLakeImage')?.getAttribute('src')||''}));
+   if(!depthAlignment.outline||depthAlignment.outline!==depthAlignment.shore)failures.push(label+' depth shoreline does not exactly match the construction shoreline');
+   if(depthAlignment.depthImage!==depthAlignment.mapImage)failures.push(label+' depth map is using a different lake background from the construction map');
    await page.locator('.nav [data-go="map"]').click();
    const undo=page.locator('#cftUndo'),redo=page.locator('#cftRedo');
    if(await undo.count()!==1)failures.push(label+' editor undo control is missing');
@@ -61,6 +64,23 @@ const server=http.createServer((req,res)=>{
   const view=page.locator('#toggleLakeView');
   if(await view.count()!==1)failures.push(label+' finished-lake view control is missing');
   else {await view.click();if(!(await page.locator('#mapArea').evaluate(el=>el.classList.contains('lake-view-mode'))))failures.push(label+' finished-lake view did not activate');if(await page.locator('#mapTools').isVisible())failures.push(label+' editor tools remain visible in finished-lake view');await view.click();if(await page.locator('#mapArea').evaluate(el=>el.classList.contains('lake-view-mode')))failures.push(label+' finished-lake view did not return to editor');}
+  // Bank finishes must paint against the same editable shoreline geometry on touch and desktop.
+  await page.locator('#bankAccessPanel [data-finish="grass"]').click();
+  await page.locator('#bankPaintEnable').click();
+  const bankTarget=await page.evaluate(()=>{const p=(document.querySelector('#shoreline')?.getAttribute('data-points')||'').trim().split(/\\s+/)[0]?.split(',').map(Number)||[500,400];const r=document.querySelector('#mapSvg').getBoundingClientRect();return{x:r.left+p[0]/1000*r.width,y:r.top+p[1]/810*r.height}});
+  await page.mouse.click(bankTarget.x,bankTarget.y);
+  if(await page.locator('#bankAccessLayer rect').count()===0)failures.push(label+' bank finishing did not paint any bank cells');
+  // Aquatic lilies belong in water; bank reeds and trees must not be planted in water.
+  const landscapeBefore=await page.evaluate(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('cft_landscape_lake_'));return k?JSON.parse(localStorage.getItem(k)||'[]').length:0});
+  await page.locator('#landscapeTools [data-landscape="lilies"]').click();
+  const mapBox=await page.locator('#mapSvg').boundingBox();
+  await page.mouse.click(mapBox.x+mapBox.width*.04,mapBox.y+mapBox.height*.05);
+  const afterInvalidLilies=await page.evaluate(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('cft_landscape_lake_'));return k?JSON.parse(localStorage.getItem(k)||'[]').length:0});
+  if(afterInvalidLilies!==landscapeBefore)failures.push(label+' allowed aquatic lilies to be placed on dry land');
+  await page.locator('#landscapeTools [data-landscape="reeds"]').click();
+  await page.mouse.click(mapBox.x+mapBox.width*.5,mapBox.y+mapBox.height*.5);
+  const afterInvalidReeds=await page.evaluate(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('cft_landscape_lake_'));return k?JSON.parse(localStorage.getItem(k)||'[]').length:0});
+  if(afterInvalidReeds!==landscapeBefore)failures.push(label+' allowed bank reeds to be placed in deep water');
   await page.locator('#mapTools [data-tool="peg"]').click();
   const hint=(await page.locator('#toolHint').textContent())||'';
   if(!hint.toLowerCase().includes('outside the water'))failures.push(label+' swim placement guidance is incorrect');
