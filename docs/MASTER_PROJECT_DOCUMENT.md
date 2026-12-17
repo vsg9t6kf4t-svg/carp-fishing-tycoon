@@ -422,3 +422,8 @@ Regression coverage added:
 - The stock list must display condition.
 
 The condition implementation and new regression assertions are committed to PR #2 in commits `281846e` and `586f29b`. Fresh workflows must pass on the latest branch head before this milestone is accepted. Keep PR #2 draft, unmerged and unpublished. Physical iPhone/iPad Safari testing remains outstanding.
+
+
+### Condition/growth balance refinement
+
+During code review, the individual growth weighting was normalized across the combined size and condition factors, rather than applying condition after normalization. This preserves the existing aggregate lake-average growth total while allowing condition to affect which individual carp gain more. The correction is in commit `21ed4c5`; the final branch-head workflows must validate this exact revision.
