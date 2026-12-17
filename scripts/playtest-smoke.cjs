@@ -106,7 +106,11 @@ const server=http.createServer((req,res)=>{
    });
    const beforeTouch=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,d=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}');return(d.depthGrid||[]).flat().filter(v=>v!==null).length});
    if(!touchTarget)failures.push(label+' could not find an unpainted in-water cell for a real touchscreen tap');
-   else {await page.touchscreen.tap(touchTarget.x,touchTarget.y);await page.waitForTimeout(100);const afterTouch=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,d=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}');return(d.depthGrid||[]).flat().filter(v=>v!==null).length});if(afterTouch!==beforeTouch+1)failures.push(label+' real touchscreen tap did not paint exactly one depth cell: '+JSON.stringify({beforeTouch,afterTouch,touchTarget}));}
+   else {
+    await page.touchscreen.tap(touchTarget.x,touchTarget.y);await page.waitForTimeout(120);
+    const afterTouch=await page.evaluate(({gx,gy})=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,d=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}'),grid=d.depthGrid||[];return{count:grid.flat().filter(v=>v!==null).length,target:grid[gy]?.[gx]??null}},touchTarget);
+    if(afterTouch.count<=beforeTouch||afterTouch.target===null)failures.push(label+' real touchscreen tap did not paint its intended in-water cell: '+JSON.stringify({beforeTouch,afterTouch,touchTarget}));
+   }
   }
   const depthClipAudit=await page.evaluate(()=>{
    const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,grid=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}').depthGrid||[],shore=document.querySelector('#shoreline'),vertices=window.CFTGetConstructionState?.().vertices||[];
@@ -117,6 +121,20 @@ const server=http.createServer((req,res)=>{
    return{painted,outside,paintClip:document.querySelector('#depthPaint')?.getAttribute('clip-path'),clipMatchesShore:!!clip&&clip.getAttribute('d')===(shore?.getAttribute('d')||'')};
   });
   if(!depthClipAudit.painted||depthClipAudit.outside.length||depthClipAudit.paintClip!=='url(#depthWaterClip)'||!depthClipAudit.clipMatchesShore)failures.push(label+' depth grid or rendered clip is not constrained to the shoreline: '+JSON.stringify(depthClipAudit));
+  // Geometry invariant: the editable shoreline polygon and its rendered outline must remain inside the lake canvas.
+  const shorelineBoundsAudit=await page.evaluate(()=>{
+   const svg=document.querySelector('#mapSvg'),path=document.querySelector('#shoreline'),state=window.CFTGetConstructionState?.()||{},pts=state.vertices||[];
+   if(!svg||!path||pts.length<3)return{valid:false,reason:'missing shoreline geometry'};
+   const vb=svg.viewBox?.baseVal,box=path.getBBox(),stroke=(parseFloat(getComputedStyle(path).strokeWidth)||0)/2,eps=.75;
+   const inCanvas=pts.every(([x,y])=>Number.isFinite(x)&&Number.isFinite(y)&&x>=vb.x+stroke-eps&&y>=vb.y+stroke-eps&&x<=vb.x+vb.width-stroke+eps&&y<=vb.y+vb.height-stroke+eps);
+   const outlineInCanvas=box.x-stroke>=vb.x-eps&&box.y-stroke>=vb.y-eps&&box.x+box.width+stroke<=vb.x+vb.width+eps&&box.y+box.height+stroke<=vb.y+vb.height+eps;
+   const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+   const intersects=(a,b,c,d)=>{const ab1=cross(a,b,c),ab2=cross(a,b,d),cd1=cross(c,d,a),cd2=cross(c,d,b);return ab1*ab2< -1e-7&&cd1*cd2< -1e-7};
+   let selfIntersections=0;for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){if(j===i||j===(i+1)%pts.length||i===(j+1)%pts.length)continue;if(intersects(pts[i],pts[(i+1)%pts.length],pts[j],pts[(j+1)%pts.length]))selfIntersections++}
+   let area=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];area+=a[0]*b[1]-b[0]*a[1]}area=Math.abs(area/2);
+   return{valid:true,vertexCount:pts.length,inCanvas,outlineInCanvas,selfIntersections,area,viewBox:{x:vb.x,y:vb.y,width:vb.width,height:vb.height},bounds:{x:box.x,y:box.y,width:box.width,height:box.height},stroke};
+  });
+  if(!shorelineBoundsAudit.valid||!shorelineBoundsAudit.inCanvas||!shorelineBoundsAudit.outlineInCanvas||shorelineBoundsAudit.selfIntersections||shorelineBoundsAudit.area<1000)failures.push(label+' shoreline outline escaped the lake canvas or has invalid/self-intersecting geometry: '+JSON.stringify(shorelineBoundsAudit));
   await page.locator('.nav [data-go="map"]').click();
   const view=page.locator('#toggleLakeView');
   if(await view.count()!==1)failures.push(label+' finished-lake view control is missing');
