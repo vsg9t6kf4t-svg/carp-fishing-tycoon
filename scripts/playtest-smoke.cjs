@@ -160,7 +160,7 @@ const server=http.createServer((req,res)=>{
     const path=document.querySelector('#shoreline');
     const d=path?.getAttribute('d')||'';
     const inside=(x,y)=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);return p.isPointInFill(new DOMPoint(x,y))};
-    const pegs=[...document.querySelectorAll('#pegs .peg')].map(m=>{const t=m.getAttribute('transform')?.match(/translate\\(([-\\d.]+)\\s+([-\\d.]+)\\)/);return t?inside(+t[1],+t[2]):true});
+    const pegs=[...document.querySelectorAll('#pegs .peg')].map(m=>{const t=m.getAttribute('transform')?.match(/translate\(([-0-9.]+)\s+([-0-9.]+)\)/);return t?inside(+t[1],+t[2]):true});
     return{vertices:state.vertices||[],pegs,depth:(state.depthGrid||[]).flat().filter(v=>v!==null).length};
    });
    presetSignatures.push(JSON.stringify(audit.vertices));
