@@ -382,3 +382,9 @@ The next management milestone is a connected ecological loop rather than display
 Regression coverage now checks that feeding increases organic load, water-quality and organic-load indicators remain numeric, ecology state persists within safe ranges, and individual carp record positive growth after a simulated day.
 
 This update does not change the release gate: physical iPhone Safari/iPad Safari acceptance is still required. PR #2 remains draft, unmerged and unpublished.
+
+
+### Follow-up regression refinement
+
+- Feeding no longer applies an immediate average-weight shortcut. Its growth benefit is applied through the end-of-day growth calculation only, preventing the lake average from changing before individual carp records are updated.
+- The browser suite now compares persisted ecology state before and after a stocking order and requires both organic load to rise and dissolved oxygen to fall.
