@@ -31,8 +31,10 @@ const server=http.createServer((req,res)=>{
   if(initialPegAudit.some(Boolean))failures.push(label+' default swim markers start in the water');
   if(await page.locator('.nav [data-go="swims"],.nav [data-go="walk"]').count()!==0)failures.push(label+' decorative swim/walk tabs remain in navigation');
   if(await page.locator('#groundOverlay').count()!==0)failures.push(label+' obsolete artificial flooring overlay is still present');
-  await page.locator('.nav button[data-go="depth"]').click({force:true});
+  await page.locator('#mapTools [data-tool="depth"]').click({force:true});
   await page.waitForFunction(()=>document.querySelector('#depth')?.classList.contains('active'));
+  if(await page.locator('.nav button[data-go="depth"]').evaluate(b=>!b.classList.contains('active')))failures.push(label+' Build depth tool did not navigate to the Depths tab');
+  if(await page.locator('#depthTools [data-depth]').count()!==5)failures.push(label+' exact depth choices are not available after using Build depth tool');
   await page.locator('#depthTools [data-depth="3.5"]').click({force:true});
   const depthSvg=page.locator('#depthSvg');
   await page.evaluate(()=>{const el=document.querySelector('#depthMap'),r=el.getBoundingClientRect();window.scrollTo(0,window.scrollY+r.top-(window.innerHeight-r.height)/2)});
