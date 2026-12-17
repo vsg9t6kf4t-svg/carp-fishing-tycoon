@@ -6,7 +6,7 @@ on:
     branches: [main]
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -19,6 +19,6 @@ jobs:
       - name: Install browser test runner
         run: npm install --no-save playwright
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
       - name: Test desktop, tablet and iPhone layouts
         run: node scripts/playtest-smoke.cjs
