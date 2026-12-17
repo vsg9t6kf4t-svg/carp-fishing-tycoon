@@ -86,11 +86,21 @@ const server=http.createServer((req,res)=>{
   await page.locator('#bankPathFinish').click();
   const savedBankPaths=await page.evaluate(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('cft_bankaccess_lake_'));return k?JSON.parse(localStorage.getItem(k)||'{}').paths||[]:[]});
   if(savedBankPaths.length!==1||await page.locator('#bankAccessLayer polyline').count()<2){const bankDebug=await page.evaluate(()=>({status:document.querySelector('#bankAccessStatus')?.textContent,mode:document.querySelector('#bankAccessPanel')?.dataset.enabled,rects:document.querySelectorAll('#bankAccessLayer rect').length,polylines:document.querySelectorAll('#bankAccessLayer polyline').length,save:Object.keys(localStorage).filter(k=>k.includes('bankaccess')).map(k=>({k,value:localStorage.getItem(k)}))}));failures.push(label+' bank access path did not complete and persist: '+JSON.stringify({savedBankPaths,bankDebug,bankTargets}));}
+  // Reload must restore a completed path from the active lake's saved state.
+  await page.reload({waitUntil:'domcontentloaded'});await page.waitForTimeout(650);
+  await page.locator('.nav [data-go="map"]').click();
+  await page.waitForTimeout(100);
+  const reloadedBank=await page.evaluate(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('cft_bankaccess_lake_'));return k?JSON.parse(localStorage.getItem(k)||'{}'):{bank:[],paths:[]}});
+  if(reloadedBank.paths?.length!==1||await page.locator('#bankAccessLayer polyline').count()<2)failures.push(label+' completed bank path did not survive reload');
   // Clear must remove both painted bank cells and completed paths, and persist the empty state.
   await page.locator('#bankAccessClear').click();
   const clearedBank=await page.evaluate(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('cft_bankaccess_lake_'));return k?JSON.parse(localStorage.getItem(k)||'{}'):{bank:[],paths:[]}});
   if(await page.locator('#bankAccessLayer rect').count()!==0||await page.locator('#bankAccessLayer polyline').count()!==0)failures.push(label+' clear bank & paths left visible bank objects behind');
   if(clearedBank.paths?.length!==0||clearedBank.bank?.some(row=>row.some(Boolean)))failures.push(label+' clear bank & paths did not persist an empty bank save');
+  await page.reload({waitUntil:'domcontentloaded'});await page.waitForTimeout(650);
+  await page.locator('.nav [data-go="map"]').click();await page.waitForTimeout(100);
+  const afterClearReload=await page.evaluate(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('cft_bankaccess_lake_'));return k?JSON.parse(localStorage.getItem(k)||'{}'):{bank:[],paths:[]}});
+  if(afterClearReload.paths?.length!==0||afterClearReload.bank?.some(row=>row.some(Boolean))||await page.locator('#bankAccessLayer rect').count()!==0||await page.locator('#bankAccessLayer polyline').count()!==0)failures.push(label+' cleared bank objects reappeared after reload');
   // Aquatic lilies belong in water; bank reeds and trees must not be planted in water.
   const landscapeBefore=await page.evaluate(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('cft_landscape_lake_'));return k?JSON.parse(localStorage.getItem(k)||'[]').length:0});
   await page.locator('#landscapeTools [data-landscape="lilies"]').click();
