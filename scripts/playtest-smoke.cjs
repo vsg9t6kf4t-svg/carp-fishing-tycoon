@@ -338,6 +338,7 @@ const server=http.createServer((req,res)=>{
    await page.waitForTimeout(80);
    const pointsAfterUndo=await page.evaluate(()=>window.CFTGetConstructionState?.().vertices.length||0);
    if(pointsAfterUndo!==pointsBeforeUndo-1)failures.push(label+' shoreline undo did not revert the last complete drawing action ('+pointsBeforeUndo+' -> '+pointsAfterUndo+')');
+   if(!(await page.locator('#mapTools [data-tool="shape"]').evaluate(el=>el.classList.contains('active'))))failures.push(label+' Shoreline Undo unexpectedly exited the active shape-editing mode');
    const mapSurface=page.locator('#mapSvg');
    await mapSurface.scrollIntoViewIfNeeded();
    await page.waitForFunction(()=>{const r=document.querySelector('#mapSvg').getBoundingClientRect();return r.width>100&&r.height>100&&r.top>=0&&r.bottom<=window.innerHeight;});
