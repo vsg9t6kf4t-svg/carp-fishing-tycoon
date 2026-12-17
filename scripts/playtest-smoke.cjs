@@ -24,15 +24,6 @@ const server=http.createServer((req,res)=>{
   page.on('console',m=>{if(m.type()==='error')failures.push(label+' console: '+m.text())});
   await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
   await page.waitForTimeout(700);
-  if(label==='iPhone'){
-   await page.evaluate(()=>{localStorage.setItem('cft_newgame',JSON.stringify({version:2,plot:'small',name:'Meadow field',cash:6000,stage:'land'}));localStorage.setItem('cft_landscape_lake_lake_newgame_001',JSON.stringify([{type:'oak',x:100,y:100,rotation:0},{type:'reeds',x:140,y:140,rotation:0}]));});
-   await page.reload({waitUntil:'domcontentloaded'});await page.waitForTimeout(200);
-   const migration=await page.evaluate(()=>({count:window.CFTGetLandscapeObjects?.().length??-1,version:JSON.parse(localStorage.getItem('cft_newgame')||'{}').landscapeVersion}));
-   if(migration.count!==0||migration.version!==1)failures.push(label+' legacy demo landscape was not cleared on first opening: '+JSON.stringify(migration));
-   await page.evaluate(()=>window.CFTSetLandscapeObjects?.([{type:'oak',x:120,y:120,rotation:0}]));
-   await page.reload({waitUntil:'domcontentloaded'});await page.waitForTimeout(200);
-   if(await page.evaluate(()=>window.CFTGetLandscapeObjects?.().length||0)!==1)failures.push(label+' migrated landscape save did not preserve newly placed objects on subsequent opening');
-  }
   await page.waitForFunction(()=>[...document.images].every(img=>img.complete),null,{timeout:15000});
   const brokenImages=await page.locator('img').evaluateAll(imgs=>imgs.filter(img=>!img.complete||img.naturalWidth===0).map(img=>img.getAttribute('src')||img.id||'unnamed image'));
   if(brokenImages.length)failures.push(label+' broken imagery: '+brokenImages.join(', '));
@@ -281,6 +272,18 @@ const server=http.createServer((req,res)=>{
   await check('desktop',{viewport:{width:1440,height:900}});
   await check('tablet',{viewport:{width:820,height:1180},hasTouch:true});
   await check('iPhone',{...devices['iPhone 14']});
+  // Keep the legacy migration scenario isolated from the main device profiles.
+  const migrationContext=await browser.newContext({...devices['iPhone 14']});
+  await migrationContext.addInitScript(()=>{localStorage.setItem('cft_newgame',JSON.stringify({version:2,plot:'small',name:'Meadow field',cash:6000,stage:'land'}));localStorage.setItem('cft_landscape_lake_lake_newgame_001',JSON.stringify([{type:'oak',x:100,y:100,rotation:0},{type:'reeds',x:140,y:140,rotation:0}]));});
+  const migrationPage=await migrationContext.newPage();
+  migrationPage.on('pageerror',e=>failures.push('migration page error: '+e.message));
+  await migrationPage.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});await migrationPage.waitForTimeout(300);
+  const migration=await migrationPage.evaluate(()=>({count:window.CFTGetLandscapeObjects?.().length??-1,version:JSON.parse(localStorage.getItem('cft_newgame')||'{}').landscapeVersion}));
+  if(migration.count!==0||migration.version!==1)failures.push('legacy demo landscape was not cleared on first opening: '+JSON.stringify(migration));
+  await migrationPage.evaluate(()=>window.CFTSetLandscapeObjects?.([{type:'oak',x:120,y:120,rotation:0}]));
+  await migrationPage.reload({waitUntil:'domcontentloaded'});await migrationPage.waitForTimeout(200);
+  if(await migrationPage.evaluate(()=>window.CFTGetLandscapeObjects?.().length||0)!==1)failures.push('migrated landscape save did not preserve newly placed objects on subsequent opening');
+  await migrationContext.close();
  }finally{await browser.close();server.close()}
  if(failures.length){console.error(failures.join('\n'));process.exit(1)}
  console.log('PASS: desktop, tablet and iPhone smoke tests; navigation, touch depth painting, smooth shoreline rendering and editing controls, finished-lake toggle, swim placement and single-fish stocking, fishery cashflow, day progression, three starting plots and an empty new-lake start.');
