@@ -388,3 +388,14 @@ This update does not change the release gate: physical iPhone Safari/iPad Safari
 
 - Feeding no longer applies an immediate average-weight shortcut. Its growth benefit is applied through the end-of-day growth calculation only, preventing the lake average from changing before individual carp records are updated.
 - The browser suite now compares persisted ecology state before and after a stocking order and requires both organic load to rise and dissolved oxygen to fall.
+
+
+### Regression investigation — 17 December 2026
+
+The first ecology implementation passed HTML/inline-JavaScript validation but the browser smoke and validation workflows failed on commit `f0e4847`. The available workflow summaries identify the browser test step as the failing step; detailed job logs were not retrievable through the connected GitHub interface, so the exact assertion/root cause is not claimed as confirmed.
+
+A review found that the new ecology assertions selected the first matching lake save in local storage. That is unsafe in a multi-lake test because it can read a different lake from the one currently selected. The smoke suite has been corrected to resolve the active lake ID through the site lake registry and read that lake's exact operations and stock keys.
+
+The daily organic-load calculation was also refined to avoid counting the same feed action twice: feed adds organic load when the player feeds; daily breakdown/biomass inputs then update it during day close.
+
+A fresh pair of browser workflows has been triggered against commit `c994457`. They must complete successfully before the ecology feature is accepted. If they still fail, inspect the failing browser assertions individually rather than weakening or removing regression coverage. Physical iPhone Safari remains a separate acceptance gate.
