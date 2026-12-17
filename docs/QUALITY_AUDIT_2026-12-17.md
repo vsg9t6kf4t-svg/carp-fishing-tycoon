@@ -5,29 +5,29 @@ Scope: player experience, implementation risks, browser test coverage and playte
 
 ## Executive assessment
 
-**Not ready for an external/player playtest.** The current branch passes HTML and inline-JavaScript syntax validation, but both browser workflows fail on the latest tested commit. The current failures are reproducible across desktop, tablet and iPhone-sized browser contexts.
+**Not ready for an external/player playtest.** The latest PR head (`7ae3151a12c4976f30aff0f17e3b6c37a92aa5f8`) passes both current GitHub Actions workflows: HTML/inline-JavaScript validation and the Playwright smoke suite. This supersedes the initial failing run recorded when this audit was first written.
 
-This is a first-pass audit of the repository and automated browser evidence. It is not a claim that every feature has been manually exercised on physical iPhone Safari.
+The smoke suite completed on desktop, tablet and iPhone-sized Chromium profiles. It reported no uncaught page errors or console errors, and the migration reload scenario passed. These are automated browser results, not physical iPhone Safari acceptance.
 
-## Confirmed failures
+## Previously confirmed failures — latest regression status
 
-### P0 — Runtime JavaScript error on initial load
-- Reproduced in desktop, tablet and iPhone browser profiles.
-- Error: `TypeError: Cannot read properties of null (reading 'style')`.
-- The latest browser logs show the error in all three profiles.
-- A previous defensive guard around the optional oxygen bar did not remove the failure.
-- **Required:** identify the exact failing statement using source-mapped/annotated error logging, correct the missing-element assumption, and add a regression test that fails on any uncaught page error.
+### P0 — Initial-load runtime JavaScript error
+- Historical failure: `TypeError: Cannot read properties of null (reading 'style')`, previously observed across desktop, tablet and iPhone browser profiles.
+- Latest regression status: **not reproduced** by the current smoke suite, which attaches page-error and console-error listeners to all three profiles.
+- Evidence: Playtest smoke run `50083097334`, commit `7ae3151a12c4976f30aff0f17e3b6c37a92aa5f8`, completed successfully.
+- Closure caveat: the original failing statement and definitive application root cause are not yet recorded in the incident register. Keep the historical incident open for root-cause documentation even though the current regression check is green.
 
-### P1 — Migrated landscaping does not survive reload
-- The migration smoke test clears legacy demo scenery, places a valid oak object through the public landscape API, confirms it is stored, reloads the page, and then finds the object missing.
-- The current key re-synchronisation patch did not resolve this test.
-- **Required:** trace active site/lake selection and landscape key selection across first load, migration, save, reload and new-game restoration. Verify the exact localStorage key before and after each lifecycle event. Do not clear or overwrite existing user landscape data as a workaround.
+### P1 — Migrated landscaping reload persistence
+- Historical failure: an oak placed through the public landscape API was saved but absent after reload.
+- Latest regression status: **the migration scenario now passes**. The test seeds legacy scenery, verifies migration behaviour, writes a new oak through the public API, reloads, and asserts that the object is still present.
+- Evidence: the same latest smoke run `50083097334`, commit `7ae3151a12c4976f30aff0f17e3b6c37a92aa5f8`.
+- Closure caveat: record the original application root cause and exact corrective commit before marking the historical incident fully closed. Do not infer the cause from the passing test alone.
 
 ## Player-experience findings / risks
 
 ### Construction flow
-- The user's reported bank-finishing controls have not yet been covered by a meaningful end-to-end automated test. The existence of the injected panel is not proof that painting works.
-- Depth painting has a browser test for a newly finished shoreline, but the test needs to verify depth values remain inside the water boundary, survive reload, and remain independent between lakes.
+- Latest smoke coverage now selects a grass finish, enables painting, clicks a shoreline-relative land point and asserts that bank cells render. This is a useful end-to-end check, but it does not yet cover every finish type, erase, clear, reload persistence or immediate visual update after changing finish.
+- Depth painting is tested through the visible Build-to-Depths route, with five choices present, visible painted cells, shoreline/background alignment, undo/redo, and per-lake persistence on switching. Still add explicit assertions that every selectable depth value paints correctly, cells remain clipped inside water, and depth survives a full page reload.
 - Shoreline drawing, undo and clear have some coverage. The test must additionally verify vertex dragging, point deletion, reset, and that all dependent layers (swims, depth, bank finishes, lake-bed materials and landscaping) stay aligned.
 - A freeform shoreline should be judged by the result it lets a player create, not only by whether it stores points. The current presets and editor need a visual quality review on a real touch device.
 
@@ -67,7 +67,7 @@ The current Playwright smoke suite exercises:
 - clear/undo restoration of shoreline, swims, depth and landscape;
 - four terrain presets and their distinct geometry/swim placement.
 
-The suite currently fails on the runtime error and landscape reload persistence. A green syntax-validation step does not override those failures.
+Latest suite status: **passed** on desktop, tablet and iPhone-sized Chromium profiles (run `50083097334`, commit `7ae3151a12c4976f30aff0f17e3b6c37a92aa5f8`). The initial-load error listener and migration save/reload scenario both passed. This does not establish physical Safari compatibility.
 
 ## Missing tests to add before playtest
 
@@ -95,7 +95,7 @@ The suite currently fails on the runtime error and landscape reload persistence.
 ## Release gate
 
 Do not merge this branch or replace the live build until:
-- both current browser failures are resolved;
+- the historical initial-load and landscape migration incidents have documented root causes and corrective commits, with their regression tests remaining green;
 - all new critical subsystem tests pass;
 - no uncaught page errors occur across the supported browser profiles;
 - per-lake persistence and reset isolation are proven;
