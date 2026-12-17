@@ -453,3 +453,36 @@ A controlled playtest candidate means a player can start a fishery, shape and fi
 - Do not add mortality/disease or broaden the ecology model until condition behaviour has been reviewed in play.
 - No paid hosting, APIs, tools or services without explicit approval.
 - Record every discovered defect with reproduction, root cause, fix, regression evidence and physical-device status.
+
+
+## 19. Shoreline geometry and genuine-touch regression gate — 17 December 2026
+
+The latest construction test pass is on commit `04f456da3dec9e9621fcdf4051768b228fa7dbbe`.
+
+### What was found
+- The first genuine-touch assertion incorrectly required a touchscreen tap to change exactly one depth cell. The brush correctly paints a cluster of neighbouring cells. The test now verifies that the specifically targeted, previously unpainted in-water cell is painted, while allowing the configured brush to affect neighbouring cells.
+- The first shoreline-bounds assertion measured the SVG while the Build pane was hidden. Browsers report a zero-sized SVG geometry box in that state. The test now activates the Build pane before measuring the rendered shoreline curve. This was a test-harness issue, not evidence that the shoreline was outside the map.
+
+### New geometry assertions
+- All shoreline control points must be finite and remain within the SVG map canvas, accounting for the outline stroke.
+- The rendered smooth shoreline path and its stroke must remain within the map canvas.
+- The shoreline control polygon must not self-intersect or collapse to a degenerate area.
+- Depth painting remains clipped to the exact same shoreline path used by construction.
+- Every stored painted depth-cell centre must remain inside the water polygon.
+- Genuine Playwright touchscreen taps are exercised on tablet and iPhone profiles; mouse emulation is not accepted as a substitute for that touch assertion.
+
+### Validation
+- Playtest smoke run `50166956139`: **passed**.
+- Playtest validation run `50166955857`: **passed**.
+- Commit: `04f456da3dec9e9621fcdf4051768b228fa7dbbe`.
+- These results are automated Chromium profiles. Physical iPhone Safari and iPad Safari remain unverified.
+
+### Next geometry priorities
+1. Validate the smooth rendered curve itself against the shoreline's intended water polygon, not only its control points and map-canvas bounds.
+2. Check shoreline edits at extreme corners, narrow coves, sharp peninsulas and near-touching edges; reject or safely constrain invalid/self-intersecting shapes.
+3. Verify every dependent layer after vertex drag: depth clip, lake-bed materials, bank finish cells, access paths, swims and habitat objects.
+4. Verify the same rules after undo/redo, clear, save/reload and switching between lakes.
+5. Add real-touch coverage for bank finishing, shoreline vertex dragging, swim placement/movement and habitat placement.
+6. Review visual alignment at actual phone/tablet aspect ratios. Automated geometric assertions do not establish that the outline visually follows the intended lake edge in the rendered scene.
+
+PR #2 remains draft, unmerged and unpublished. No live deployment has been made. Keep the stable/main build untouched until the full acceptance gate and physical Safari test pass.
