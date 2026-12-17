@@ -220,7 +220,8 @@ Repository: `vsg9t6kf4t-svg/carp-fishing-tycoon`
 ### PR #2
 - Title: **Fix mobile lake construction and habitat placement**
 - Branch: `fix/mobile-editor-feedback-2026-12-17`
-- Latest fully tested code/test head: `252c9cb8fc41d3dab1c1329495f6085ebcdcbdc8`\n- New per-lake lake-bed persistence regression test added in `1a983338f7a080e51e5fa5f0882adbd230ecd0ec`; CI for that test is pending.
+- Latest fully tested code/test head: `252c9cb8fc41d3dab1c1329495f6085ebcdcbdc8`
+- New per-lake lake-bed persistence regression test added in `1a983338f7a080e51e5fa5f0882adbd230ecd0ec`; CI for that test is pending.
 - State: open, draft; not merged or deployed.
 - Base: `main`.
 
