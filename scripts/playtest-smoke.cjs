@@ -127,6 +127,16 @@ const server=http.createServer((req,res)=>{
    const undoBox=await page.locator('#mapSvg').boundingBox();
    if(undoBox)await page.mouse.click(undoBox.x+undoBox.width*.30,undoBox.y+undoBox.height*.70);
    await page.waitForTimeout(120);
+   const verticesBeforeLakeSwitch=await page.evaluate(()=>window.CFTGetConstructionState?.().vertices.length||0);
+   await page.locator('#lakeSelect').selectOption({label:'The Specimen Lake'});
+   await page.waitForTimeout(100);
+   await page.locator('#shoreUndo').click();
+   const undoAfterSwitch=(await page.locator('#toast').textContent()).trim();
+   if(!undoAfterSwitch.includes('Nothing to undo'))failures.push(label+' shoreline undo history leaked into a different lake: '+undoAfterSwitch);
+   await page.locator('#lakeSelect').selectOption(firstLakeId);
+   await page.waitForTimeout(100);
+   const verticesAfterLakeReturn=await page.evaluate(()=>window.CFTGetConstructionState?.().vertices.length||0);
+   if(verticesAfterLakeReturn!==verticesBeforeLakeSwitch)failures.push(label+' shoreline was not preserved after switching lakes');
    const shorePath=await page.locator('#shoreline').getAttribute('d');if(!shorePath||!shorePath.includes('C'))failures.push(label+' new-lake shoreline was not rendered as a smooth curve');if(await page.locator('#shoreUndo').count()!==1||await page.locator('#shoreFinish').count()!==1||await page.locator('#shoreClear').count()!==1)failures.push(label+' shoreline editing controls are incomplete');
    const finish=page.locator('#finishLakeOutline');
    if(await finish.count()!==1)failures.push(label+' new-lake outline completion control is missing');
