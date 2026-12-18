@@ -445,7 +445,17 @@ window.CFTApplyLakeLayout=function(style){
   twin:{vertices:[[95,330],[125,235],[220,180],[335,195],[405,265],[475,280],[535,205],[640,155],[760,185],[865,265],[900,365],[845,465],[735,505],[625,475],[545,405],[470,410],[390,505],[270,555],[155,505],[90,420]],pegs:[[150,330],[260,205],[390,300],[535,270],[690,180],[830,330],[735,470],[285,520]]}
  };
  const layout=layouts[style]||layouts.woodland;
- vertices=layout.vertices.map(p=>p.slice());pegs=layout.pegs.map((p,i)=>({id:i+1,x:p[0],y:p[1]}));
+ let chosenVertices=layout.vertices.map(p=>p.slice()),chosenPegs=layout.pegs.map(p=>p.slice());
+ const plot=svg.querySelector('#plotBoundary'),raw=plot?.getAttribute('points')||'',plotPoints=raw.trim().split(/\\s+/).map(v=>v.split(',').map(Number)).filter(v=>v.length===2&&v.every(Number.isFinite));
+ if(plotPoints.length>=3){
+  const centre=pts=>({x:pts.reduce((n,p)=>n+p[0],0)/pts.length,y:pts.reduce((n,p)=>n+p[1],0)/pts.length}),pc=centre(plotPoints),lc=centre(layout.vertices);
+  const insidePlot=(x,y)=>{let inside=false;for(let i=0,j=plotPoints.length-1;i<plotPoints.length;j=i++){const [xi,yi]=plotPoints[i],[xj,yj]=plotPoints[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)inside=!inside}return inside};
+  const edgeDistance=(x,y)=>{let best=Infinity;for(let i=0;i<plotPoints.length;i++){const a=plotPoints[i],b=plotPoints[(i+1)%plotPoints.length],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1)));best=Math.min(best,Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy))}return best};
+  const candidateFits=pts=>{const path=document.createElementNS(NS,'path');path.setAttribute('d',shorelinePath(pts));svg.appendChild(path);const length=path.getTotalLength();let ok=Number.isFinite(length)&&length>0;for(let d=0;ok&&d<length;d+=8){const p=path.getPointAtLength(d);if(!insidePlot(p.x,p.y)||edgeDistance(p.x,p.y)<24)ok=false}path.remove();return ok};
+  let fitted=false;for(let scale=.98;scale>=.18;scale*=.94){const candidate=layout.vertices.map(p=>[pc.x+(p[0]-lc.x)*scale,pc.y+(p[1]-lc.y)*scale]);if(candidateFits(candidate)){chosenVertices=candidate;chosenPegs=layout.pegs.map(p=>[pc.x+(p[0]-lc.x)*scale,pc.y+(p[1]-lc.y)*scale]);fitted=true;break}}
+  if(!fitted){showToast('This lake layout does not fit safely inside the selected land. Choose a larger plot.');return{swims:0,style,vertices:0,fit:false}}
+ }
+ vertices=chosenVertices;pegs=chosenPegs.map((p,i)=>({id:i+1,x:p[0],y:p[1]}));
  normalisePegsToBank();selected=1;depthMarks=[];depthGrid=Array.from({length:32},()=>Array(40).fill(null));
  tool='select';document.querySelectorAll('#mapTools .tool').forEach(x=>x.classList.toggle('active',x.dataset.tool==='select'));
  $('#toolHint').textContent='Layout applied. Select a swim, reshape the shoreline or paint the lake depths.';
