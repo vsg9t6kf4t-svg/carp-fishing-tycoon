@@ -819,3 +819,16 @@ The project is moving forward, but recent work has been too fragmented: several 
 - Visual artifacts were produced for desktop, tablet and iPhone-sized profiles. The available screenshots show the finished-lake/dashboard presentation, not the depth editor surface itself; therefore they do not establish that the blur is visually optimal or that depth rendering has been visually accepted. Physical iPhone/iPad Safari remains untested.
 - This is a presentation-layer improvement, not true continuous bathymetry, a 3D lake bed, or proof that underwater features such as gravel bars, silt and weed are fully modelled. Those remain future work. Preserve depth painting, clip alignment, undo/redo, save/reload and per-lake isolation in subsequent changes.
 - PR #2 remains open, draft, unmerged and undeployed. No spending or paid services.
+
+
+### Depth editor resolution upgrade and legacy migration regression — 18 December 2026
+
+- Depth storage and rendering constants are now 80 columns × 64 rows (four times the prior number of cells). The load path accepts existing 40 × 32 saves and bilinearly interpolates their values onto the new grid, then saves the migrated construction record. New game, reset, generated-outline and preset-layout initialisers have been updated to the new dimensions.
+- The depth editor's on-screen technical note now correctly describes the 80 × 64 grid and automatic legacy-save migration.
+- Source/reset correction: `96f9f981a8509f04c80e641146f454258d6d638b`.
+- UI note update: `1c17701b6d03f594679e5290cc08e46b109653bb`.
+- Migration regression: the isolated iPhone-sized browser scenario seeds a populated 40 × 32 legacy depth save, opens the game, and checks 64 rows, 80 columns, all 5,120 cells populated, a representative interpolated value, and the new lake-scoped save. The legacy record is intentionally retained as a backup; migration must not delete the original save.
+- Migration test commits: `c9732961c882f6d6be65c566b5e7d55f4f6f88d7` (initial assertion) and `b906b1394eebf53ff93dcd6a4dfcef40ab420d60` (correctly assert legacy backup retention).
+- Exact-head Playtest smoke and validation workflows are pending on `b906b1394eebf53ff93dcd6a4dfcef40ab420d60` at the time of this update. The preceding commit's run is not accepted as final evidence because the migration assertion was subsequently corrected.
+- Remaining acceptance: inspect the actual depth editor visually at 80 × 64, confirm painting remains clipped to the canonical shoreline, and preserve undo/redo, save/reload and per-lake isolation. The higher-resolution grid is not a continuous 3D bathymetric mesh and does not yet model gravel bars, silt or weed as distinct underwater terrain.
+- PR #2 remains open and draft, unmerged and undeployed. Automated Chromium profiles do not substitute for physical iPhone/iPad Safari acceptance. No spending or paid services.
