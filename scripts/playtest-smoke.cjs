@@ -259,7 +259,7 @@ const server=http.createServer((req,res)=>{
   // Repaint one cell so the direct Erase-with-painting-disabled path is independently exercised.
   await page.locator('#lakeBedEnable').click();
   await page.locator('#lakeBedChoices [data-material="weed"]').click();
-  await page.locator('#mapSvg').scrollIntoViewIfNeeded();await page.waitForTimeout(80);
+  await page.locator('#mapSvg').evaluate(el=>{const r=el.getBoundingClientRect(),top=Math.max(0,window.scrollY+r.top-(window.innerHeight-r.height)/2);window.scrollTo({top,behavior:'instant'})});await page.waitForFunction(()=>{const r=document.querySelector('#mapSvg')?.getBoundingClientRect();return !!r&&r.top>=0&&r.bottom<=innerHeight});
   const repaintTarget=await page.evaluate(()=>{const svg=document.querySelector('#mapSvg'),vertices=window.CFTGetConstructionState?.().vertices||[];if(!svg||vertices.length<3)return null;const inside=(x,y)=>window.CFTLakeGeometry?.contains(x,y)??false;for(let y=0;y<32;y++)for(let x=0;x<40;x++){const px=(x+.5)*25,py=(y+.5)*(810/32);if(inside(px,py)){const r=svg.getBoundingClientRect();return{x:r.left+px/1000*r.width,y:r.top+py/810*r.height}}}return null});
   if(repaintTarget)await page.mouse.click(repaintTarget.x,repaintTarget.y);
   const repaintState=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,g=JSON.parse(localStorage.getItem('cft_materials_lake_'+id)||'[]');return{cells:g.flat().filter(Boolean).length,visible:document.querySelectorAll('#lakeBedLayer rect').length}});
@@ -284,13 +284,13 @@ const server=http.createServer((req,res)=>{
   // Shoreline Clear must remove dependent bank and lake-bed data, and Shoreline Undo must restore it.
   await page.locator('#lakeBedEnable').click();
   await page.locator('#lakeBedChoices [data-material="weed"]').click();
-  await page.locator('#mapSvg').evaluate(el=>{el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});const r=el.getBoundingClientRect(),target=Math.max(0,window.scrollY+r.top-(window.innerHeight-r.height)/2);window.scrollTo(0,target)});await page.waitForTimeout(100);
+  await page.locator('#mapSvg').evaluate(el=>{el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});const r=el.getBoundingClientRect(),target=Math.max(0,window.scrollY+r.top-(window.innerHeight-r.height)/2);window.scrollTo({top:target,behavior:'instant'})});await page.waitForTimeout(100);
   const crossLayerTargets=await page.evaluate(()=>{const svg=document.querySelector('#mapSvg'),pts=window.CFTGetConstructionState?.().vertices||[];if(!svg||pts.length<3)return null;const inside=(x,y)=>window.CFTLakeGeometry?.contains(x,y)??false;let material=null;for(let y=0;y<32&&!material;y++)for(let x=0;x<40&&!material;x++){const wx=(x+.5)*25,wy=(y+.5)*(810/32);if(inside(wx,wy)){const r=svg.getBoundingClientRect();material={x:r.left+wx/1000*r.width,y:r.top+wy/810*r.height}}}const a=pts[0],b=pts[1],cx=pts.reduce((n,v)=>n+v[0],0)/pts.length,cy=pts.reduce((n,v)=>n+v[1],0)/pts.length,dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1;let nx=-dy/len,ny=dx/len;if(nx*(a[0]-cx)+ny*(a[1]-cy)<0){nx=-nx;ny=-ny}const p=svg.createSVGPoint();p.x=a[0]+nx*18;p.y=a[1]+ny*18;const q=p.matrixTransform(svg.getScreenCTM());return{material,bank:{x:q.x,y:q.y}}});
   if(!crossLayerTargets?.material)failures.push(label+' could not find an interior point for cross-layer clear regression');
   else await page.mouse.click(crossLayerTargets.material.x,crossLayerTargets.material.y);
   await page.locator('#bankAccessPanel [data-finish="grass"]').click();
   await page.locator('#bankPaintEnable').click();
-  await page.locator('#mapSvg').scrollIntoViewIfNeeded();await page.waitForTimeout(80);
+  await page.locator('#mapSvg').evaluate(el=>{const r=el.getBoundingClientRect(),top=Math.max(0,window.scrollY+r.top-(window.innerHeight-r.height)/2);window.scrollTo({top,behavior:'instant'})});await page.waitForFunction(()=>{const r=document.querySelector('#mapSvg')?.getBoundingClientRect();return !!r&&r.top>=0&&r.bottom<=innerHeight});
   const bankClearTarget=await page.evaluate(()=>{const svg=document.querySelector('#mapSvg'),pts=window.CFTGetConstructionState?.().vertices||[];if(!svg||pts.length<3)return null;const a=pts[0],b=pts[1],cx=pts.reduce((n,v)=>n+v[0],0)/pts.length,cy=pts.reduce((n,v)=>n+v[1],0)/pts.length,dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1;let nx=-dy/len,ny=dx/len;if(nx*(a[0]-cx)+ny*(a[1]-cy)<0){nx=-nx;ny=-ny}const p=svg.createSVGPoint();p.x=a[0]+nx*18;p.y=a[1]+ny*18;const q=p.matrixTransform(svg.getScreenCTM());return{x:q.x,y:q.y}});
   if(bankClearTarget)await page.mouse.click(bankClearTarget.x,bankClearTarget.y);
   const beforeShoreClear=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,m=JSON.parse(localStorage.getItem('cft_materials_lake_'+id)||'[]'),b=JSON.parse(localStorage.getItem('cft_bankaccess_lake_'+id)||'{}');return{materials:m.flat().filter(Boolean).length,bank:(b.bank||[]).flat().filter(Boolean).length,vertices:window.CFTGetConstructionState?.().vertices.length||0}});
@@ -325,7 +325,7 @@ const server=http.createServer((req,res)=>{
    const lilyToolActive=await page.locator('#landscapeTools [data-landscape="lilies"]').evaluate(b=>b.classList.contains('active'));
    // Tool selection can scroll the document. Reposition the map and recompute the target
    // only after the last UI action so the pointer lands on the intended world coordinate.
-   await page.locator('#mapSvg').evaluate(el=>{el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});const r=el.getBoundingClientRect(),target=Math.max(0,window.scrollY+r.top-(window.innerHeight-r.height)/2);window.scrollTo(0,target)});
+   await page.locator('#mapSvg').evaluate(el=>{el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});const r=el.getBoundingClientRect(),target=Math.max(0,window.scrollY+r.top-(window.innerHeight-r.height)/2);window.scrollTo({top:target,behavior:'instant'})});
    await page.waitForTimeout(100);
    const lilyScreen=await page.evaluate(p=>{const svg=document.querySelector('#mapSvg'),pt=svg.createSVGPoint();pt.x=p.x;pt.y=p.y;const q=pt.matrixTransform(svg.getScreenCTM()),g=window.CFTLakeGeometry;return{x:q.x,y:q.y,world:p,inside:g.contains(p.x,p.y),distance:g.distance(p.x,p.y),viewport:{width:innerWidth,height:innerHeight},scrollY:window.scrollY,svgRect:(()=>{const r=svg.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height}})()}},validHabitatTargets.lily);
    await page.evaluate(()=>{window.__landscapePointerCount=0;window.addEventListener('pointerdown',()=>window.__landscapePointerCount++,true)});
@@ -334,7 +334,7 @@ const server=http.createServer((req,res)=>{
    if(!lilyToolActive||!lilyScreen.inside||lilyScreen.y<0||lilyScreen.y>lilyScreen.viewport.height||!validLily.pointerCount||validLily.object?.type!=='lilies')failures.push(label+' valid aquatic lily placement failed: '+JSON.stringify({lilyToolActive,lilyScreen,validLily}));
    await page.locator('#landscapeTools [data-landscape="reeds"]').click();
    const reedToolActive=await page.locator('#landscapeTools [data-landscape="reeds"]').evaluate(b=>b.classList.contains('active'));
-   await page.locator('#mapSvg').evaluate(el=>{el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});const r=el.getBoundingClientRect(),target=Math.max(0,window.scrollY+r.top-(window.innerHeight-r.height)/2);window.scrollTo(0,target)});
+   await page.locator('#mapSvg').evaluate(el=>{el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});const r=el.getBoundingClientRect(),target=Math.max(0,window.scrollY+r.top-(window.innerHeight-r.height)/2);window.scrollTo({top:target,behavior:'instant'})});
    await page.waitForTimeout(100);
    const reedScreen=await page.evaluate(p=>{const svg=document.querySelector('#mapSvg'),pt=svg.createSVGPoint();pt.x=p.x;pt.y=p.y;const q=pt.matrixTransform(svg.getScreenCTM()),g=window.CFTLakeGeometry;return{x:q.x,y:q.y,world:p,inside:g.contains(p.x,p.y),distance:g.distance(p.x,p.y),viewport:{width:innerWidth,height:innerHeight}}},validHabitatTargets.reed);
    const pointerCountBeforeReed=validLily.pointerCount;
