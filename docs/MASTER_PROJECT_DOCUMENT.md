@@ -585,3 +585,15 @@ The smooth-preview smoke assertion and full browser suite passed on this code he
 - Evidence: [smoke screenshots](https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/actions/runs/50233927438/artifacts/17197924952) and [validation screenshots](https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/actions/runs/50233926909/artifacts/17198603655).
 
 The new curve improves continuity but does not complete naturalistic shoreline design. The current presets are still simplified silhouettes; the dashed interior outline in the preset screenshot also needs tracing to its source layer and a clear player-facing purpose. Continue with organic cove/peninsula shape design, source-layer diagnosis of the finished-photo rectangular patch, and physical Safari acceptance. PR #2 remains draft, open, mergeable, unmerged and undeployed. No spending or paid services.
+
+
+## 16. Keep lake layouts inside the selected plot — 18 December 2026
+
+Screenshot review found that the preset lake silhouettes were larger than the dashed property boundary, allowing the lake to extend beyond the land the player had purchased. This was a real construction-logic defect. The layout application now fits the selected lake shape inside the active plot polygon, sampling the smoothed curve and preserving a bank margin before applying it. If a layout cannot fit safely, it is rejected rather than silently extending outside the property. Swims are transformed with the lake and then normalised back to the bank. Commit: 2d0a12093a07c3c3aa094b0fced6f0fe6a5a5fe3, with SVG namespace correction in 96713ca65bbf06a3912987b141e45cbe216e2fcf.
+
+A new regression samples the rendered shoreline around its full length and asserts it remains inside the selected plot boundary for all four presets. The initial test exposed a missing SVG namespace in the temporary fit path; that was corrected. Latest workflows on code/test head 96713ca65bbf06a3912987b141e45cbe216e2fcf both passed:
+- Playtest smoke run 50234916444 — success across desktop, tablet and iPhone-sized Chromium.
+- Playtest validation run 50234916485 — success.
+- Evidence: [smoke screenshots](https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/actions/runs/50234916444/artifacts/17199286681) and [validation screenshots](https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/actions/runs/50234916485/artifacts/17198583829).
+
+The latest screenshot confirms the water now sits inside the property boundary. The four presets are still simplified stylised shapes, not finished naturalistic art. Continue improving coves, peninsulas and habitat detail while preserving the plot-fit constraint. Physical Safari acceptance is still outstanding. PR #2 remains draft, open, mergeable, unmerged and undeployed; no spending or paid services.
