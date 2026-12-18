@@ -889,3 +889,9 @@ The project is moving forward, but recent work has been too fragmented: several 
 - Exact-head smoke and validation workflows are pending. Do not accept the change until both pass; review the new screenshots and inspect any browser failures before proceeding.
 - This improves painting reliability but does not yet make materials affect fish behaviour, biomass, feeding or habitat suitability. Those simulation links remain future work. Physical iPhone/iPad Safari testing is still outstanding.
 - PR #2 remains open and draft, unmerged and undeployed. No spending or paid services.
+
+### Brush-script validation correction — 18 December 2026
+
+- The first interpolated-brush candidate failed the HTML inline-script parser because a literal escaped newline was inserted into the script. This was a real syntax failure, not a test-environment issue; the browser suite was correctly blocked.
+- Corrected the stray escape and corrected the fallback shoreline point parser's whitespace regular expression. The final source correction is commit `53b8fe1b61c802a6b0ea181217dc98bde03b3f8b`.
+- The intermediate failing runs are retained as evidence and must not be reported as passes. Exact-head validation and smoke workflows have been queued for the corrected commit; acceptance is pending their results.
