@@ -598,12 +598,15 @@ const server=http.createServer((req,res)=>{
    await page.evaluate(()=>{document.documentElement.style.scrollBehavior='auto'});
    await page.locator('#mapSvg').scrollIntoViewIfNeeded();
    const shapeModeBeforeDrag=await page.evaluate(()=>({active:document.querySelector('#mapTools [data-tool="shape"]')?.classList.contains('active')||false,hint:document.querySelector('#toolHint')?.textContent||'',trace:window.__cftEditorModeTrace||[]}));
+   console.log(label+' shape-mode trace '+JSON.stringify({afterClick:shapeModeAfterClick,beforeDrag:shapeModeBeforeDrag}));
    if(!shapeModeBeforeDrag.active)failures.push(label+' Shape mode was lost before the first shoreline handle drag: '+JSON.stringify(shapeModeBeforeDrag));
    // Do not reset the page to scrollTop 0 after bringing the map into view.
    await page.waitForFunction(()=>{const r=document.querySelector('#mapSvg').getBoundingClientRect();return r.width>100&&r.height>100&&r.top>=0&&r.bottom<=window.innerHeight});
    const vertexDragTarget=await page.locator('#vertices .vertex').first().boundingBox();
    const vertexMapBox=await page.locator('#mapSvg').boundingBox();
-   if(vertexDragTarget&&vertexMapBox){const start={x:vertexDragTarget.x+vertexDragTarget.width/2,y:vertexDragTarget.y+vertexDragTarget.height/2},end={x:start.x-vertexMapBox.width*.06,y:start.y-vertexMapBox.height*.055};await page.mouse.move(start.x,start.y);await page.mouse.down();await page.mouse.move(end.x,end.y,{steps:8});await page.mouse.up();await page.waitForTimeout(100);}
+   const vertexHit=vertexDragTarget?await page.evaluate(({x,y})=>{const el=document.elementFromPoint(x,y);return{tag:el?.tagName||null,id:el?.id||null,className:el?.getAttribute?.('class')||null,index:el?.getAttribute?.('data-index')||null}}, {x:vertexDragTarget.x+vertexDragTarget.width/2,y:vertexDragTarget.y+vertexDragTarget.height/2}):null;
+   console.log(label+' shoreline-handle hit-test '+JSON.stringify({vertexDragTarget,vertexMapBox,vertexHit}));
+   if(vertexDragTarget&&vertexMapBox&&vertexHit?.className?.split(/\\s+/).includes('vertex')){const start={x:vertexDragTarget.x+vertexDragTarget.width/2,y:vertexDragTarget.y+vertexDragTarget.height/2},end={x:start.x-vertexMapBox.width*.06,y:start.y-vertexMapBox.height*.055};await page.mouse.move(start.x,start.y);await page.mouse.down();await page.mouse.move(end.x,end.y,{steps:8});await page.mouse.up();await page.waitForTimeout(100);}else failures.push(label+' shoreline handle did not receive pointer hit-testing: '+JSON.stringify({vertexHit,vertexDragTarget}));
    // Every shoreline-dependent clip must follow the same edited curve after a handle drag.
    const dependentClipAudit=await page.evaluate(()=>{
     const shore=document.querySelector('#shoreline')?.getAttribute('d')||'';
