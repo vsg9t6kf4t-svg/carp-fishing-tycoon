@@ -551,4 +551,11 @@ The first CI screenshot artifact was reviewed at desktop, tablet and iPhone-size
 
 The photo-based finished-lake view now hides that editable outline while preserving the editable geometry in the new-game land view. A regression assertion protects the distinction. Commits: 6a3e2e3227a02e0b477d524d1a78f0db84c31679 and 2b650f905f6ad6c71a404df904e842663f141e97.
 
-The CI logs also exposed a test-harness flaw: habitat test taps were computed before tool selection and some page scrolling used the default smooth-scroll behaviour, leaving screen coordinates above the viewport. The harness now selects tools first, centres the map using instant scrolling, waits for an in-viewport bounding box, then calculates screen coordinates. Commit: adb4e81f42316acfd61424b3f9823aae2d6fb90c. This correction remains pending fresh CI confirmation.
+The CI logs also exposed a test-harness flaw: habitat test taps were computed before tool selection and some page scrolling used the default smooth-scroll behaviour, leaving screen coordinates above the viewport. The harness now selects tools first, centres the map using instant scrolling, corrects the document scroll position, and calculates screen coordinates only after the final tool selection. Commits: c85f8f22020696e519e22f5dd042ee6ece5ce89f and 7c3c0c22e6b17b3aec7a2b7674fd9e44440ce1ff.
+
+A subsequent clean run on final documentation head `e9fc516b0e281636d2713815c1ba814c6e0c7f65` passed both workflows:
+- Playtest smoke tests, including desktop, tablet and iPhone-sized Chromium profiles, real touchscreen depth painting, shoreline geometry, swim placement, bank finishing, lake-bed materials, cross-layer clear/undo and habitat placement: run `50232823800` — success.
+- Playtest validation, including HTML/inline JavaScript validation and desktop/tablet/iPhone layout checks: run `50232823823` — success.
+- Visual evidence artifacts were uploaded: [smoke evidence](https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/actions/runs/50232823800/artifacts/17198835724) and [validation evidence](https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/actions/runs/50232823823/artifacts/17197348726).
+
+This confirms automated Chromium coverage only; it is not a physical iPhone Safari or iPad Safari sign-off. The working PR is still draft and unmerged, with no deployment or publishing. Current branch and PR head at this update: `e9fc516b0e281636d2713815c1ba814c6e0c7f65`.
