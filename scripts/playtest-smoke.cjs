@@ -719,6 +719,24 @@ const server=http.createServer((req,res)=>{
    if(audit.depth!==0)failures.push(label+' '+style+' preset did not clear old depth painting');
    await page.locator('#mapArea').screenshot({path:path.join(root,'playtest-artifacts',label+'-preset-'+style+'.png')});
   }
+  // Force an impossible plot fit and prove the UI does not claim success or mutate the saved lake.
+  await page.locator('[data-lake-style="woodland"]').click();
+  const rejectedFit=await page.evaluate(()=>{
+   const plot=document.querySelector('#plotBoundary'),status=document.querySelector('#lakeLayoutStatus');
+   const originalPoints=plot?.getAttribute('points')||'';
+   const before=window.CFTGetConstructionState?.()||{};
+   const beforeVertices=JSON.stringify(before.vertices||[]);
+   plot?.setAttribute('points','500,400 520,400 510,420');
+   return{originalPoints,beforeVertices,hasPlot:!!plot,hasStatus:!!status};
+  });
+  if(!rejectedFit.hasPlot||!rejectedFit.hasStatus)failures.push(label+' rejected-fit test could not find plot boundary or status');
+  else{
+   page.once('dialog',dialog=>dialog.accept());
+   await page.locator('#applyLakeLayout').click();
+   const rejectedAudit=await page.evaluate(()=>({fit:document.querySelector('#lakeLayoutStatus')?.dataset.fit||'',status:document.querySelector('#lakeLayoutStatus')?.textContent||'',vertices:JSON.stringify(window.CFTGetConstructionState?.().vertices||[])}));
+   if(rejectedAudit.fit!=='false'||rejectedAudit.status.includes(' applied:')||rejectedAudit.vertices!==rejectedFit.beforeVertices)failures.push(label+' impossible lake layout was not safely rejected without changing construction: '+JSON.stringify(rejectedAudit));
+   await page.evaluate(points=>document.querySelector('#plotBoundary')?.setAttribute('points',points),rejectedFit.originalPoints);
+  }
   if(new Set(presetSignatures).size!==4)failures.push(label+' terrain presets do not all produce distinct shoreline geometry');
   await context.close();
  }
