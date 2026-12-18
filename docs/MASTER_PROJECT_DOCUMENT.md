@@ -650,3 +650,33 @@ The expanded diagnostic run on merge commit `8d6c75d156e26bebee1e80bb00bc7e9d25b
 - This corrects the diagnostic execution context; it does not yet establish whether the construction vertices remain unchanged. Fresh PR CI must run on the new head.
 - Previous run IDs `50245082818` and `50245082802` failed due to this ReferenceError and are not valid product regression results.
 - Keep the negative-path assertion. Do not weaken it. Next review the fresh logs for the actual before/after comparison.
+
+---
+
+## 21. Rejected-layout persistence and undo-history correction — 18 December 2026
+
+### Investigation result
+The first stronger negative-path assertion failed on commit `5704d9bbd4833684fe0eea313df1d55ef83b2f05`. The layout handler correctly returned `fit:false` and did not change the in-memory shoreline vertices, but the test compared every localStorage key. That exposed a real adjacent behaviour: the global editor-history capture listener recorded an undo snapshot on every click of `#applyLakeLayout`, before the layout had passed its fit check. A rejected action therefore polluted undo history even though no construction change occurred.
+
+### Correction committed
+- Removed `#applyLakeLayout` from the generic pre-click history action selector.
+- Added `window.CFTRecordEditorHistory?.()` inside `CFTApplyLakeLayout` only after all plot-fit checks have passed and immediately before the successful construction mutation. This preserves the pre-edit snapshot for Undo on successful layouts and creates no history entry on rejected layouts.
+- The rejection regression now compares the persisted fishery stores and separately asserts that `cft_editor_history_170` is unchanged after a rejected layout.
+- The persisted fishery comparison is intentionally scoped to construction, materials, bank access, landscape, stock, operations, site registry, new-game and finance keys; unrelated UI preferences are not treated as saved fishery state.
+
+Commits:
+- `5704d9bbd4833684fe0eea313df1d55ef83b2f05` — initial saved-state assertion.
+- `7021cea00559a58b9dbdc849bba633ab39008192` — scope the persistence comparison to saved fishery stores and report changed keys.
+- `6d2e33ee0683d7af33adce3d0da88004e1d39d4e` — record undo history only after successful layout fit.
+- `fb3bd78906dfd5bf1bd6330c9d0084c79b14c78a` — assert rejected layouts do not change undo history.
+
+### Validation status
+The earlier workflows on `5704d9b` failed because the generic history listener changed `cft_editor_history_170`. The source/test correction is now at PR #2 head `fb3bd78906dfd5bf1bd6330c9d0084c79b14c78a`. Fresh workflow results for this exact head have not yet been returned. Do not mark the rejection baseline green until both Playtest smoke and Playtest validation pass on this head.
+
+### Next work
+1. Obtain fresh CI evidence for `fb3bd78`; inspect exact failing assertions and logs if either workflow fails.
+2. Once green, add hard geometry fixtures for narrow coves, acute peninsulas and near-touching edges; verify depth, bank finish, lake-bed, swims and habitat after drag, Undo/Redo, clear, reload and lake switching.
+3. Review the captured screenshots for naturalistic shoreline quality. Geometry correctness is not art sign-off.
+4. Physical iPhone Safari and iPad Safari acceptance remains outstanding.
+
+PR #2 remains draft, open, unmerged and undeployed. Do not weaken regression coverage. No spending or paid services.
