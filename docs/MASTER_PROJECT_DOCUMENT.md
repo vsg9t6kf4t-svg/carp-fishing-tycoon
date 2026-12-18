@@ -810,3 +810,12 @@ The project is moving forward, but recent work has been too fragmented: several 
 - These automated checks establish regression compatibility only. No physical iPhone/iPad Safari visual sign-off has been completed, and the water treatment still needs player-facing visual review.
 - Depth sculpting remains a 40 × 32 stored elevation grid rendered as semi-transparent discrete colour cells. It is not yet a continuous bathymetric surface or 3D underwater terrain. Next depth work must preserve brush interpolation, shoreline clipping, save/load, undo/redo and per-lake isolation; first establish a visual rendering improvement and regression coverage before claiming the underwater scene is complete.
 - PR #2 remains open, draft, unmerged and undeployed. No spending or paid services.
+
+
+### Depth-surface rendering pass — 18 December 2026
+- Commit `5128f217e9305390d5760157b6ef262ac43f6f74` replaces the four hard colour bands with a continuous depth-colour interpolation across the stored elevation values and softens the rendered grid boundaries. The underlying 40 × 32 `depthGrid`, brush interpolation, shoreline clip and save model remain unchanged.
+- Commit `90cd0b996458b749399b6bd740543494e24d2434` adds a regression assertion that the depth renderer uses the softened surface group and a non-zero blur.
+- Exact-head GitHub Actions on `90cd0b996458b749399b6bd740543494e24d2434`: Playtest smoke run `50300272984`, SUCCESS; Playtest validation run `50300273181`, SUCCESS. Both workflows completed successfully.
+- Visual artifacts were produced for desktop, tablet and iPhone-sized profiles. The available screenshots show the finished-lake/dashboard presentation, not the depth editor surface itself; therefore they do not establish that the blur is visually optimal or that depth rendering has been visually accepted. Physical iPhone/iPad Safari remains untested.
+- This is a presentation-layer improvement, not true continuous bathymetry, a 3D lake bed, or proof that underwater features such as gravel bars, silt and weed are fully modelled. Those remain future work. Preserve depth painting, clip alignment, undo/redo, save/reload and per-lake isolation in subsequent changes.
+- PR #2 remains open, draft, unmerged and undeployed. No spending or paid services.
