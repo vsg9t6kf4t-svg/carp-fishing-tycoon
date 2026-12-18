@@ -663,9 +663,10 @@ load();$('#stockRegion').value=region;syncFromOps();render();updateStockPreview(
   const label=labels[chosen]||labels.woodland;
   if(!window.confirm('Apply '+label+' to your construction? This replaces the current shoreline, swim positions and depth painting on this device.'))return;
   const result=window.CFTApplyLakeLayout(chosen);
-  if(!result||result.fit===false||!result.vertices){status.textContent='Layout not applied: this shape could not be fitted safely inside the selected land. Choose a larger plot or a different layout.';return;}
+  if(!result||result.fit===false||!result.vertices){status.dataset.fit='false';status.textContent='Layout not applied: this shape could not be fitted safely inside the selected land. Choose a larger plot or a different layout.';return;}
   const heroButton=document.querySelector('[data-hero-lake="'+(chosen==='parkland'||chosen==='quarry'?'parkland':'willow')+'"]');if(heroButton)heroButton.click();
   try{localStorage.setItem('cft_active_terrain_preset_v125',chosen)}catch(e){}
+  status.dataset.fit='true';
   status.textContent=label+' applied: '+result.swims+' swims placed across '+result.vertices+' shoreline points. You can now edit the shoreline and depths.';
  });
 })();</script><script id="birdseyeEditor131">
