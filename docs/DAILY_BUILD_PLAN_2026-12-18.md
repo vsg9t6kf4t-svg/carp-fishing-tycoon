@@ -88,3 +88,16 @@ Move the candidate toward a reliable, enjoyable iPhone/iPad playtest without sac
 - Do not claim automated Chromium profiles are Safari/device acceptance.
 - Do not weaken/delete tests.
 - CI is authoritative for code/test changes; any failure must be investigated and fixed before marking the related item complete.
+
+
+### Additional visual finding and correction — 18 December 2026
+A screenshot-based review of the first CI artifact exposed a clear player-facing issue that geometry-only tests had missed: the photo-based finished-lake view kept the editable dashed shoreline drawn over a fixed aerial fishery photograph. The overlay did not share that photograph's georeferencing, so the outline visibly crossed banks/islands and falsely suggested that the lake boundary extended onto land. The photo already provides the shoreline; the editable overlay is not a valid boundary in that mode.
+
+- Fix: hide the editable shoreline only in photo-based finished-lake mode; preserve it in the blank new-game land view where it defines the player's actual water shape.
+- Regression: finished-view smoke assertion requires the non-new-game photo view to hide the non-georeferenced editable outline.
+- Source commit: 6a3e2e3227a02e0b477d524d1a78f0db84c31679.
+- Test commit: 2b650f905f6ad6c71a404df904e842663f141e97.
+- Visual evidence reviewed: artifact from validation run 50232350684, containing 18 screenshots across desktop/tablet/iPhone-sized Chromium. The presets remain simple flat geometric previews and still need art polish; the photo-based finished view has a much stronger natural environment, but is not a physical-device or custom-lake visual sign-off.
+
+### QA harness correction in progress
+The failing CI logs showed habitat taps being sent to negative screen Y coordinates after the page scrolled, despite valid world coordinates. The test calculated screen positions before selecting the tool and some scroll helpers were subject to the page's smooth-scroll CSS. This is a test-harness coordinate/timing defect, not evidence that the app rejected valid geometry. The harness now selects the tool first, centres the SVG, forces instant scrolling and waits for the SVG to be inside the viewport before calculating screen coordinates. It also applies deterministic centring before the cross-layer material fixture. Source test commit: adb4e81f42316acfd61424b3f9823aae2d6fb90c. Await a fresh CI result before calling this resolved.
