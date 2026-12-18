@@ -594,8 +594,9 @@ const server=http.createServer((req,res)=>{
    await page.locator('#mapSvg').scrollIntoViewIfNeeded();
    // Do not reset the page to scrollTop 0 after bringing the map into view.
    await page.waitForFunction(()=>{const r=document.querySelector('#mapSvg').getBoundingClientRect();return r.width>100&&r.height>100&&r.top>=0&&r.bottom<=window.innerHeight});
-   const vertexDragTarget=await page.evaluate(()=>{const svg=document.querySelector('#mapSvg'),v=window.CFTGetConstructionState?.().vertices||[],r=svg?.getBoundingClientRect();if(!svg||!r||v.length<3)return null;const x=v[0][0],y=v[0][1],pt=(a,b)=>({x:r.left+a/1000*r.width,y:r.top+b/810*r.height});return{start:pt(x,y),end:pt(x-60,y-45)}});
-   if(vertexDragTarget){await page.mouse.move(vertexDragTarget.start.x,vertexDragTarget.start.y);await page.mouse.down();await page.mouse.move(vertexDragTarget.end.x,vertexDragTarget.end.y,{steps:8});await page.mouse.up();await page.waitForTimeout(100);}
+   const vertexDragTarget=await page.locator('#vertices .vertex').first().boundingBox();
+   const vertexMapBox=await page.locator('#mapSvg').boundingBox();
+   if(vertexDragTarget&&vertexMapBox){const start={x:vertexDragTarget.x+vertexDragTarget.width/2,y:vertexDragTarget.y+vertexDragTarget.height/2},end={x:start.x-vertexMapBox.width*.06,y:start.y-vertexMapBox.height*.055};await page.mouse.move(start.x,start.y);await page.mouse.down();await page.mouse.move(end.x,end.y,{steps:8});await page.mouse.up();await page.waitForTimeout(100);}
    // Every shoreline-dependent clip must follow the same edited curve after a handle drag.
    const dependentClipAudit=await page.evaluate(()=>{
     const shore=document.querySelector('#shoreline')?.getAttribute('d')||'';
@@ -615,8 +616,9 @@ const server=http.createServer((req,res)=>{
    if(pegAnchorBefore?.bankDistance!==null&&pegAnchorAfter?.bankDistance!==null&&Math.abs(pegAnchorAfter.bankDistance-pegAnchorBefore.bankDistance)>18)failures.push(label+' shoreline edit changed the swim-to-bank offset excessively: '+JSON.stringify({before:pegAnchorBefore.bankDistance,after:pegAnchorAfter.bankDistance}));
    // A handle must not be allowed to collapse an edge or create a self-crossing outline.
    const beforeInvalidShoreDrag=await page.evaluate(()=>{const s=window.CFTGetConstructionState?.();return{vertices:s?.vertices||[],valid:s?.shorelineValid}});
-   const invalidShoreDrag=await page.evaluate(()=>{const svg=document.querySelector('#mapSvg'),v=window.CFTGetConstructionState?.().vertices||[],r=svg?.getBoundingClientRect();if(!svg||!r||v.length<3)return null;const pt=(x,y)=>({x:r.left+x/1000*r.width,y:r.top+y/810*r.height});return{start:pt(v[0][0],v[0][1]),end:pt(v[2][0],v[2][1])}});
-   if(invalidShoreDrag){await page.mouse.move(invalidShoreDrag.start.x,invalidShoreDrag.start.y);await page.mouse.down();await page.mouse.move(invalidShoreDrag.end.x,invalidShoreDrag.end.y,{steps:1});await page.mouse.up();await page.waitForTimeout(80);}
+   const invalidStart=await page.locator('#vertices .vertex').first().boundingBox();
+   const invalidEnd=await page.locator('#vertices .vertex').nth(2).boundingBox();
+   if(invalidStart&&invalidEnd){const start={x:invalidStart.x+invalidStart.width/2,y:invalidStart.y+invalidStart.height/2},end={x:invalidEnd.x+invalidEnd.width/2,y:invalidEnd.y+invalidEnd.height/2};await page.mouse.move(start.x,start.y);await page.mouse.down();await page.mouse.move(end.x,end.y,{steps:1});await page.mouse.up();await page.waitForTimeout(80);}
    const afterInvalidShoreDrag=await page.evaluate(()=>{const s=window.CFTGetConstructionState?.();return{vertices:s?.vertices||[],valid:s?.shorelineValid}});
    if(beforeInvalidShoreDrag.valid!==true||afterInvalidShoreDrag.valid!==true||JSON.stringify(beforeInvalidShoreDrag.vertices)!==JSON.stringify(afterInvalidShoreDrag.vertices))failures.push(label+' invalid shoreline handle movement was not rejected cleanly: '+JSON.stringify({beforeInvalidShoreDrag,afterInvalidShoreDrag}));
    await page.locator('#shoreUndo').click();await page.waitForTimeout(100);
