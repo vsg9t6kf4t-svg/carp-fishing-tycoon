@@ -340,6 +340,7 @@ const server=http.createServer((req,res)=>{
       if(!(w.avg>b.avg))failures.push(label+' fully mapped weed bed did not produce higher cumulative natural carp growth than an unmapped bed: '+JSON.stringify({baseline:b.avg,weed:w.avg}));
       if(!(w.nutrientLoad<b.nutrientLoad))failures.push(label+' fully mapped weed bed did not improve cumulative nutrient breakdown versus an unmapped bed: '+JSON.stringify({baseline:b.nutrientLoad,weed:w.nutrientLoad}));
       if(!(w.waterQuality>b.waterQuality))failures.push(label+' fully mapped weed bed did not improve cumulative water quality versus an unmapped bed: '+JSON.stringify({baseline:b.waterQuality,weed:w.waterQuality}));
+      console.log(label+' 12-day ecology comparison '+JSON.stringify({baseline:{day:b.day,averageCarpWeight:b.avg,nutrientLoad:b.nutrientLoad,waterQuality:b.waterQuality},fullyMappedWeed:{day:w.day,averageCarpWeight:w.avg,nutrientLoad:w.nutrientLoad,waterQuality:w.waterQuality}}));
     }
   }
   // Clear must also be undoable and redoable, with the rendered layer reloaded from restored storage.
