@@ -327,6 +327,9 @@ const server=http.createServer((req,res)=>{
         if(originalMaterials===null)localStorage.removeItem(materialKey);else localStorage.setItem(materialKey,originalMaterials);
       },ecologyFixture);
       await page.reload({waitUntil:'domcontentloaded'});
+      await page.waitForSelector('.nav [data-go="map"]');
+      await page.locator('.nav [data-go="map"]').click();
+      await page.waitForFunction(()=>document.querySelector('#map')?.classList.contains('active'));
     }
   }
   if(ecologyTrial){
