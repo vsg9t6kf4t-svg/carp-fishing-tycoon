@@ -1,7 +1,7 @@
 # Carp Fishing Tycoon — Master Project Document
 
 **Document status:** Reconstituted master reference  
-**Last updated:** 17 December 2026  
+**Last updated:** 18 December 2026  
 **Repository:** `vsg9t6kf4t-svg/carp-fishing-tycoon`  
 **Working branch:** `fix/mobile-editor-feedback-2026-12-17`  
 **Purpose:** Single source of truth for the game's vision, decisions, implementation history, current validation state and next priorities.
@@ -514,3 +514,32 @@ A subsequent fresh PR response reports `mergeable: true` (PR remains open and dr
 
 ### Daytime task reconciliation — individual carp condition
 The accepted daytime task is implemented and covered by the passing smoke suite on code/test head `c8d844c`: per-fish condition persists (0–100), poor oxygen/water quality cause deterioration, healthy conditions allow recovery, and the stock list displays percentage plus Good/Fair/Poor/Critical status. Mortality and disease remain deferred. Ecological coefficients are prototype values and are not calibrated science.
+
+
+---
+
+## 12. Build plan and quality progress — 18 December 2026
+
+The prioritised work for this date is recorded in DAILY_BUILD_PLAN_2026-12-18.md. The highest-priority code correction found a genuine geometry consistency gap:
+
+- The visible shoreline is a smoothed SVG curve, and shoreline-distance sampling already followed that curve.
+- The containment fallback in insideLake instead ray-cast against the original control-point polygon when SVG isPointInFill was unavailable or threw.
+- This could make water/bank classification disagree with the visible shoreline precisely around curved bays and peninsulas.
+- The fallback now samples the canonical SVG path and shares the sampled-path cache with distance calculations.
+- Regression coverage deliberately finds a coordinate where the smooth path and raw polygon disagree, forces SVG hit-testing to throw, and verifies fallback containment still matches the rendered curve.
+
+The automated smoke suite now captures initial layouts, each of the four terrain presets, and finished-lake view for desktop, tablet and iPhone-sized Chromium profiles. Both Playtest workflows upload these captures as short-lived workflow artifacts for visual review. This improves evidence quality but is not a substitute for physical iPhone/iPad Safari acceptance or art sign-off.
+
+The existing weekly match-event system was also reviewed. It already provides practice bookings on non-event days and a higher-demand/higher-price event every seventh day. Added regression boundaries cover days 6, 8, 13 and 14 around the event cycle.
+
+Commits on the working branch:
+- 98e281c8bd9875429350aee23b9375fdb73b274f — smooth shoreline containment fallback.
+- 8938209a8faa4d862caaf5d52ff11e5f7fde8713 — curved fallback regression.
+- e041b47dff48b7a76d9ca130c38822ef41f8d461 — match schedule boundary tests and screenshot capture.
+- 3c3aa7080706b0c95a7fa37bf2a87fe9d6fa2eae — smoke workflow screenshot artifact.
+- 31987b26748dda58ce4fd0cafb44c560abbb96a0 — validation workflow screenshot artifact.
+- 41248d9dd4dfab5be3fe19800400a98a4d731489 — daily build plan.
+
+The three commits on main that are absent from this branch were individually inspected. They are dated 17 December 2026 and modify only preview content/assets: 95910c5 adds isolated preview assets, a5626f3 updates preview/index.html, and bd7c702 updates preview/index.html with a landscape undo correction. They do not modify the live root index.html or current PR source/test files. The branch remains three commits behind main; no merge or rebase was performed.
+
+Remaining release gates are unchanged: complex narrow-cove/peninsula and post-edit dependent-layer fixtures, screenshot-based art review after the new artifact run, physical iPhone Safari and iPad Safari acceptance, and deeper progression/economic balance. PR #2 remains draft; no merge, deploy, publish or spending.
