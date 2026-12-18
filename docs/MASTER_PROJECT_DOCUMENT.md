@@ -639,3 +639,14 @@ The screenshot artifacts from the failed runs were uploaded (seven-day retention
 - [Validation evidence](https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/actions/runs/50238816976/artifacts/17200049074)
 
 PR #2 remains open and draft, head `04542f3d6227cab4fe279cbc0aae78e163b47c37`, unmerged and undeployed. The four presets remain simplified and need naturalistic art improvements, but do not start shape redesign until this regression is understood and CI is green. Physical iPhone/iPad Safari remains an outstanding acceptance gate. No merge, deployment, publishing, spending or paid services.
+
+
+### Follow-up diagnostic harness correction — 18 December 2026
+
+The expanded diagnostic run on merge commit `8d6c75d156e26bebee1e80bb00bc7e9d25b86f5c` did not reach the before/after state report: the test threw `ReferenceError: document is not defined`. Root cause was a browser DOM lookup (`document.querySelector`) accidentally placed in the Node test runner while constructing the failure message. This is a test-harness defect, not evidence of a lake-state mutation.
+
+- Fixed by capturing `plotAfter` inside `page.evaluate` and using that returned value in the Node assertion.
+- Commit: `984c0fc5c7066dcaddbc8420ac2e71c37129cea0`.
+- This corrects the diagnostic execution context; it does not yet establish whether the construction vertices remain unchanged. Fresh PR CI must run on the new head.
+- Previous run IDs `50245082818` and `50245082802` failed due to this ReferenceError and are not valid product regression results.
+- Keep the negative-path assertion. Do not weaken it. Next review the fresh logs for the actual before/after comparison.
