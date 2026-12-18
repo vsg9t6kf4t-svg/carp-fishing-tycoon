@@ -292,42 +292,53 @@ const server=http.createServer((req,res)=>{
   if(lakeBedAreaAudit.fullStats?.mappedCells!==lakeBedAreaAudit.interiorCells||Math.abs((lakeBedAreaAudit.fullStats?.coverage||0)-1)>1e-8||Math.abs((lakeBedAreaAudit.fullStats?.ratio?.weed||0)-1)>1e-8||Math.abs((lakeBedAreaAudit.fullStats?.foraging||0)-.9)>1e-8)failures.push(label+' fully mapped weed bed did not produce the expected whole-area foraging value: '+JSON.stringify(lakeBedAreaAudit));
   // Controlled longitudinal ecology comparison: identical stock/water state, no husbandry,
   // and the same 12 day sequence; only lake-bed coverage differs.
-  const ecologyTrial=await page.evaluate(async()=>{
+  const ecologyFixture=await page.evaluate(()=>{
     const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;
-    if(!id)return{error:'no active lake id'};
-    const opsKey='cft_ops_lake_'+id,materialKey='cft_materials_lake_'+id;
-    const originalOps=localStorage.getItem(opsKey),originalMaterials=localStorage.getItem(materialKey);
+    if(!id)return null;
     const cols=40,rows=32,inside=(x,y)=>window.CFTLakeGeometry?.contains(x,y)??false;
-    const empty=Array.from({length:rows},()=>Array(cols).fill(null));
-    const weed=Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x)=>inside((x+.5)*25,(y+.5)*(810/32))?'weed':null));
-    const initial={day:1,cash:8500,carp:180,avg:8,oxygen:8.2,waterQuality:82,nutrientLoad:18,temp:16.5,reputation:55,feedToday:false,tested:false,aerated:false,stocked:false,last:'Controlled ecology fixture',lastNet:0};
-    const run=async(materials)=>{
-      localStorage.setItem(opsKey,JSON.stringify(initial));
-      localStorage.setItem(materialKey,JSON.stringify(materials));
-      location.reload();
-      await new Promise(resolve=>{const timer=setInterval(()=>{if(document.readyState==='complete'&&document.querySelector('#opsAdvance')){clearInterval(timer);resolve()}},25)});
-      document.querySelector('.nav [data-go="operate"]')?.click();
-      for(let day=0;day<12;day++){document.querySelector('#opsAdvance')?.click();await new Promise(resolve=>setTimeout(resolve,0));}
-      return JSON.parse(localStorage.getItem(opsKey)||'null');
+    return{id,opsKey:'cft_ops_lake_'+id,materialKey:'cft_materials_lake_'+id,
+      empty: Array.from({length:rows},()=>Array(cols).fill(null)),
+      weed: Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x)=>inside((x+.5)*25,(y+.5)*(810/32))?'weed':null)),
+      initial:{day:1,cash:8500,carp:180,avg:8,oxygen:8.2,waterQuality:82,nutrientLoad:18,temp:16.5,reputation:55,feedToday:false,tested:false,aerated:false,stocked:false,last:'Controlled ecology fixture',lastNet:0},
+      originalOps:localStorage.getItem('cft_ops_lake_'+id),
+      originalMaterials:localStorage.getItem('cft_materials_lake_'+id)};
+  });
+  let ecologyTrial=null;
+  if(!ecologyFixture)failures.push(label+' multi-day ecology comparison has no active lake fixture');
+  else{
+    const runEcologyScenario=async(materials)=>{
+      await page.evaluate(({opsKey,materialKey,initial,materials})=>{
+        localStorage.setItem(opsKey,JSON.stringify(initial));
+        localStorage.setItem(materialKey,JSON.stringify(materials));
+      },{opsKey:ecologyFixture.opsKey,materialKey:ecologyFixture.materialKey,initial:ecologyFixture.initial,materials});
+      await page.reload({waitUntil:'domcontentloaded'});
+      await page.waitForSelector('.nav [data-go="operate"]');
+      await page.locator('.nav [data-go="operate"]').click();
+      for(let day=0;day<12;day++){await page.locator('#opsAdvance').click();await page.waitForTimeout(20);}
+      return page.evaluate(key=>JSON.parse(localStorage.getItem(key)||'null'),ecologyFixture.opsKey);
     };
     try{
-      const baseline=await run(empty);
-      const mappedWeed=await run(weed);
-      return{baseline,mappedWeed,initial};
+      const baseline=await runEcologyScenario(ecologyFixture.empty);
+      const mappedWeed=await runEcologyScenario(ecologyFixture.weed);
+      ecologyTrial={baseline,mappedWeed};
     }finally{
-      if(originalOps===null)localStorage.removeItem(opsKey);else localStorage.setItem(opsKey,originalOps);
-      if(originalMaterials===null)localStorage.removeItem(materialKey);else localStorage.setItem(materialKey,originalMaterials);
+      await page.evaluate(({opsKey,materialKey,originalOps,originalMaterials})=>{
+        if(originalOps===null)localStorage.removeItem(opsKey);else localStorage.setItem(opsKey,originalOps);
+        if(originalMaterials===null)localStorage.removeItem(materialKey);else localStorage.setItem(materialKey,originalMaterials);
+      },ecologyFixture);
+      await page.reload({waitUntil:'domcontentloaded'});
     }
-  });
-  if(ecologyTrial.error||!ecologyTrial.baseline||!ecologyTrial.mappedWeed)failures.push(label+' multi-day ecology comparison could not complete: '+JSON.stringify(ecologyTrial));
-  else{
-    const b=ecologyTrial.baseline,w=ecologyTrial.mappedWeed;
-    if(b.day!==13||w.day!==13)failures.push(label+' ecology comparison did not advance both fixtures by 12 days: '+JSON.stringify({baseline:b.day,weed:w.day}));
-    if(!(w.avg>b.avg))failures.push(label+' fully mapped weed bed did not produce higher cumulative natural carp growth than an unmapped bed: '+JSON.stringify({baseline:b.avg,weed:w.avg}));
-    if(!(w.nutrientLoad<b.nutrientLoad))failures.push(label+' fully mapped weed bed did not improve cumulative nutrient breakdown versus an unmapped bed: '+JSON.stringify({baseline:b.nutrientLoad,weed:w.nutrientLoad}));
-    if(!(w.waterQuality>b.waterQuality))failures.push(label+' fully mapped weed bed did not improve cumulative water quality versus an unmapped bed: '+JSON.stringify({baseline:b.waterQuality,weed:w.waterQuality}));
   }
-
+  if(ecologyTrial){
+    const b=ecologyTrial.baseline,w=ecologyTrial.mappedWeed;
+    if(!b||!w)failures.push(label+' multi-day ecology comparison returned no saved state: '+JSON.stringify(ecologyTrial));
+    else{
+      if(b.day!==13||w.day!==13)failures.push(label+' ecology comparison did not advance both fixtures by 12 days: '+JSON.stringify({baseline:b.day,weed:w.day}));
+      if(!(w.avg>b.avg))failures.push(label+' fully mapped weed bed did not produce higher cumulative natural carp growth than an unmapped bed: '+JSON.stringify({baseline:b.avg,weed:w.avg}));
+      if(!(w.nutrientLoad<b.nutrientLoad))failures.push(label+' fully mapped weed bed did not improve cumulative nutrient breakdown versus an unmapped bed: '+JSON.stringify({baseline:b.nutrientLoad,weed:w.nutrientLoad}));
+      if(!(w.waterQuality>b.waterQuality))failures.push(label+' fully mapped weed bed did not improve cumulative water quality versus an unmapped bed: '+JSON.stringify({baseline:b.waterQuality,weed:w.waterQuality}));
+    }
+  }
   // Clear must also be undoable and redoable, with the rendered layer reloaded from restored storage.
   await page.locator('#lakeBedClear').click();
   const clearedMaterialBeforeUndo=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,g=JSON.parse(localStorage.getItem('cft_materials_lake_'+id)||'[]');return{cells:g.flat().filter(Boolean).length,visible:document.querySelectorAll('#lakeBedLayer rect').length}});
