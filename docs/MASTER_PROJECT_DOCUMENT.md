@@ -680,3 +680,10 @@ The earlier workflows on `5704d9b` failed because the generic history listener c
 4. Physical iPhone Safari and iPad Safari acceptance remains outstanding.
 
 PR #2 remains draft, open, unmerged and undeployed. Do not weaken regression coverage. No spending or paid services.
+
+
+### Rejected-layout test assertion false positive — 18 December 2026
+Fresh CI on documentation head `c49929d` failed both smoke and validation workflows at the same rejected-layout assertion. The application correctly returned `fit=false`, the explicit message `Layout not applied: this shape could not be fitted safely...`, and the test diagnostics confirmed unchanged shoreline vertices, saved fishery keys and editor undo history. The test incorrectly searched for the substring ` applied:`, which also occurs inside the valid rejection phrase `not applied:`. Corrected the assertion to reject only a success message beginning `Layout applied:`.
+- Test fix commit: `538ceb653e6a9a6bf8cdda15a0f09a29a50ac60d`.
+- Both failed workflows were blocked solely at the smoke test step; HTML/inline-JavaScript validation and browser installation passed. The workflows also uploaded 18 screenshots each; these are Chromium captures, not physical Safari acceptance.
+- Fresh CI must run on the test-fix head before marking this regression gate green. Do not treat the failed runs as an application defect or as a pass.
