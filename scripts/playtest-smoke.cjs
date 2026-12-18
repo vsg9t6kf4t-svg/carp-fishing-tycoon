@@ -298,17 +298,17 @@ const server=http.createServer((req,res)=>{
   const afterInvalidReeds=await page.evaluate(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('cft_landscape_lake_'));return k?JSON.parse(localStorage.getItem(k)||'[]').length:0});
   if(afterInvalidReeds!==landscapeBefore)failures.push(label+' allowed bank reeds to be placed in deep water');
   // Positive placement checks: aquatic plants must be accepted inside the canonical water shape and reeds on its outside bank margin.
-  const validHabitatTargets=await page.evaluate(()=>{const svg=document.querySelector('#mapSvg'),r=svg?.getBoundingClientRect(),g=window.CFTLakeGeometry;if(!svg||!r||!g)return null;let lily=null,reed=null;for(let y=100;y<=710&&(!lily||!reed);y+=12)for(let x=100;x<=900&&(!lily||!reed);x+=12){const inside=g.contains(x,y);if(!lily&&inside&&g.distance(x,y)>28)lily={x:r.left+x/1000*r.width,y:r.top+y/810*r.height};else if(!reed&&!inside){const distance=g.distance(x,y);if(distance>=18&&distance<=70)reed={x:r.left+x/1000*r.width,y:r.top+y/810*r.height}}}return{lily,reed}});
+  const validHabitatTargets=await page.evaluate(()=>{const svg=document.querySelector('#mapSvg'),g=window.CFTLakeGeometry;if(!svg||!g)return null;const screen=(x,y)=>{const p=svg.createSVGPoint();p.x=x;p.y=y;const q=p.matrixTransform(svg.getScreenCTM());return{x:q.x,y:q.y}};let lily=null,reed=null;for(let y=100;y<=710&&(!lily||!reed);y+=12)for(let x=100;x<=900&&(!lily||!reed);x+=12){const inside=g.contains(x,y);if(!lily&&inside&&g.distance(x,y)>28)lily=screen(x,y);else if(!reed&&!inside){const distance=g.distance(x,y);if(distance>=18&&distance<=70)reed=screen(x,y)}}return{lily,reed}});
   if(!validHabitatTargets?.lily||!validHabitatTargets?.reed)failures.push(label+' could not identify valid water and bank habitat targets from the canonical shoreline');
   else{
    await page.locator('#landscapeTools [data-landscape="lilies"]').click();
    if(contextOptions.hasTouch)await page.touchscreen.tap(validHabitatTargets.lily.x,validHabitatTargets.lily.y);else await page.mouse.click(validHabitatTargets.lily.x,validHabitatTargets.lily.y);
-   const validLily=await page.evaluate(()=>window.CFTGetLandscapeObjects?.().slice(-1)[0]||null);
-   if(validLily?.type!=='lilies')failures.push(label+' valid aquatic lily placement was rejected or saved with the wrong type: '+JSON.stringify(validLily));
+   const validLily=await page.evaluate(()=>({object:window.CFTGetLandscapeObjects?.().slice(-1)[0]||null,count:window.CFTGetLandscapeObjects?.().length||0,status:document.querySelector('#landscapeEditStatus')?.textContent||'',toast:document.querySelector('#toast')?.textContent||''}));
+   if(validLily.object?.type!=='lilies')failures.push(label+' valid aquatic lily placement was rejected or saved with the wrong type: '+JSON.stringify(validLily));
    await page.locator('#landscapeTools [data-landscape="reeds"]').click();
    if(contextOptions.hasTouch)await page.touchscreen.tap(validHabitatTargets.reed.x,validHabitatTargets.reed.y);else await page.mouse.click(validHabitatTargets.reed.x,validHabitatTargets.reed.y);
-   const validReed=await page.evaluate(()=>window.CFTGetLandscapeObjects?.().slice(-1)[0]||null);
-   if(validReed?.type!=='reeds')failures.push(label+' valid bank reed placement was rejected or saved with the wrong type: '+JSON.stringify(validReed));
+   const validReed=await page.evaluate(()=>({object:window.CFTGetLandscapeObjects?.().slice(-1)[0]||null,count:window.CFTGetLandscapeObjects?.().length||0,status:document.querySelector('#landscapeEditStatus')?.textContent||'',toast:document.querySelector('#toast')?.textContent||''}));
+   if(validReed.object?.type!=='reeds')failures.push(label+' valid bank reed placement was rejected or saved with the wrong type: '+JSON.stringify(validReed));
   }
   await page.locator('#mapTools [data-tool="peg"]').click();
   const hint=(await page.locator('#toolHint').textContent())||'';
