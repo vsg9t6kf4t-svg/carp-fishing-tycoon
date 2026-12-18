@@ -24,6 +24,8 @@ const server=http.createServer((req,res)=>{
   page.on('console',m=>{if(m.type()==='error')failures.push(label+' console: '+m.text())});
   await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
   await page.waitForTimeout(700);
+  const buildLabels=await page.evaluate(()=>({brand:document.querySelector('.brand')?.textContent||'',footer:document.querySelector('.footer-note')?.textContent||'',body:document.body.innerText.slice(0,100)}));
+  if(/CFT build 1\\.7\\.5|live swim materials/i.test(buildLabels.body)||!buildLabels.brand.includes('1.8.5')||!buildLabels.footer.includes('1.8.5'))failures.push(label+' visible build labels are stale or inconsistent: '+JSON.stringify(buildLabels));
   fs.mkdirSync(path.join(root,'playtest-artifacts'),{recursive:true});
   await page.screenshot({path:path.join(root,'playtest-artifacts',label+'-initial.png'),fullPage:true});
   await page.waitForFunction(()=>[...document.images].every(img=>img.complete),null,{timeout:15000});
