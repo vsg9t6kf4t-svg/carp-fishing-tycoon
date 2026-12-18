@@ -219,11 +219,11 @@ const server=http.createServer((req,res)=>{
    const svg=document.querySelector('#mapSvg'),vertices=window.CFTGetConstructionState?.().vertices||[];
    if(!svg||vertices.length<3)return null;
    const inside=(x,y)=>window.CFTLakeGeometry?.contains(x,y)??false;
-   for(let y=0;y<32;y++)for(let x=0;x<40;x++){const px=(x+.5)*25,py=(y+.5)*(810/32);if(inside(px,py)){const p=svg.createSVGPoint();p.x=px;p.y=py;return{x:px,y:py}}}
+   for(let y=0;y<32;y++)for(let x=0;x<40;x++){const px=(x+.5)*25,py=(y+.5)*(810/32);if(inside(px,py)){const r=svg.getBoundingClientRect();return{x:r.left+px/1000*r.width,y:r.top+py/810*r.height}}}
    return null;
   });
   if(!materialTarget)failures.push(label+' could not find an interior lake-bed material cell');
-  else await page.locator('#mapSvg').click({position:{x:materialTarget.x,y:materialTarget.y}});
+  else await page.mouse.click(materialTarget.x,materialTarget.y);
   const materialPainted=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,key='cft_materials_lake_'+id,g=JSON.parse(localStorage.getItem(key)||'[]');return{cells:g.flat().filter(Boolean).length,visible:document.querySelectorAll('#lakeBedLayer rect').length,key}});
   if(materialPainted.cells<1||materialPainted.visible<1)failures.push(label+' lake-bed material did not paint and persist: '+JSON.stringify(materialPainted));
   if(await page.locator('#cftUndo').isDisabled())failures.push(label+' lake-bed paint was not recorded for undo');
@@ -240,8 +240,8 @@ const server=http.createServer((req,res)=>{
   await page.locator('#lakeBedEnable').click();
   await page.locator('#lakeBedChoices [data-material="weed"]').click();
   await page.locator('#mapSvg').scrollIntoViewIfNeeded();await page.waitForTimeout(80);
-  const repaintTarget=await page.evaluate(()=>{const svg=document.querySelector('#mapSvg'),vertices=window.CFTGetConstructionState?.().vertices||[];if(!svg||vertices.length<3)return null;const inside=(x,y)=>window.CFTLakeGeometry?.contains(x,y)??false;for(let y=0;y<32;y++)for(let x=0;x<40;x++){const px=(x+.5)*25,py=(y+.5)*(810/32);if(inside(px,py)){const p=svg.createSVGPoint();p.x=px;p.y=py;return{x:px,y:py}}}return null});
-  if(repaintTarget)await page.locator('#mapSvg').click({position:{x:repaintTarget.x,y:repaintTarget.y}});
+  const repaintTarget=await page.evaluate(()=>{const svg=document.querySelector('#mapSvg'),vertices=window.CFTGetConstructionState?.().vertices||[];if(!svg||vertices.length<3)return null;const inside=(x,y)=>window.CFTLakeGeometry?.contains(x,y)??false;for(let y=0;y<32;y++)for(let x=0;x<40;x++){const px=(x+.5)*25,py=(y+.5)*(810/32);if(inside(px,py)){const r=svg.getBoundingClientRect();return{x:r.left+px/1000*r.width,y:r.top+py/810*r.height}}}return null});
+  if(repaintTarget)await page.mouse.click(repaintTarget.x,repaintTarget.y);
   const repaintState=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,g=JSON.parse(localStorage.getItem('cft_materials_lake_'+id)||'[]');return{cells:g.flat().filter(Boolean).length,visible:document.querySelectorAll('#lakeBedLayer rect').length}});
   if(!repaintState.cells||!repaintState.visible)failures.push(label+' could not repaint lake-bed material after Clear undo/redo coverage');
   await page.locator('#lakeBedEnable').click(); // Disable ordinary painting before testing direct Erase activation.
@@ -267,7 +267,7 @@ const server=http.createServer((req,res)=>{
   await page.locator('#mapSvg').scrollIntoViewIfNeeded();await page.waitForTimeout(80);
   const crossLayerTargets=await page.evaluate(()=>{const svg=document.querySelector('#mapSvg'),pts=window.CFTGetConstructionState?.().vertices||[];if(!svg||pts.length<3)return null;const inside=(x,y)=>window.CFTLakeGeometry?.contains(x,y)??false;let material=null;for(let y=0;y<32&&!material;y++)for(let x=0;x<40&&!material;x++){const wx=(x+.5)*25,wy=(y+.5)*(810/32);if(inside(wx,wy)){const p=svg.createSVGPoint();p.x=wx;p.y=wy;material={x:wx,y:wy}}}const a=pts[0],b=pts[1],cx=pts.reduce((n,v)=>n+v[0],0)/pts.length,cy=pts.reduce((n,v)=>n+v[1],0)/pts.length,dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1;let nx=-dy/len,ny=dx/len;if(nx*(a[0]-cx)+ny*(a[1]-cy)<0){nx=-nx;ny=-ny}const p=svg.createSVGPoint();p.x=a[0]+nx*18;p.y=a[1]+ny*18;const q=p.matrixTransform(svg.getScreenCTM());return{material,bank:{x:q.x,y:q.y}}});
   if(!crossLayerTargets?.material)failures.push(label+' could not find an interior point for cross-layer clear regression');
-  else await page.locator('#mapSvg').click({position:{x:crossLayerTargets.material.x,y:crossLayerTargets.material.y}});
+  else await page.mouse.click(crossLayerTargets.material.x,crossLayerTargets.material.y);
   await page.locator('#bankAccessPanel [data-finish="grass"]').click();
   await page.locator('#bankPaintEnable').click();
   await page.locator('#mapSvg').scrollIntoViewIfNeeded();await page.waitForTimeout(80);
@@ -592,10 +592,10 @@ const server=http.createServer((req,res)=>{
     const svg=document.querySelector('#mapSvg'),vertices=window.CFTGetConstructionState?.().vertices||[];
     if(!svg||vertices.length<3)return null;
     const inside=(x,y)=>window.CFTLakeGeometry?.contains(x,y)??false;
-    for(let y=0;y<32;y++)for(let x=0;x<40;x++){const px=(x+.5)*25,py=(y+.5)*(810/32);if(inside(px,py)){const p=svg.createSVGPoint();p.x=px;p.y=py;return{x:px,y:py}}}
+    for(let y=0;y<32;y++)for(let x=0;x<40;x++){const px=(x+.5)*25,py=(y+.5)*(810/32);if(inside(px,py)){const r=svg.getBoundingClientRect();return{x:r.left+px/1000*r.width,y:r.top+py/810*r.height}}}
     return null;
    });
-   if(perLakeMaterialTarget)await page.locator('#mapSvg').click({position:{x:perLakeMaterialTarget.x,y:perLakeMaterialTarget.y}});
+   if(perLakeMaterialTarget)await page.mouse.click(perLakeMaterialTarget.x,perLakeMaterialTarget.y);
    const firstLakeMaterials=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,g=JSON.parse(localStorage.getItem('cft_materials_lake_'+id)||'[]');return{lakeId:id,cells:g.flat().filter(Boolean).length,visible:document.querySelectorAll('#lakeBedLayer rect').length}});
    if(firstLakeMaterials.cells<1||firstLakeMaterials.visible<1)failures.push(label+' could not save a lake-bed material on the first lake');
    await page.locator('#lakeSelect').selectOption({label:'The Specimen Lake'});await page.waitForTimeout(120);
