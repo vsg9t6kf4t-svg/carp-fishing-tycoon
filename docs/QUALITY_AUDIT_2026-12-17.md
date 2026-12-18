@@ -254,3 +254,32 @@ A subsequent fresh PR response reports `mergeable: true` (PR remains open and dr
 
 ### Daytime accepted ecology task reconciliation
 The accepted 21:31 UTC task slice from the daytime run was persistent individual carp condition: poor oxygen/water quality reduces condition; stable conditions allow recovery; show percentage and Good/Fair/Poor/Critical status in the stock list; verify deterioration, recovery and persistence; defer mortality/disease. Current branch source confirms per-fish `condition` is persisted and bounded 0–100, stock rows show percentage and status bands, and the smoke suite explicitly forces poor-water deterioration, restores healthy conditions, checks recovery, checks display and water-quality/organic-load indicators. The latest passing smoke and validation jobs on code/test head `c8d844c` include this suite, so this daytime task is **complete and automated validation passed**. This does not validate ecological calibration; mortality and disease remain deferred as agreed.
+
+
+---
+
+## Daily build execution — 18 December 2026
+
+### Prioritised tasks and execution
+1. **Smooth shoreline fallback containment — completed in source.** Root cause: when SVGPathElement.isPointInFill was unavailable or threw, insideLake ray-cast the original editable vertices while the visible water and shoreline-distance logic used the smoothed canonical SVG path. This could classify a point differently on either side of a curved bank. The fallback now samples the canonical path and uses the same sampled-path cache as shoreline-distance calculations. Commits: 98e281c8bd9875429350aee23b9375fdb73b274f and 8938209a8faa4d862caaf5d52ff11e5f7fde8713. The regression finds an actual point where curve and polygon disagree, forces the SVG method to throw, and compares the fallback result to the native path result. CI pending at closeout.
+2. **Visual evidence pipeline — completed in source/workflows.** The smoke suite now captures initial layout, each of four terrain presets and finished-lake view for desktop, tablet and iPhone-sized Chromium. Both workflows upload seven-day artifacts. Commits: e041b47dff48b7a76d9ca130c38822ef41f8d461, 3c3aa7080706b0c95a7fa37bf2a87fe9d6fa2eae, 31987b26748dda58ce4fd0cafb44c560abbb96a0. First artifact run pending.
+3. **Weekly match schedule boundaries — completed in regression coverage.** Existing day-seven event implementation remains unchanged. Added assertions for days 6, 8, 13 and 14; the pre-existing day-seven test checks event price, entries, schedule label and forecast income. Commit: e041b47dff48b7a76d9ca130c38822ef41f8d461. CI pending.
+4. **Integration review — completed.** Inspected all three main-only commits: 95910c552981d78675410ede34ccafa5b80c1824, a5626f332d9a2c090f31c607db3aebb2a17b7d35, bd7c70232e1b8b479a113b0ab4fce99892f269a8. They touch only preview/index.html and preview assets, not root index.html or the current source/test paths. No merge/rebase was attempted.
+5. **Complex-shape cross-layer regression matrix — partial.** Smooth-path fallback coverage is now explicit, but seeded narrow-cove, acute-peninsula and near-touching-edge fixtures plus all dependent-layer assertions after vertex drag/undo/redo/clear/reload/lake switch are not yet added. This remains open; do not infer it from the generic geometry tests.
+6. **Visual/art review — blocked pending screenshot artifacts.** The pipeline now creates the evidence, but no completed artifact run/captured screenshot set was available at the point of this audit. Human judgement of naturalness/readability remains outstanding.
+7. **Physical Safari — blocked by device access.** This run cannot operate a physical iPhone or iPad. Smallest next action: open the isolated candidate on both devices and run the documented acceptance journey while recording device and OS/Safari versions.
+8. **Progression/economy — partial.** Weekly match events, role-specific booking forecasts and stocking capacity guidance exist. Actual match-day reward/resolution, multi-day goals, upgrade trade-offs and longitudinal balance remain unproven. Keep mortality/disease deferred.
+
+### Role review
+- **Player/angler:** the new fallback fix protects the shoreline as the visual truth for water placement; screenshot evidence will help catch unattractive outputs. Real play enjoyment still needs human review.
+- **Designer/product owner:** match event rhythm is now checked at cycle boundaries. Multi-lake strategic progression remains the largest retention gap.
+- **Visual/art director:** Direction C is unchanged. Four preset captures will make naturalness, proportions, island placement, water readability and bank transitions reviewable; no art approval is claimed yet.
+- **Mobile UX/accessibility:** screenshots cover responsive Chromium profiles, not Safari gesture handling, VoiceOver or native touch ergonomics. Real-device checks remain open.
+- **Developer/architect:** fallback containment and distance sampling now share a canonical curve sample cache. The large single-file app and separate per-lake stores remain architectural risks; no broad refactor was attempted during stabilisation.
+- **Independent QA/release:** regression and screenshot collection are in place, but current changes require fresh CI. PR #2 remains draft, not merged or deployed.
+
+### Validation state at this checkpoint
+- Previous passing evidence: smoke run 50167365095 and validation run 50167365134 on code/test head c8d844c417da13e6550c54e03fbecd9345393f72.
+- The branch has since changed application source, tests and both workflows. Those earlier passes do not validate today's changes.
+- Fresh workflow runs must complete successfully on the latest head before the code tasks can be marked validated.
+- No tests were weakened/deleted. No merge, deploy, publish or spending occurred.
