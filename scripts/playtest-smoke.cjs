@@ -589,9 +589,16 @@ const server=http.createServer((req,res)=>{
    // Moving a shoreline handle must keep existing swims anchored to the new bank.
    const pegAnchorBefore=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,d=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}'),p=(d.pegs||[]).slice(-1)[0];return p?{...p,bankDistance:window.CFTLakeGeometry?.distance(p.x,p.y)??null}:null});
    const verticesBeforePegAnchor=await page.evaluate(()=>window.CFTGetConstructionState?.().vertices||[]);
+   // Trace every editor-mode owner during the handle interaction. A silent tool reset
+   // otherwise turns a supposed handle drag into a shoreline drawing gesture.
+   await page.evaluate(()=>{window.__cftEditorModeTrace=[];window.addEventListener('cft:editor-mode',e=>window.__cftEditorModeTrace.push({owner:e.detail?.owner||null,label:e.detail?.label||'',tool:window.CFTGetEditorTool?.()||null,active:document.querySelector('#mapTools [data-tool="shape"]')?.classList.contains('active')||false}));});
    await page.locator('#mapTools [data-tool="shape"]').click();
+   const shapeModeAfterClick=await page.evaluate(()=>({active:document.querySelector('#mapTools [data-tool="shape"]')?.classList.contains('active')||false,hint:document.querySelector('#toolHint')?.textContent||'',trace:window.__cftEditorModeTrace||[]}));
+   if(!shapeModeAfterClick.active)failures.push(label+' selecting Edit shoreline did not activate Shape mode: '+JSON.stringify(shapeModeAfterClick));
    await page.evaluate(()=>{document.documentElement.style.scrollBehavior='auto'});
    await page.locator('#mapSvg').scrollIntoViewIfNeeded();
+   const shapeModeBeforeDrag=await page.evaluate(()=>({active:document.querySelector('#mapTools [data-tool="shape"]')?.classList.contains('active')||false,hint:document.querySelector('#toolHint')?.textContent||'',trace:window.__cftEditorModeTrace||[]}));
+   if(!shapeModeBeforeDrag.active)failures.push(label+' Shape mode was lost before the first shoreline handle drag: '+JSON.stringify(shapeModeBeforeDrag));
    // Do not reset the page to scrollTop 0 after bringing the map into view.
    await page.waitForFunction(()=>{const r=document.querySelector('#mapSvg').getBoundingClientRect();return r.width>100&&r.height>100&&r.top>=0&&r.bottom<=window.innerHeight});
    const vertexDragTarget=await page.locator('#vertices .vertex').first().boundingBox();
