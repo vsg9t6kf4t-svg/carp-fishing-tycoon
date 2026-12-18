@@ -298,23 +298,25 @@ const server=http.createServer((req,res)=>{
   const afterInvalidReeds=await page.evaluate(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('cft_landscape_lake_'));return k?JSON.parse(localStorage.getItem(k)||'[]').length:0});
   if(afterInvalidReeds!==landscapeBefore)failures.push(label+' allowed bank reeds to be placed in deep water');
   // Positive placement checks: aquatic plants must be accepted inside the canonical water shape and reeds on its outside bank margin.
-  const validHabitatTargets=await page.evaluate(()=>{const svg=document.querySelector('#mapSvg'),g=window.CFTLakeGeometry;if(!svg||!g)return null;const screen=(x,y)=>{const p=svg.createSVGPoint();p.x=x;p.y=y;const q=p.matrixTransform(svg.getScreenCTM());return{x:q.x,y:q.y}};let lily=null,reed=null;for(let y=100;y<=710&&(!lily||!reed);y+=12)for(let x=100;x<=900&&(!lily||!reed);x+=12){const inside=g.contains(x,y);if(!lily&&inside&&g.distance(x,y)>28)lily=screen(x,y);else if(!reed&&!inside){const distance=g.distance(x,y);if(distance>=18&&distance<=70)reed=screen(x,y)}}return{lily,reed}});
+  const validHabitatTargets=await page.evaluate(()=>{const g=window.CFTLakeGeometry;if(!g)return null;let lily=null,reed=null;for(let y=100;y<=710&&(!lily||!reed);y+=12)for(let x=100;x<=900&&(!lily||!reed);x+=12){const inside=g.contains(x,y);if(!lily&&inside&&g.distance(x,y)>28)lily={x,y};else if(!reed&&!inside){const distance=g.distance(x,y);if(distance>=18&&distance<=70)reed={x,y}}}return{lily,reed}});
   if(!validHabitatTargets?.lily||!validHabitatTargets?.reed)failures.push(label+' could not identify valid water and bank habitat targets from the canonical shoreline');
   else{
-   const lilyProjection=await page.evaluate(p=>{const svg=document.querySelector('#mapSvg'),pt=svg.createSVGPoint();pt.x=p.x;pt.y=p.y;const q=pt.matrixTransform(svg.getScreenCTM().inverse()),g=window.CFTLakeGeometry;return{world:{x:q.x,y:q.y},inside:g.contains(q.x,q.y),distance:g.distance(q.x,q.y),rect:(()=>{const r=svg.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height}})()}},validHabitatTargets.lily);
+   await page.evaluate(p=>{const svg=document.querySelector('#mapSvg'),pt=svg.createSVGPoint();pt.x=p.x;pt.y=p.y;const q=pt.matrixTransform(svg.getScreenCTM());window.scrollBy(0,q.y-window.innerHeight/2)},validHabitatTargets.lily);
+   await page.waitForTimeout(60);
+   const lilyScreen=await page.evaluate(p=>{const svg=document.querySelector('#mapSvg'),pt=svg.createSVGPoint();pt.x=p.x;pt.y=p.y;const q=pt.matrixTransform(svg.getScreenCTM()),g=window.CFTLakeGeometry;return{x:q.x,y:q.y,world:p,inside:g.contains(p.x,p.y),distance:g.distance(p.x,p.y)}},validHabitatTargets.lily);
    await page.locator('#landscapeTools [data-landscape="lilies"]').click();
    const lilyToolActive=await page.locator('#landscapeTools [data-landscape="lilies"]').evaluate(b=>b.classList.contains('active'));
    await page.evaluate(()=>{window.__landscapePointerCount=0;window.addEventListener('pointerdown',()=>window.__landscapePointerCount++,true)});
-   if(contextOptions.hasTouch)await page.touchscreen.tap(validHabitatTargets.lily.x,validHabitatTargets.lily.y);else await page.mouse.click(validHabitatTargets.lily.x,validHabitatTargets.lily.y);
+   if(contextOptions.hasTouch)await page.touchscreen.tap(lilyScreen.x,lilyScreen.y);else await page.mouse.click(lilyScreen.x,lilyScreen.y);
    const validLily=await page.evaluate(()=>({object:window.CFTGetLandscapeObjects?.().slice(-1)[0]||null,count:window.CFTGetLandscapeObjects?.().length||0,status:document.querySelector('#landscapeEditStatus')?.textContent||'',toast:document.querySelector('#toast')?.textContent||'',pointerCount:window.__landscapePointerCount}));
    if(!lilyToolActive||!lilyProjection.inside||!validLily.pointerCount||validLily.object?.type!=='lilies')failures.push(label+' valid aquatic lily placement failed: '+JSON.stringify({lilyToolActive,lilyProjection,validLily}));
-   const reedProjection=await page.evaluate(p=>{const svg=document.querySelector('#mapSvg'),pt=svg.createSVGPoint();pt.x=p.x;pt.y=p.y;const q=pt.matrixTransform(svg.getScreenCTM().inverse()),g=window.CFTLakeGeometry;return{world:{x:q.x,y:q.y},inside:g.contains(q.x,q.y),distance:g.distance(q.x,q.y)}},validHabitatTargets.reed);
+   const reedScreen=await page.evaluate(p=>{const svg=document.querySelector('#mapSvg'),pt=svg.createSVGPoint();pt.x=p.x;pt.y=p.y;const q=pt.matrixTransform(svg.getScreenCTM()),g=window.CFTLakeGeometry;return{x:q.x,y:q.y,world:p,inside:g.contains(p.x,p.y),distance:g.distance(p.x,p.y)}},validHabitatTargets.reed);
    await page.locator('#landscapeTools [data-landscape="reeds"]').click();
    const reedToolActive=await page.locator('#landscapeTools [data-landscape="reeds"]').evaluate(b=>b.classList.contains('active'));
    const pointerCountBeforeReed=validLily.pointerCount;
-   if(contextOptions.hasTouch)await page.touchscreen.tap(validHabitatTargets.reed.x,validHabitatTargets.reed.y);else await page.mouse.click(validHabitatTargets.reed.x,validHabitatTargets.reed.y);
+   if(contextOptions.hasTouch)await page.touchscreen.tap(reedScreen.x,reedScreen.y);else await page.mouse.click(reedScreen.x,reedScreen.y);
    const validReed=await page.evaluate(()=>({object:window.CFTGetLandscapeObjects?.().slice(-1)[0]||null,count:window.CFTGetLandscapeObjects?.().length||0,status:document.querySelector('#landscapeEditStatus')?.textContent||'',toast:document.querySelector('#toast')?.textContent||'',pointerCount:window.__landscapePointerCount}));
-   if(!reedToolActive||reedProjection.inside||reedProjection.distance>90||validReed.pointerCount<=pointerCountBeforeReed||validReed.object?.type!=='reeds')failures.push(label+' valid bank reed placement failed: '+JSON.stringify({reedToolActive,reedProjection,validReed}));
+   if(!reedToolActive||reedScreen.inside||reedScreen.distance>90||validReed.pointerCount<=pointerCountBeforeReed||validReed.object?.type!=='reeds')failures.push(label+' valid bank reed placement failed: '+JSON.stringify({reedToolActive,reedScreen,validReed}));
   }
   await page.locator('#mapTools [data-tool="peg"]').click();
   const hint=(await page.locator('#toolHint').textContent())||'';
