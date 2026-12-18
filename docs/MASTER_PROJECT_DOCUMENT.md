@@ -832,3 +832,16 @@ The project is moving forward, but recent work has been too fragmented: several 
 - Exact-head Playtest smoke and validation workflows are pending on `b906b1394eebf53ff93dcd6a4dfcef40ab420d60` at the time of this update. The preceding commit's run is not accepted as final evidence because the migration assertion was subsequently corrected.
 - Remaining acceptance: inspect the actual depth editor visually at 80 × 64, confirm painting remains clipped to the canonical shoreline, and preserve undo/redo, save/reload and per-lake isolation. The higher-resolution grid is not a continuous 3D bathymetric mesh and does not yet model gravel bars, silt or weed as distinct underwater terrain.
 - PR #2 remains open and draft, unmerged and undeployed. Automated Chromium profiles do not substitute for physical iPhone/iPad Safari acceptance. No spending or paid services.
+
+
+### Legacy depth migration passed; depth-boundary visual refinement — 18 December 2026
+
+- Exact-head baseline commit `66673147fea42796d30d77df325eb2cfc8f4f8ad` passed both GitHub Actions workflows on push and pull request: smoke runs `50311415168` and `50311421310`; validation runs `50311415191` and `50311421194`.
+- The smoke logs explicitly report PASS across desktop, tablet and iPhone-sized Chromium profiles. Coverage includes navigation, touch depth painting, smooth shoreline rendering, editing controls, finished-lake toggle, swim placement, single-fish stocking, fishery cashflow, day progression, starting plots and empty new-lake start.
+- The validation workflow included the isolated legacy-save migration fixture. It seeds a populated 40 × 32 grid, then verifies 64 rows × 80 columns, all 5,120 cells retained, the interpolated centre value, a lake-scoped migrated save, and retention of the original legacy record as a backup. The test passed.
+- Downloaded and inspected the 21 visual validation screenshots for desktop, tablet and iPhone-sized profiles, including the actual Depths editor. The screenshot review identified a presentation issue not caught by the earlier assertions: the gold dashed shoreline was too heavy and looked like an editing boundary rather than a water edge.
+- UI refinement in commit `31ff3fceffe40aaf391b963a920cd2c6f40df574`: Depths now uses a thin, continuous shoreline edge with restrained opacity and a lighter water tint. Canonical shoreline geometry, pointer input, painting, storage and clipping are unchanged.
+- Regression assertion in commit `544006a7571aacec3daf79d40c88e1798c8b2417`: desktop/tablet/iPhone smoke coverage now verifies the Depths shoreline remains aligned with the canonical shoreline, uses no dash pattern, and remains a subtle edge no wider than 4 SVG units.
+- Exact-head CI for `544006a7571aacec3daf79d40c88e1798c8b2417` has not yet reported runs at the time of this entry. Do not claim this latest visual refinement passed until both exact-head workflows complete.
+- Remaining product gap: depth sculpting is a saved, interpolated elevation field, not a full 3D underwater mesh. Natural underwater features (gravel bars, silt, weed beds) and a player-facing underwater preview remain future development. Physical iPhone/iPad Safari acceptance is also outstanding; Chromium emulation is not a substitute.
+- PR #2 remains open and draft, unmerged and undeployed. No spending or paid services.
