@@ -582,6 +582,15 @@ const server=http.createServer((req,res)=>{
    await page.waitForFunction(()=>{const r=document.querySelector('#mapSvg').getBoundingClientRect();return r.width>100&&r.height>100&&r.top>=0&&r.bottom<=window.innerHeight});
    const vertexDragTarget=await page.evaluate(()=>{const svg=document.querySelector('#mapSvg'),v=window.CFTGetConstructionState?.().vertices||[],r=svg?.getBoundingClientRect();if(!svg||!r||v.length<3)return null;const x=v[0][0],y=v[0][1],pt=(a,b)=>({x:r.left+a/1000*r.width,y:r.top+b/810*r.height});return{start:pt(x,y),end:pt(x-60,y-45)}});
    if(vertexDragTarget){await page.mouse.move(vertexDragTarget.start.x,vertexDragTarget.start.y);await page.mouse.down();await page.mouse.move(vertexDragTarget.end.x,vertexDragTarget.end.y,{steps:8});await page.mouse.up();await page.waitForTimeout(100);}
+   // Every shoreline-dependent clip must follow the same edited curve after a handle drag.
+   const dependentClipAudit=await page.evaluate(()=>{
+    const shore=document.querySelector('#shoreline')?.getAttribute('d')||'';
+    const depthOutline=document.querySelector('#depthShoreline')?.getAttribute('d')||'';
+    const depthClip=document.querySelector('#depthWaterClip path')?.getAttribute('d')||'';
+    const bedClip=document.querySelector('#lakeBedClipPath')?.getAttribute('d')||'';
+    return{shore,depthOutline,depthClip,bedClip};
+   });
+   if(!dependentClipAudit.shore||dependentClipAudit.depthOutline!==dependentClipAudit.shore||dependentClipAudit.depthClip!==dependentClipAudit.shore||dependentClipAudit.bedClip!==dependentClipAudit.shore)failures.push(label+' depth or lake-bed clipping did not follow the edited canonical shoreline: '+JSON.stringify(dependentClipAudit));
    const pegAnchorAfter=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,d=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}'),p=(d.pegs||[]).slice(-1)[0],shore=document.querySelector('#shoreline'),inside=!!(p&&window.CFTLakeGeometry?.contains(p.x,p.y));return p?{...p,inside,bankDistance:window.CFTLakeGeometry?.distance(p.x,p.y)??null}:null});
    if(!pegAnchorBefore||!pegAnchorAfter||Math.hypot(pegAnchorAfter.x-pegAnchorBefore.x,pegAnchorAfter.y-pegAnchorBefore.y)<5||pegAnchorAfter.inside)failures.push(label+' moving a shoreline handle did not reposition the existing swim safely: '+JSON.stringify({pegAnchorBefore,pegAnchorAfter}));
    if(pegAnchorBefore?.bankDistance!==null&&pegAnchorAfter?.bankDistance!==null&&Math.abs(pegAnchorAfter.bankDistance-pegAnchorBefore.bankDistance)>18)failures.push(label+' shoreline edit changed the swim-to-bank offset excessively: '+JSON.stringify({before:pegAnchorBefore.bankDistance,after:pegAnchorAfter.bankDistance}));
