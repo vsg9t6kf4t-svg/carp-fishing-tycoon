@@ -114,7 +114,7 @@ const server=http.createServer((req,res)=>{
   }
   const depthClipAudit=await page.evaluate(()=>{
    const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,grid=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}').depthGrid||[],shore=document.querySelector('#shoreline'),vertices=window.CFTGetConstructionState?.().vertices||[];
-   const inside=(x,y)=>{let yes=false;for(let i=0,j=vertices.length-1;i<vertices.length;j=i++){const [xi,yi]=vertices[i],[xj,yj]=vertices[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)yes=!yes}return yes};
+   const inside=(x,y)=>window.CFTLakeGeometry?.contains(x,y)??false;
    let painted=0,outside=[];
    for(let gy=0;gy<32;gy++)for(let gx=0;gx<40;gx++)if(grid[gy]?.[gx]!==null&&grid[gy]?.[gx]!==undefined){painted++;const x=(gx+.5)*25,y=(gy+.5)*(810/32);if(!inside(x,y))outside.push({gx,gy,value:grid[gy][gx]})}
    const clip=document.querySelector('#depthWaterClip path');
@@ -218,7 +218,7 @@ const server=http.createServer((req,res)=>{
   const materialTarget=await page.evaluate(()=>{
    const svg=document.querySelector('#mapSvg'),vertices=window.CFTGetConstructionState?.().vertices||[];
    if(!svg||vertices.length<3)return null;
-   const inside=(x,y)=>{let yes=false;for(let i=0,j=vertices.length-1;i<vertices.length;j=i++){const [xi,yi]=vertices[i],[xj,yj]=vertices[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)yes=!yes}return yes};
+   const inside=(x,y)=>window.CFTLakeGeometry?.contains(x,y)??false;
    for(let y=0;y<32;y++)for(let x=0;x<40;x++){const px=(x+.5)*25,py=(y+.5)*(810/32);if(inside(px,py)){const p=svg.createSVGPoint();p.x=px;p.y=py;const q=p.matrixTransform(svg.getScreenCTM());return{x:q.x,y:q.y}}}
    return null;
   });
@@ -240,7 +240,7 @@ const server=http.createServer((req,res)=>{
   await page.locator('#lakeBedEnable').click();
   await page.locator('#lakeBedChoices [data-material="weed"]').click();
   await page.locator('#mapSvg').scrollIntoViewIfNeeded();await page.waitForTimeout(80);
-  const repaintTarget=await page.evaluate(()=>{const svg=document.querySelector('#mapSvg'),vertices=window.CFTGetConstructionState?.().vertices||[];if(!svg||vertices.length<3)return null;const inside=(x,y)=>{let yes=false;for(let i=0,j=vertices.length-1;i<vertices.length;j=i++){const [xi,yi]=vertices[i],[xj,yj]=vertices[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)yes=!yes}return yes};for(let y=0;y<32;y++)for(let x=0;x<40;x++){const px=(x+.5)*25,py=(y+.5)*(810/32);if(inside(px,py)){const p=svg.createSVGPoint();p.x=px;p.y=py;const q=p.matrixTransform(svg.getScreenCTM());return{x:q.x,y:q.y}}}return null});
+  const repaintTarget=await page.evaluate(()=>{const svg=document.querySelector('#mapSvg'),vertices=window.CFTGetConstructionState?.().vertices||[];if(!svg||vertices.length<3)return null;const inside=(x,y)=>window.CFTLakeGeometry?.contains(x,y)??false;for(let y=0;y<32;y++)for(let x=0;x<40;x++){const px=(x+.5)*25,py=(y+.5)*(810/32);if(inside(px,py)){const p=svg.createSVGPoint();p.x=px;p.y=py;const q=p.matrixTransform(svg.getScreenCTM());return{x:q.x,y:q.y}}}return null});
   if(repaintTarget)await page.mouse.click(repaintTarget.x,repaintTarget.y);
   const repaintState=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,g=JSON.parse(localStorage.getItem('cft_materials_lake_'+id)||'[]');return{cells:g.flat().filter(Boolean).length,visible:document.querySelectorAll('#lakeBedLayer rect').length}});
   if(!repaintState.cells||!repaintState.visible)failures.push(label+' could not repaint lake-bed material after Clear undo/redo coverage');
@@ -265,7 +265,7 @@ const server=http.createServer((req,res)=>{
   await page.locator('#lakeBedEnable').click();
   await page.locator('#lakeBedChoices [data-material="weed"]').click();
   await page.locator('#mapSvg').scrollIntoViewIfNeeded();await page.waitForTimeout(80);
-  const crossLayerTargets=await page.evaluate(()=>{const svg=document.querySelector('#mapSvg'),pts=window.CFTGetConstructionState?.().vertices||[];if(!svg||pts.length<3)return null;const inside=(x,y)=>{let yes=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const [xi,yi]=pts[i],[xj,yj]=pts[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)yes=!yes}return yes};let material=null;for(let y=0;y<32&&!material;y++)for(let x=0;x<40&&!material;x++){const wx=(x+.5)*25,wy=(y+.5)*(810/32);if(inside(wx,wy)){const p=svg.createSVGPoint();p.x=wx;p.y=wy;const q=p.matrixTransform(svg.getScreenCTM());material={x:q.x,y:q.y}}}const a=pts[0],b=pts[1],cx=pts.reduce((n,v)=>n+v[0],0)/pts.length,cy=pts.reduce((n,v)=>n+v[1],0)/pts.length,dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1;let nx=-dy/len,ny=dx/len;if(nx*(a[0]-cx)+ny*(a[1]-cy)<0){nx=-nx;ny=-ny}const p=svg.createSVGPoint();p.x=a[0]+nx*18;p.y=a[1]+ny*18;const q=p.matrixTransform(svg.getScreenCTM());return{material,bank:{x:q.x,y:q.y}}});
+  const crossLayerTargets=await page.evaluate(()=>{const svg=document.querySelector('#mapSvg'),pts=window.CFTGetConstructionState?.().vertices||[];if(!svg||pts.length<3)return null;const inside=(x,y)=>window.CFTLakeGeometry?.contains(x,y)??false;let material=null;for(let y=0;y<32&&!material;y++)for(let x=0;x<40&&!material;x++){const wx=(x+.5)*25,wy=(y+.5)*(810/32);if(inside(wx,wy)){const p=svg.createSVGPoint();p.x=wx;p.y=wy;const q=p.matrixTransform(svg.getScreenCTM());material={x:q.x,y:q.y}}}const a=pts[0],b=pts[1],cx=pts.reduce((n,v)=>n+v[0],0)/pts.length,cy=pts.reduce((n,v)=>n+v[1],0)/pts.length,dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1;let nx=-dy/len,ny=dx/len;if(nx*(a[0]-cx)+ny*(a[1]-cy)<0){nx=-nx;ny=-ny}const p=svg.createSVGPoint();p.x=a[0]+nx*18;p.y=a[1]+ny*18;const q=p.matrixTransform(svg.getScreenCTM());return{material,bank:{x:q.x,y:q.y}}});
   if(!crossLayerTargets?.material)failures.push(label+' could not find an interior point for cross-layer clear regression');
   else await page.mouse.click(crossLayerTargets.material.x,crossLayerTargets.material.y);
   await page.locator('#bankAccessPanel [data-finish="grass"]').click();
@@ -570,7 +570,7 @@ const server=http.createServer((req,res)=>{
    const perLakeMaterialTarget=await page.evaluate(()=>{
     const svg=document.querySelector('#mapSvg'),vertices=window.CFTGetConstructionState?.().vertices||[];
     if(!svg||vertices.length<3)return null;
-    const inside=(x,y)=>{let yes=false;for(let i=0,j=vertices.length-1;i<vertices.length;j=i++){const [xi,yi]=vertices[i],[xj,yj]=vertices[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)yes=!yes}return yes};
+    const inside=(x,y)=>window.CFTLakeGeometry?.contains(x,y)??false;
     for(let y=0;y<32;y++)for(let x=0;x<40;x++){const px=(x+.5)*25,py=(y+.5)*(810/32);if(inside(px,py)){const p=svg.createSVGPoint();p.x=px;p.y=py;const q=p.matrixTransform(svg.getScreenCTM());return{x:q.x,y:q.y}}}
     return null;
    });
