@@ -597,3 +597,15 @@ A new regression samples the rendered shoreline around its full length and asser
 - Evidence: [smoke screenshots](https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/actions/runs/50234916444/artifacts/17199286681) and [validation screenshots](https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/actions/runs/50234916485/artifacts/17198583829).
 
 The latest screenshot confirms the water now sits inside the property boundary. The four presets are still simplified stylised shapes, not finished naturalistic art. Continue improving coves, peninsulas and habitat detail while preserving the plot-fit constraint. Physical Safari acceptance is still outstanding. PR #2 remains draft, open, mergeable, unmerged and undeployed; no spending or paid services.
+
+
+## 17. Swim clearance inside purchased land — 18 December 2026
+
+The plot-fit correction now preserves a 50-unit minimum clearance between the smoothed water edge and the property boundary, allowing the 25-unit bank-side swim offset plus additional space for the swim platform. Regression checks now sample the entire rendered lake curve and verify every swim marker is also inside the selected property polygon for all four terrain presets. The smoke harness parses swim-marker transforms and checks containment directly. Commits: 79e6faff2c40a743dace68a85fab9c6f40e00f63 and b5a1d6ad7372d15e6fa7afa55a579aa56c0688e8.
+
+Both workflows passed on code/test head b5a1d6ad7372d15e6fa7afa55a579aa56c0688e8:
+- Playtest smoke run 50235297398 — success on desktop, tablet and iPhone-sized Chromium, including plot containment and swim containment.
+- Playtest validation run 50235297431 — success.
+- Evidence: [smoke screenshots](https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/actions/runs/50235297398/artifacts/17200175320) and [validation screenshots](https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/actions/runs/50235297431/artifacts/17199054066).
+
+PR #2 remains open, draft, mergeable, unmerged and undeployed. The branch is not yet a public playtest URL. Physical Safari acceptance and more naturalistic shoreline art remain release gates. No paid services or spending.
