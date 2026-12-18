@@ -17,7 +17,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Install Playwright
         run: |
           npm init -y
@@ -25,3 +25,11 @@ jobs:
           npx playwright install chromium
       - name: Run desktop, tablet and iPhone smoke tests
         run: node scripts/playtest-smoke.cjs
+      - name: Upload visual playtest evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: carp-tycoon-visual-playtest
+          path: playtest-artifacts/
+          if-no-files-found: warn
+          retention-days: 7
