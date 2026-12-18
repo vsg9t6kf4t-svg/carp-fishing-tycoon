@@ -698,6 +698,8 @@ const server=http.createServer((req,res)=>{
    await page.waitForFunction(()=>document.querySelector('#lakeLayoutStatus')?.textContent.includes('applied:'));
    const presetClip=await page.evaluate(()=>({clip:document.querySelector('#lakeBedClipPath')?.getAttribute('d')||'',shore:document.querySelector('#shoreline')?.getAttribute('d')||''}));
    if(!presetClip.clip||presetClip.clip!==presetClip.shore)failures.push(label+' lake-bed clip did not follow shoreline after terrain preset change: '+style);
+   const previewGeometry=await page.evaluate(()=>{const p=document.querySelector('#newLakePolygon');return{tag:p?.tagName||'',d:p?.getAttribute('d')||'',points:p?.getAttribute('points')||''}});
+   if(previewGeometry.tag.toLowerCase()!=='path'||!previewGeometry.d.includes('C')||previewGeometry.points)failures.push(label+' new-lake preview is not rendered as a smooth closed curve: '+JSON.stringify(previewGeometry));
    const result=await page.evaluate(style=>{const state=window.CFTGetConstructionState?.()||{};return{style,swims:document.querySelectorAll('#pegs .peg').length,vertices:state.vertices?.length||0}},style);
    const audit=await page.evaluate(()=>{
     const state=window.CFTGetConstructionState?.()||{};
