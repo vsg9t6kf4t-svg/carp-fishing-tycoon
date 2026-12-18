@@ -769,3 +769,10 @@ The project is moving forward, but recent work has been too fragmented: several 
 - Exact-head CI on `18cdc2ee002227f45e8bbfc557f95254a2806a4f`: Playtest validation run `50266601058`, success; Playtest smoke run `50266600992`, success. Both workflows passed, including desktop, tablet and iPhone-sized Chromium profiles.
 - This adds automated geometry-integrity coverage only. It is not physical iPhone/iPad Safari acceptance, and the latest screenshot evidence still needs visual inspection.
 - **Next:** inspect the new visual evidence, then run a real device playtest focused on shoreline editing, bank finishing, depth painting, save/reload and clear/undo. Keep PR #2 draft/open/unmerged/undeployed; no spending or paid services.
+
+### Latest visual evidence reviewed — 18 December 2026
+- Validation artifact `17211489438` from run `50266601058` was downloaded and all 18 desktop/tablet/iPhone-sized captures inspected (initial screen, four terrain presets and finished-lake view per profile).
+- The four editable preset silhouettes remain clearly distinguishable: parkland, quarry, twin-basin and winding woodland. The shallow sandy bank transition, lake fill and textured surrounding ground are visible consistently across the three viewport profiles. Swim markers appear outside the water in the supplied preset captures.
+- The finished-lake aerial photograph remains visually strong, but is reference imagery, not player-authored shoreline geometry. The editable build scene still reads as a simplified stylised map with flat water and simple swim markers; it is not yet at the intended naturalistic art quality. This is a confirmed visual/product gap, not a failed geometry test.
+- These captures are static viewport evidence. They do not prove touch interactions on physical devices or cover every edited shoreline state. No physical iPhone/iPad sign-off is claimed.
+- **Next:** prioritize the player playtest of shoreline drawing/editing, bank finishes, depth painting, undo/redo, clear and persistence. Gather actual device feedback before further art polish. PR #2 remains draft/open/unmerged/undeployed; no spending or paid services.
