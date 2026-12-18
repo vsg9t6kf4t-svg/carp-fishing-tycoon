@@ -358,10 +358,9 @@ const server=http.createServer((req,res)=>{
   }
   // Full-year climate regression: the 120-day seasonal cycle must be continuous at every seasonal boundary.
   if(ecologyFixture){
-    let originalOps=ecologyFixture.originalOps;
     const climateTrace=[];
     try{
-      await page.evaluate(({key,initial,materials})=>{localStorage.setItem(key,JSON.stringify(initial));localStorage.setItem('cft_materials_lake_'+window.CFTSiteLakeRegistry?.getActive?.()?.lake?.id,JSON.stringify(materials));},{key:ecologyFixture.opsKey,initial:ecologyFixture.initial,materials:ecologyFixture.empty});
+      await page.evaluate(({key,materialKey,initial,materials})=>{localStorage.setItem(key,JSON.stringify(initial));localStorage.setItem(materialKey,JSON.stringify(materials));},{key:ecologyFixture.opsKey,materialKey:ecologyFixture.materialKey,initial:ecologyFixture.initial,materials:ecologyFixture.empty});
       await page.reload({waitUntil:'domcontentloaded'});
       await page.waitForSelector('.nav [data-go="operate"]');
       await page.locator('.nav [data-go="operate"]').click();
@@ -376,7 +375,7 @@ const server=http.createServer((req,res)=>{
       const boundaryDays=[30,31,60,61,90,91,120];
       console.log(label+' 120-day seasonal continuity regression '+JSON.stringify({boundarySamples:boundaryDays.map(day=>({day:day+1,temp:climateTrace[day]?.temp})),minTemp:Math.min(...climateTrace.map(v=>v.temp)),maxTemp:Math.max(...climateTrace.map(v=>v.temp)),final:climateTrace.at(-1)}));
     }finally{
-      await page.evaluate(({key,original})=>{if(original===null)localStorage.removeItem(key);else localStorage.setItem(key,original);}, {key:ecologyFixture.opsKey,original:ecologyFixture.originalOps});
+      await page.evaluate(({key,materialKey,original,originalMaterials})=>{if(original===null)localStorage.removeItem(key);else localStorage.setItem(key,original);if(originalMaterials===null)localStorage.removeItem(materialKey);else localStorage.setItem(materialKey,originalMaterials);}, {key:ecologyFixture.opsKey,materialKey:ecologyFixture.materialKey,original:ecologyFixture.originalOps,originalMaterials:ecologyFixture.originalMaterials});
       await page.reload({waitUntil:'domcontentloaded'});
       await page.waitForSelector('.nav [data-go="map"]');
       await page.locator('.nav [data-go="map"]').click();
