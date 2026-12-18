@@ -446,7 +446,7 @@ window.CFTApplyLakeLayout=function(style){
  };
  const layout=layouts[style]||layouts.woodland;
  let chosenVertices=layout.vertices.map(p=>p.slice()),chosenPegs=layout.pegs.map(p=>p.slice());
- const plot=svg.querySelector('#plotBoundary'),raw=plot?.getAttribute('points')||'',plotPoints=raw.trim().split(/\\s+/).map(v=>v.split(',').map(Number)).filter(v=>v.length===2&&v.every(Number.isFinite));
+ const plot=svg.querySelector('#plotBoundary'),raw=plot?.getAttribute('points')||'',plotPoints=raw.trim().split(/\s+/).map(v=>v.split(',').map(Number)).filter(v=>v.length===2&&v.every(Number.isFinite));
  if(plotPoints.length>=3){
   const centre=pts=>({x:pts.reduce((n,p)=>n+p[0],0)/pts.length,y:pts.reduce((n,p)=>n+p[1],0)/pts.length}),pc=centre(plotPoints),lc=centre(layout.vertices);
   const insidePlot=(x,y)=>{let inside=false;for(let i=0,j=plotPoints.length-1;i<plotPoints.length;j=i++){const [xi,yi]=plotPoints[i],[xj,yj]=plotPoints[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)inside=!inside}return inside};
