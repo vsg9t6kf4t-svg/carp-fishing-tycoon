@@ -31,12 +31,15 @@ const server=http.createServer((req,res)=>{
     nearTouchingBanks:[[180,180],[820,180],[820,620],[600,620],[600,400],[580,400],[580,620],[180,620]],
     selfCrossing:[[180,180],[820,620],[180,620],[820,180]]
    };
-   return Object.fromEntries(Object.entries(fixtures).map(([name,points])=>[name,window.CFTValidateShoreline?.(points)??null]));
+   const intersects=(a,b,c,d)=>{const cross=(p,q,r)=>(q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x);const x1=cross(a,b,c),x2=cross(a,b,d),x3=cross(c,d,a),x4=cross(c,d,b);return ((x1>1e-6&&x2< -1e-6)||(x1< -1e-6&&x2>1e-6))&&((x3>1e-6&&x4< -1e-6)||(x3< -1e-6&&x4>1e-6));};
+   const curveCrossings=Object.fromEntries(Object.entries(fixtures).map(([name,points])=>{const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',window.CFTGetShorelinePath?.(points)||'');const length=path.getTotalLength(),samples=512,coords=Array.from({length:samples},(_,i)=>path.getPointAtLength(length*i/samples));let crossing=false;for(let i=0;i<samples&&!crossing;i++)for(let j=i+3;j<samples;j++){if(i===0&&j===samples-1)continue;if(intersects(coords[i],coords[(i+1)%samples],coords[j],coords[(j+1)%samples])){crossing=true;break;}}return [name,crossing];}));
+   return {validity:Object.fromEntries(Object.entries(fixtures).map(([name,points])=>[name,window.CFTValidateShoreline?.(points)??null])),curveCrossings};
   });
-  if(shorelineFixtures.narrowCove!==true)failures.push(label+' valid narrow-cove shoreline fixture was rejected: '+JSON.stringify(shorelineFixtures));
-  if(shorelineFixtures.acutePeninsula!==true)failures.push(label+' valid acute-peninsula shoreline fixture was rejected: '+JSON.stringify(shorelineFixtures));
-  if(shorelineFixtures.nearTouchingBanks!==true)failures.push(label+' valid near-touching-bank shoreline fixture was rejected: '+JSON.stringify(shorelineFixtures));
-  if(shorelineFixtures.selfCrossing!==false)failures.push(label+' self-crossing shoreline fixture was not rejected: '+JSON.stringify(shorelineFixtures));
+  if(shorelineFixtures.validity.narrowCove!==true)failures.push(label+' valid narrow-cove shoreline fixture was rejected: '+JSON.stringify(shorelineFixtures));
+  if(shorelineFixtures.validity.acutePeninsula!==true)failures.push(label+' valid acute-peninsula shoreline fixture was rejected: '+JSON.stringify(shorelineFixtures));
+  if(shorelineFixtures.validity.nearTouchingBanks!==true)failures.push(label+' valid near-touching-bank shoreline fixture was rejected: '+JSON.stringify(shorelineFixtures));
+  if(shorelineFixtures.validity.selfCrossing!==false)failures.push(label+' self-crossing shoreline fixture was not rejected: '+JSON.stringify(shorelineFixtures));
+  for(const [name,crossing] of Object.entries(shorelineFixtures.curveCrossings||{}))if(crossing)failures.push(label+' generated smoothed shoreline self-intersects for '+name+': '+JSON.stringify(shorelineFixtures));
   const buildLabels=await page.evaluate(()=>({brand:document.querySelector('.brand')?.textContent||'',footer:document.querySelector('.footer-note')?.textContent||'',body:document.body.innerText.slice(0,100),bodyStart:document.body.innerText.trimStart().slice(0,24)}));
   if(/CFT build 1\.7\.5|live swim materials/i.test(buildLabels.body)||!buildLabels.bodyStart.startsWith('✣ CARP FISHING TYCOON')||!buildLabels.brand.includes('1.8.5')||!buildLabels.footer.includes('1.8.5'))failures.push(label+' visible build labels are stale or inconsistent: '+JSON.stringify(buildLabels));
   fs.mkdirSync(path.join(root,'playtest-artifacts'),{recursive:true});
