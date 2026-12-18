@@ -309,7 +309,7 @@ const server=http.createServer((req,res)=>{
    await page.evaluate(()=>{window.__landscapePointerCount=0;window.addEventListener('pointerdown',()=>window.__landscapePointerCount++,true)});
    if(contextOptions.hasTouch)await page.touchscreen.tap(lilyScreen.x,lilyScreen.y);else await page.mouse.click(lilyScreen.x,lilyScreen.y);
    const validLily=await page.evaluate(()=>({object:window.CFTGetLandscapeObjects?.().slice(-1)[0]||null,count:window.CFTGetLandscapeObjects?.().length||0,status:document.querySelector('#landscapeEditStatus')?.textContent||'',toast:document.querySelector('#toast')?.textContent||'',pointerCount:window.__landscapePointerCount}));
-   if(!lilyToolActive||!lilyProjection.inside||!validLily.pointerCount||validLily.object?.type!=='lilies')failures.push(label+' valid aquatic lily placement failed: '+JSON.stringify({lilyToolActive,lilyProjection,validLily}));
+   if(!lilyToolActive||!lilyScreen.inside||!validLily.pointerCount||validLily.object?.type!=='lilies')failures.push(label+' valid aquatic lily placement failed: '+JSON.stringify({lilyToolActive,lilyScreen,validLily}));
    const reedScreen=await page.evaluate(p=>{const svg=document.querySelector('#mapSvg'),pt=svg.createSVGPoint();pt.x=p.x;pt.y=p.y;const q=pt.matrixTransform(svg.getScreenCTM()),g=window.CFTLakeGeometry;return{x:q.x,y:q.y,world:p,inside:g.contains(p.x,p.y),distance:g.distance(p.x,p.y)}},validHabitatTargets.reed);
    await page.locator('#landscapeTools [data-landscape="reeds"]').click();
    const reedToolActive=await page.locator('#landscapeTools [data-landscape="reeds"]').evaluate(b=>b.classList.contains('active'));
