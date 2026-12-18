@@ -29,6 +29,24 @@ const server=http.createServer((req,res)=>{
   if(brokenImages.length)failures.push(label+' broken imagery: '+brokenImages.join(', '));
   const initialPegAudit=await page.evaluate(()=>{const poly=document.querySelector('#shoreline'),markers=[...document.querySelectorAll('#pegs .peg')];const pts=poly&&poly.getAttribute('d');const inside=(x,y)=>window.CFTLakeGeometry?.contains(x,y)??false;return markers.map(m=>{const t=m.getAttribute('transform').match(/translate\(([-\d.]+)\s+([-\d.]+)\)/);return t?inside(+t[1],+t[2]):true})});
   if(initialPegAudit.some(Boolean))failures.push(label+' default swim markers start in the water');
+  // The smooth rendered shoreline is authoritative. Force the SVG hit-test fallback and
+  // prove it follows the same curve rather than reverting to the unsmoothed control polygon.
+  const curveFallbackAudit=await page.evaluate(()=>{
+   const path=document.querySelector('#cftGeometryShoreline'),vertices=window.CFTGetConstructionState?.().vertices||[];
+   if(!path||typeof path.isPointInFill!=='function'||typeof path.getTotalLength!=='function'||vertices.length<3)return{supported:false};
+   const polygonContains=(x,y)=>{let inside=false;for(let i=0,j=vertices.length-1;i<vertices.length;j=i++){const a=vertices[i],b=vertices[j];if(((a[1]>y)!==(b[1]>y))&&(x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]))inside=!inside}return inside};
+   const total=path.getTotalLength(),samples=[];let mismatch=null;
+   for(let y=8;y<810&&!mismatch;y+=4)for(let x=8;x<1000;x+=4){const expected=path.isPointInFill(new DOMPoint(x,y)),polygon=polygonContains(x,y);if(expected!==polygon){mismatch={x,y,expected,polygon};break}}
+   if(!mismatch)return{supported:true,foundMismatch:false};
+   const descriptor=Object.getOwnPropertyDescriptor(path,'isPointInFill');
+   try{
+    Object.defineProperty(path,'isPointInFill',{configurable:true,value(){throw new Error('forced fallback coverage')}});
+    const actual=window.CFTLakeGeometry.contains(mismatch.x,mismatch.y);
+    return{supported:true,foundMismatch:true,...mismatch,actual,passed:actual===mismatch.expected,totalLength:total};
+   }finally{if(descriptor)Object.defineProperty(path,'isPointInFill',descriptor);else delete path.isPointInFill}
+  });
+  if(!curveFallbackAudit.supported||!curveFallbackAudit.foundMismatch||!curveFallbackAudit.passed)failures.push(label+' curved-shoreline fallback diverged from the rendered SVG fill: '+JSON.stringify(curveFallbackAudit));
+
   if(await page.locator('.nav [data-go="swims"],.nav [data-go="walk"]').count()!==0)failures.push(label+' decorative swim/walk tabs remain in navigation');
   if(await page.locator('#groundOverlay').count()!==0)failures.push(label+' obsolete artificial flooring overlay is still present');
   // The Build shortcut must be exercised from the Build pane, not while its controls are hidden.
