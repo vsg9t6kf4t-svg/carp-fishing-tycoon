@@ -709,3 +709,22 @@ The uploaded Chromium contact sheet was inspected. The finished-lake aerial pres
 4. Only after geometry gates are green, redesign the editor-stage scene with believable bank terrain, water-edge transitions, depth shading and visible habitat placement. Preserve mobile touch targets and provide a separate high-quality finished-lake view.
 
 **Current validation:** both Playtest smoke and Playtest validation are green on `f5bde05`. This is automated Chromium coverage for desktop, tablet and emulated iPhone profiles; it is not physical iPhone/iPad Safari acceptance. PR #2 remains draft, open, unmerged and undeployed. No paid services or spending.
+
+## 22. Delivery productivity protocol — 18 December 2026
+
+The project is moving forward, but recent work has been too fragmented: several small test/documentation commits and repeated CI runs have consumed time without a corresponding player-visible improvement. From this point, use an outcome-led vertical-slice workflow.
+
+### Execution rules
+1. **One meaningful player outcome per work batch.** Choose the highest-impact issue that can be completed end-to-end (reproduce → root cause → implementation → regression coverage → adjacent checks → player-facing result). Avoid accumulating isolated diagnostics without closing the underlying player problem.
+2. **Batch related work before pushing.** Inspect all relevant source, tests and documentation first. Make the coherent source/test changes together where the available GitHub workflow permits; avoid intermediate commits that trigger duplicate CI. Update this master document at milestones, not after every small commit.
+3. **Prefer real behaviour tests.** Exercise the actual editor interaction and resulting state wherever practical. Test-only exports are acceptable only when they expose a stable domain capability and are used by multiple meaningful regression cases; avoid adding one-off diagnostic APIs that never become product capabilities.
+4. **Use a strict definition of done.** A task is complete only when the original defect is reproduced or the requirement is explicit, the root cause is addressed, regression tests pass on the exact final head, adjacent functionality is checked, and the player benefit is described. A green CI run on an earlier commit does not validate later changes.
+5. **Separate engineering and player-value gates.** After each technical batch, inspect screenshots and interaction flows from the player perspective. Do not spend a full session polishing low-impact internal checks while the construction experience remains visually flat or confusing.
+6. **Limit parallel work on the same branch.** Do not make concurrent writes to the same file or start another implementation batch while the previous head's CI is still unresolved, unless the next change is a direct correction of a known failure.
+7. **Keep a visible outcome ledger.** At closeout, report: player-facing outcome delivered; exact commit; tests run on that commit; remaining defects; and the next single highest-value task. Mark blockers explicitly. Do not report activity or number of commits as progress.
+
+### Immediate priority order
+- Finish and verify the smoothed-shoreline curve gate now added to the smoke suite.
+- Then complete one end-to-end geometry integrity slice: accepted/rejected vertex edit, peg/swim placement, depth/material/bank/habitat consistency, Undo/Redo, clear, save/reload and lake switch.
+- Once that slice is green, shift the main development effort to the construction editor's visual quality and usability, then multi-lake progression and replay value.
+- Keep PR #2 draft, open, unmerged and undeployed. No spending, paid services or weakened tests. Physical iPhone/iPad Safari remains a separate acceptance gate.
