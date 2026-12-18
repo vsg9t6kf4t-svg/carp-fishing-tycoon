@@ -24,6 +24,19 @@ const server=http.createServer((req,res)=>{
   page.on('console',m=>{if(m.type()==='error')failures.push(label+' console: '+m.text())});
   await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
   await page.waitForTimeout(700);
+  const shorelineFixtures=await page.evaluate(()=>{
+   const fixtures={
+    narrowCove:[[180,180],[820,180],[820,620],[600,620],[600,360],[400,360],[400,620],[180,620]],
+    acutePeninsula:[[180,180],[820,180],[820,620],[530,620],[500,300],[470,620],[180,620]],
+    nearTouchingBanks:[[180,180],[820,180],[820,620],[600,620],[600,400],[580,400],[580,620],[180,620]],
+    selfCrossing:[[180,180],[820,620],[180,620],[820,180]]
+   };
+   return Object.fromEntries(Object.entries(fixtures).map(([name,points])=>[name,window.CFTValidateShoreline?.(points)??null]));
+  });
+  if(shorelineFixtures.narrowCove!==true)failures.push(label+' valid narrow-cove shoreline fixture was rejected: '+JSON.stringify(shorelineFixtures));
+  if(shorelineFixtures.acutePeninsula!==true)failures.push(label+' valid acute-peninsula shoreline fixture was rejected: '+JSON.stringify(shorelineFixtures));
+  if(shorelineFixtures.nearTouchingBanks!==true)failures.push(label+' valid near-touching-bank shoreline fixture was rejected: '+JSON.stringify(shorelineFixtures));
+  if(shorelineFixtures.selfCrossing!==false)failures.push(label+' self-crossing shoreline fixture was not rejected: '+JSON.stringify(shorelineFixtures));
   const buildLabels=await page.evaluate(()=>({brand:document.querySelector('.brand')?.textContent||'',footer:document.querySelector('.footer-note')?.textContent||'',body:document.body.innerText.slice(0,100),bodyStart:document.body.innerText.trimStart().slice(0,24)}));
   if(/CFT build 1\.7\.5|live swim materials/i.test(buildLabels.body)||!buildLabels.bodyStart.startsWith('✣ CARP FISHING TYCOON')||!buildLabels.brand.includes('1.8.5')||!buildLabels.footer.includes('1.8.5'))failures.push(label+' visible build labels are stale or inconsistent: '+JSON.stringify(buildLabels));
   fs.mkdirSync(path.join(root,'playtest-artifacts'),{recursive:true});
