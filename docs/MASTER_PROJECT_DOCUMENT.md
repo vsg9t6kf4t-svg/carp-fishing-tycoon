@@ -754,3 +754,12 @@ The project is moving forward, but recent work has been too fragmented: several 
 - Scope/limitation: this is automated Chromium coverage, not physical iPhone/iPad Safari acceptance. The latest screenshot artifact still requires visual inspection.
 - **Next highest-value task:** extend the same geometry integrity gate to depth and material grids after shoreline edits, including clipping, save/reload, lake switching and clear/undo/redo. Then address any uncovered failures before adding further surface decoration.
 - PR #2 remains draft/open/unmerged/undeployed. No spending or paid services.
+
+
+### Shoreline Clear legacy-depth cleanup and cross-layer regression passed — 18 December 2026
+- Product fix commit: `5a6733736be0e49a89349b1d92ef3b7d33bb4fe6`. Shoreline Clear now explicitly empties the legacy `depthMarks` collection as well as the editable depth grid and dependent shoreline layers, preventing stale depth marks from surviving a clear.
+- Regression coverage commit: `47fad25d4698605a36ec5cfe07a7035b5a2f7544` added assertions for Clear/Undo/Redo. Its first run exposed a test-audit omission: the Undo audit read the construction record but initially did not include its `depthMarks` count.
+- Test correction commit: `618f5acd591488fa97e7c43fb2e743e749d58cfe` reads `depthMarks` from the restored construction record. The application behaviour and assertions were retained; the test data was corrected rather than weakening the check.
+- Exact-head CI on `618f5acd591488fa97e7c43fb2e743e749d58cfe`: Playtest validation run `50264536852`, success; Playtest smoke run `50264536776`, success. Browser interaction steps passed for desktop, tablet and iPhone-sized Chromium profiles. This does not establish physical iPhone/iPad Safari acceptance.
+- Test limitation to address in a future batch: the current clear fixture reports zero legacy `depthMarks` before Clear, so it verifies that the empty collection remains empty but does not yet prove that a populated legacy collection is cleared. Inspect whether the legacy representation is still reachable/created before adding a realistic non-empty fixture; do not manufacture a stale-data case that the application can never produce.
+- PR #2 remains open/draft, unmerged and undeployed. No spending or paid services.
