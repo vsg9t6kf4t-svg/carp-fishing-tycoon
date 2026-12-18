@@ -695,7 +695,9 @@ const server=http.createServer((req,res)=>{
    if(visiblePreview.length!==1||visiblePreview[0]!==style)failures.push(label+' '+style+' selection shows the wrong concept preview: '+visiblePreview.join(','));
    page.once('dialog',dialog=>dialog.accept());
    await page.locator('#applyLakeLayout').click();
-   await page.waitForFunction(()=>document.querySelector('#lakeLayoutStatus')?.textContent.includes('applied:'));
+   await page.waitForTimeout(180);
+   const applyDiagnostic=await page.evaluate(()=>({status:document.querySelector('#lakeLayoutStatus')?.textContent||'',applyType:typeof window.CFTApplyLakeLayout,plotPoints:document.querySelector('#plotBoundary')?.getAttribute('points')||'',vertices:window.CFTGetConstructionState?.().vertices?.length||0}));
+   if(!applyDiagnostic.status.includes('applied:')){failures.push(label+' '+style+' layout application did not complete: '+JSON.stringify(applyDiagnostic));continue;}
    const plotFitAudit=await page.evaluate(()=>{const plot=document.querySelector('#plotBoundary'),shore=document.querySelector('#shoreline'),points=plot?.getAttribute('points')||'',length=shore?.getTotalLength?.()||0;if(!plot||!points.trim()||!length)return{hasPlot:false,outside:0,samples:0};let outside=0,samples=0;for(let d=0;d<length;d+=8){const p=shore.getPointAtLength(d);samples++;if(!plot.isPointInFill(new DOMPoint(p.x,p.y)))outside++}return{hasPlot:true,outside,samples,plotPoints:points.trim().split(/\s+/).length}});
    if(!plotFitAudit.hasPlot||plotFitAudit.outside)failures.push(label+' '+style+' lake outline is not fully inside the selected land boundary: '+JSON.stringify(plotFitAudit));
    const presetClip=await page.evaluate(()=>({clip:document.querySelector('#lakeBedClipPath')?.getAttribute('d')||'',shore:document.querySelector('#shoreline')?.getAttribute('d')||''}));
