@@ -24,6 +24,8 @@ const server=http.createServer((req,res)=>{
   page.on('console',m=>{if(m.type()==='error')failures.push(label+' console: '+m.text())});
   await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
   await page.waitForTimeout(700);
+  fs.mkdirSync(path.join(root,'playtest-artifacts'),{recursive:true});
+  await page.screenshot({path:path.join(root,'playtest-artifacts',label+'-initial.png'),fullPage:true});
   await page.waitForFunction(()=>[...document.images].every(img=>img.complete),null,{timeout:15000});
   const brokenImages=await page.locator('img').evaluateAll(imgs=>imgs.filter(img=>!img.complete||img.naturalWidth===0).map(img=>img.getAttribute('src')||img.id||'unnamed image'));
   if(brokenImages.length)failures.push(label+' broken imagery: '+brokenImages.join(', '));
@@ -159,7 +161,7 @@ const server=http.createServer((req,res)=>{
   await page.locator('.nav [data-go="map"]').click();
   const view=page.locator('#toggleLakeView');
   if(await view.count()!==1)failures.push(label+' finished-lake view control is missing');
-  else {await view.click();if(!(await page.locator('#mapArea').evaluate(el=>el.classList.contains('lake-view-mode'))))failures.push(label+' finished-lake view did not activate');if(await page.locator('#mapTools').isVisible())failures.push(label+' editor tools remain visible in finished-lake view');await view.click();if(await page.locator('#mapArea').evaluate(el=>el.classList.contains('lake-view-mode')))failures.push(label+' finished-lake view did not return to editor');}
+  else {await view.click();if(!(await page.locator('#mapArea').evaluate(el=>el.classList.contains('lake-view-mode'))))failures.push(label+' finished-lake view did not activate');if(await page.locator('#mapTools').isVisible())failures.push(label+' editor tools remain visible in finished-lake view');await page.locator('#mapArea').screenshot({path:path.join(root,'playtest-artifacts',label+'-finished-lake.png')});await view.click();if(await page.locator('#mapArea').evaluate(el=>el.classList.contains('lake-view-mode')))failures.push(label+' finished-lake view did not return to editor');}
   // Bank finishes must paint against the same editable shoreline geometry on touch and desktop.
   await page.locator('#bankAccessPanel [data-finish="grass"]').click();
   await page.locator('#bankPaintEnable').click();
@@ -451,6 +453,10 @@ const server=http.createServer((req,res)=>{
   for(const roleCase of roleCases){await page.locator('#lakeSelect').selectOption(roleCase.value||{label:roleCase.label});await page.waitForTimeout(100);const forecast=await page.evaluate(()=>window.CFTGetBookingForecast?.(4));const subtitle=await page.locator('#opsBookingSub').textContent();if(!forecast||forecast.role!==roleCase.role||forecast.booked!==roleCase.booked||forecast.ticketPrice!==roleCase.price||forecast.income!==roleCase.income)failures.push(label+' '+roleCase.name+' booking forecast is not differentiated correctly: '+JSON.stringify(forecast));if(!subtitle?.includes(roleCase.copy)||!subtitle.includes('£'+roleCase.price)||(roleCase.schedule&&!subtitle.includes(roleCase.schedule)))failures.push(label+' '+roleCase.name+' booking explanation is missing from the player UI: '+subtitle);}
   const matchEventForecast=await page.evaluate(()=>window.CFTGetBookingForecast?.(4,7));
   if(!matchEventForecast||!matchEventForecast.isMatchDay||matchEventForecast.bookingLabel!=='Match event entries'||matchEventForecast.booked!==4||matchEventForecast.ticketPrice!==18||matchEventForecast.income!==72||matchEventForecast.scheduleText!=='Match event today')failures.push(label+' scheduled match-day forecast is incorrect: '+JSON.stringify(matchEventForecast));
+  const matchBoundaryForecasts=await page.evaluate(()=>[6,8,13,14].map(day=>window.CFTGetBookingForecast?.(4,day)));
+  const matchBoundaryExpected=[{day:6,event:false,days:1,price:12},{day:8,event:false,days:6,price:12},{day:13,event:false,days:1,price:12},{day:14,event:true,days:0,price:18}];
+  if(matchBoundaryForecasts.some((f,i)=>!f||f.isMatchDay!==matchBoundaryExpected[i].event||f.ticketPrice!==matchBoundaryExpected[i].price||!f.scheduleText.includes(matchBoundaryExpected[i].event?'today':matchBoundaryExpected[i].days+' day')))failures.push(label+' weekly match schedule boundary is inconsistent: '+JSON.stringify(matchBoundaryForecasts));
+
   await page.locator('#lakeSelect').selectOption(firstLakeId);await page.waitForTimeout(100);
   await page.locator('.nav [data-go="stock"]').click();
   const stockRoleCases=[{value:firstLakeId,label:'Day-ticket water',target:'1,600kg recommended biomass'},{label:'The Specimen Lake',target:'900kg recommended biomass'},{label:'The Match Lake',target:'2,000kg recommended biomass'}];
@@ -699,6 +705,7 @@ const server=http.createServer((req,res)=>{
    if(result?.swims<5||result?.vertices<12||audit.vertices.length<12)failures.push(label+' '+style+' preset generated incomplete geometry or too few swims');
    if(audit.pegs.some(Boolean))failures.push(label+' '+style+' preset placed a swim inside the water');
    if(audit.depth!==0)failures.push(label+' '+style+' preset did not clear old depth painting');
+   await page.locator('#mapArea').screenshot({path:path.join(root,'playtest-artifacts',label+'-preset-'+style+'.png')});
   }
   if(new Set(presetSignatures).size!==4)failures.push(label+' terrain presets do not all produce distinct shoreline geometry');
   await context.close();
