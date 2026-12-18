@@ -122,8 +122,8 @@ const server=http.createServer((req,res)=>{
     const key='cft_construction_lake_'+id,stored=JSON.parse(localStorage.getItem(key)||'{}'),grid=stored.depthGrid||[],vertices=window.CFTGetConstructionState?.().vertices||[];
     const inside=(x,y)=>window.CFTLakeGeometry?.contains(x,y)??false;
     const candidates=[];
-    for(let gy=0;gy<32;gy++)for(let gx=0;gx<40;gx++){
-     const x=(gx+.5)*25,y=(gy+.5)*(810/32);
+    for(let gy=0;gy<64;gy++)for(let gx=0;gx<80;gx++){
+     const x=(gx+.5)*12.5,y=(gy+.5)*(810/64);
      if((grid[gy]?.[gx]??null)===null&&inside(x,y)){
       const pt=svg.createSVGPoint();pt.x=x;pt.y=y;const screen=pt.matrixTransform(svg.getScreenCTM());candidates.push({x:screen.x,y:screen.y,gx,gy});
      }
@@ -142,7 +142,7 @@ const server=http.createServer((req,res)=>{
     const svg=document.querySelector('#depthSvg'),vertices=window.CFTGetConstructionState?.().vertices||[],id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,grid=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}').depthGrid||[];
     if(!svg||vertices.length<3)return null;
     const inside=(x,y)=>window.CFTLakeGeometry?.contains(x,y)??false;
-    for(let gy=0;gy<32;gy++)for(let gx=0;gx<40;gx++){const x=(gx+.5)*25,y=(gy+.5)*(810/32);if((grid[gy]?.[gx]??null)===null&&inside(x,y)){const r=svg.getBoundingClientRect();return{x:r.left+x/1000*r.width,y:r.top+y/810*r.height,gx,gy}}}
+    for(let gy=0;gy<64;gy++)for(let gx=0;gx<80;gx++){const x=(gx+.5)*12.5,y=(gy+.5)*(810/64);if((grid[gy]?.[gx]??null)===null&&inside(x,y)){const r=svg.getBoundingClientRect();return{x:r.left+x/1000*r.width,y:r.top+y/810*r.height,gx,gy}}}
     return null;
    });
    const beforeTouch=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,d=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}');return(d.depthGrid||[]).flat().filter(v=>v!==null).length});
@@ -157,7 +157,7 @@ const server=http.createServer((req,res)=>{
    const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,grid=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}').depthGrid||[],shore=document.querySelector('#shoreline'),vertices=window.CFTGetConstructionState?.().vertices||[];
    const inside=(x,y)=>window.CFTLakeGeometry?.contains(x,y)??false;
    let painted=0,outside=[];
-   for(let gy=0;gy<32;gy++)for(let gx=0;gx<40;gx++)if(grid[gy]?.[gx]!==null&&grid[gy]?.[gx]!==undefined){painted++;const x=(gx+.5)*25,y=(gy+.5)*(810/32);if(!inside(x,y))outside.push({gx,gy,value:grid[gy][gx]})}
+   for(let gy=0;gy<64;gy++)for(let gx=0;gx<80;gx++)if(grid[gy]?.[gx]!==null&&grid[gy]?.[gx]!==undefined){painted++;const x=(gx+.5)*12.5,y=(gy+.5)*(810/64);if(!inside(x,y))outside.push({gx,gy,value:grid[gy][gx]})}
    const clip=document.querySelector('#depthWaterClip path');
    const canonical=document.querySelector('#cftGeometryShoreline');return{painted,outside,paintClip:document.querySelector('#depthPaint')?.getAttribute('clip-path'),clipMatchesShore:!!clip&&clip.getAttribute('d')===(shore?.getAttribute('d')||''),canonicalMatchesShore:!!canonical&&canonical.getAttribute('d')===(shore?.getAttribute('d')||'')};
   });
