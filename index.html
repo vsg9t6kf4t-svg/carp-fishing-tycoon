@@ -456,6 +456,8 @@ window.CFTApplyLakeLayout=function(style){
   let fitted=false;for(let scale=.98;scale>=.18;scale*=.94){const candidate=layout.vertices.map(p=>[pc.x+(p[0]-lc.x)*scale,pc.y+(p[1]-lc.y)*scale]);if(candidateFits(candidate)){chosenVertices=candidate;chosenPegs=layout.pegs.map(p=>[pc.x+(p[0]-lc.x)*scale,pc.y+(p[1]-lc.y)*scale]);fitted=true;break}}
   if(!fitted){showToast('This lake layout does not fit safely inside the selected land. Choose a larger plot.');return{swims:0,style,vertices:0,fit:false}}
  }
+ // Record undo only after the layout has passed every fit check; rejected attempts must be no-ops.
+ window.CFTRecordEditorHistory?.();
  vertices=chosenVertices;pegs=chosenPegs.map((p,i)=>({id:i+1,x:p[0],y:p[1]}));
  normalisePegsToBank();selected=1;depthMarks=[];depthGrid=Array.from({length:32},()=>Array(40).fill(null));
  tool='select';document.querySelectorAll('#mapTools .tool').forEach(x=>x.classList.toggle('active',x.dataset.tool==='select'));
@@ -925,7 +927,7 @@ const controls=document.createElement('div');controls.id='cftHistoryControls';co
 controls.innerHTML='<button id="cftUndo" class="btn" type="button" data-cft-history="undo" disabled>↶ Undo</button><button id="cftRedo" class="btn" type="button" data-cft-history="redo" disabled>↷ Redo</button><span style="font-size:11px;color:#bdc9bb">Undo / redo your latest design changes</span>';
 const mapTools=document.getElementById('mapTools');if(mapTools)mapTools.before(controls);
 controls.addEventListener('click',e=>{const b=e.target.closest('[data-cft-history]');if(b){e.preventDefault();e.stopPropagation();travel(b.dataset.cftHistory)}});
-const actionSelector='#groundChoices button,#applyLakeLayout,#mapReset,#removePeg,#shoreClear,#bankAccessClear,#lakeBedClear,#bankPathFinish';
+const actionSelector='#groundChoices button,#mapReset,#removePeg,#shoreClear,#bankAccessClear,#lakeBedClear,#bankPathFinish';
 document.addEventListener('click',e=>{if(e.target.closest('[data-cft-history]'))return;if(e.target.closest(actionSelector))record()},true);
 let pointerRecorded=false;
 document.addEventListener('pointerdown',e=>{if(pointerRecorded)return;if(e.target.closest('#mapSvg,#depthSvg')){pointerRecorded=true;record()}},true);
