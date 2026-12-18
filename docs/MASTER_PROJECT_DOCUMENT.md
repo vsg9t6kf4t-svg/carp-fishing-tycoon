@@ -559,3 +559,17 @@ A subsequent clean run on final documentation head `e9fc516b0e281636d2713815c1ba
 - Visual evidence artifacts were uploaded: [smoke evidence](https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/actions/runs/50232823800/artifacts/17198835724) and [validation evidence](https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/actions/runs/50232823823/artifacts/17197348726).
 
 This confirms automated Chromium coverage only; it is not a physical iPhone Safari or iPad Safari sign-off. The working PR is still draft and unmerged, with no deployment or publishing. Current branch and PR head at this update: `e9fc516b0e281636d2713815c1ba814c6e0c7f65`.
+
+
+## 14. Screenshot review, visible build labels and latest validation — 18 December 2026
+
+The visual artifact from run 50232823800 was reviewed at phone and desktop sizes. It confirms the photo-based fishery presentation is materially stronger than the schematic construction preview, but the schematic terrain presets remain angular and need a more organic shoreline treatment before art sign-off. The finished photo view also shows a faint rectangular/pixelated patch around the central island; this is recorded for source-layer investigation rather than assumed to be acceptable. Physical-device review remains outstanding.
+
+Screenshot review also caught a stale development string rendered above the header (CFT build 1.7.5: live swim materials) and a mismatch between the header (1.8.3) and footer (1.8.5). The stray label was removed, the header was aligned to 1.8.5, and a smoke assertion now rejects the stale string or inconsistent version labels. Commits: f0e881c411531a7992892791f509def4bd5dfab2 and 5aef38daf0a2100d567beb2d29ae629952edf1ec.
+
+Fresh workflows on code/test head 5aef38daf0a2100d567beb2d29ae629952edf1ec both passed:
+- Playtest smoke tests run 50233270664 — success across desktop, tablet and iPhone-sized Chromium, including actual touchscreen tap coverage and the latest label assertion.
+- Playtest validation run 50233270719 — success, including HTML/inline JavaScript and responsive browser checks.
+- Visual evidence: [smoke screenshots](https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/actions/runs/50233270664/artifacts/17197334910) and [validation screenshots](https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/actions/runs/50233270719/artifacts/17198423204).
+
+The earlier section 13 result on e9fc516 is a historical milestone; this section supersedes it as the latest passing code/test state. PR #2 remains open and draft, currently mergeable, unmerged and undeployed. No paid services or spending were used. Automated Chromium success does not replace physical iPhone Safari/iPad Safari testing.
