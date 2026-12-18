@@ -895,3 +895,14 @@ The project is moving forward, but recent work has been too fragmented: several 
 - The first interpolated-brush candidate failed the HTML inline-script parser because a literal escaped newline was inserted into the script. This was a real syntax failure, not a test-environment issue; the browser suite was correctly blocked.
 - Corrected the stray escape and corrected the fallback shoreline point parser's whitespace regular expression. The final source correction is commit `53b8fe1b61c802a6b0ea181217dc98bde03b3f8b`.
 - The intermediate failing runs are retained as evidence and must not be reported as passes. Exact-head validation and smoke workflows have been queued for the corrected commit; acceptance is pending their results.
+
+
+### Exact-head brush validation and ecology audit — 18 December 2026
+
+- Corrected source head: `ea6c7b141150222ad46e4e849d285a58bbb54ce8`.
+- Playtest smoke workflow run `50314560187`: SUCCESS. Browser smoke completed for desktop, tablet and iPhone-sized Chromium; visual evidence uploaded.
+- Playtest validation workflow run `50314559750`: SUCCESS. HTML/inline-JavaScript validation, Chromium installation and desktop/tablet/iPhone-sized smoke completed; visual evidence uploaded.
+- Artifact `carp-tycoon-visual-playtest` (`17235407066`) reviewed: 21 screenshots covering initial, four preset, finished-lake and depth-editor views across desktop, tablet and iPhone-sized profiles. The finished aerial presentation is clean with no non-georeferenced editable outline. The four editable presets remain deliberately simplified water silhouettes; they need a later natural-shape/art pass. The visible depth patch in the depth-editor captures is the smoke suite's test paint, not evidence of a finished art treatment.
+- **Ecology clarification:** the earlier brush note saying lake-bed materials do not affect fish behaviour/management was too broad and is superseded. The existing `lakeBed()` calculation reads the active lake's material grid and derives gravel/silt/clay/weed proportions plus a foraging factor. The day-advance simulation uses that factor in natural nutrient breakdown, water-quality recovery and natural carp growth. This connection already exists; the next task is to strengthen direct regression coverage and review the balance, not build a duplicate ecology system.
+- Current gap identified for follow-up: the ecology calculation's material proportions are currently normalised over painted cells, rather than all valid lake-bed cells. This may let a very small painted patch represent the entire lake bed. Treat this as a modelling issue to validate and correct with a controlled regression before claiming realistic habitat effects.
+- Automated Chromium emulation is not physical iPhone/iPad Safari acceptance. No merge, deploy, publish or spending occurred. PR #2 remains open, draft and unmerged.
