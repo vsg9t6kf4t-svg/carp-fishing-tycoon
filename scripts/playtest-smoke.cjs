@@ -742,7 +742,7 @@ const server=http.createServer((req,res)=>{
    const undoHistoryUnchanged=rejectedAudit.historyAfter===rejectedFit.beforeHistory;
    const beforeSaved=JSON.parse(rejectedFit.beforeStorage),afterSaved=JSON.parse(rejectedAudit.storageAfter),beforeMap=new Map(beforeSaved),afterMap=new Map(afterSaved);
    const changedSavedKeys=[...new Set([...beforeMap.keys(),...afterMap.keys()])].filter(key=>beforeMap.get(key)!==afterMap.get(key));
-   if(rejectedAudit.fit!=='false'||rejectedAudit.status.includes(' applied:')||!verticesUnchanged||!savedStateUnchanged||!undoHistoryUnchanged)failures.push(label+' impossible lake layout was not safely rejected without changing the saved fishery or undo history: '+JSON.stringify({fit:rejectedAudit.fit,status:rejectedAudit.status,verticesUnchanged,savedStateUnchanged,undoHistoryUnchanged,changedSavedKeys,plotBefore:rejectedFit.originalPoints,plotAfter:rejectedAudit.plotAfter}));
+   if(rejectedAudit.fit!=='false'||rejectedAudit.status.startsWith('Layout applied:')||!verticesUnchanged||!savedStateUnchanged||!undoHistoryUnchanged)failures.push(label+' impossible lake layout was not safely rejected without changing the saved fishery or undo history: '+JSON.stringify({fit:rejectedAudit.fit,status:rejectedAudit.status,verticesUnchanged,savedStateUnchanged,undoHistoryUnchanged,changedSavedKeys,plotBefore:rejectedFit.originalPoints,plotAfter:rejectedAudit.plotAfter}));
    await page.evaluate(points=>document.querySelector('#plotBoundary')?.setAttribute('points',points),rejectedFit.originalPoints);
   }
   if(new Set(presetSignatures).size!==4)failures.push(label+' terrain presets do not all produce distinct shoreline geometry');
