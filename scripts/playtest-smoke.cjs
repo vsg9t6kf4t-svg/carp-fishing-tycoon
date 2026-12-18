@@ -100,8 +100,8 @@ const server=http.createServer((req,res)=>{
    const touchTarget=await page.evaluate(()=>{
     const svg=document.querySelector('#depthSvg'),vertices=window.CFTGetConstructionState?.().vertices||[],id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,grid=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}').depthGrid||[];
     if(!svg||vertices.length<3)return null;
-    const inside=(x,y)=>{let yes=false;for(let i=0,j=vertices.length-1;i<vertices.length;j=i++){const [xi,yi]=vertices[i],[xj,yj]=vertices[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)yes=!yes}return yes};
-    for(let gy=0;gy<32;gy++)for(let gx=0;gx<40;gx++){const x=(gx+.5)*25,y=(gy+.5)*(810/32);if((grid[gy]?.[gx]??null)===null&&inside(x,y)){const p=svg.createSVGPoint();p.x=x;p.y=y;const q=p.matrixTransform(svg.getScreenCTM());return{x:q.x,y:q.y,gx,gy}}}
+    const inside=(x,y)=>window.CFTLakeGeometry?.contains(x,y)??false;
+    for(let gy=0;gy<32;gy++)for(let gx=0;gx<40;gx++){const x=(gx+.5)*25,y=(gy+.5)*(810/32);if((grid[gy]?.[gx]??null)===null&&inside(x,y)){const r=svg.getBoundingClientRect();return{x:r.left+x/1000*r.width,y:r.top+y/810*r.height,gx,gy}}}
     return null;
    });
    const beforeTouch=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,d=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}');return(d.depthGrid||[]).flat().filter(v=>v!==null).length});
