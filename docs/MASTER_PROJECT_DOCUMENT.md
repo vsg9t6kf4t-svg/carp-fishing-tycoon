@@ -621,3 +621,21 @@ The latest code/test head 9c1b65f04d68ed45daa9b8e6152ceac57070fa57 passed both w
 - Evidence: [smoke screenshots](https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/actions/runs/50235690083/artifacts/17199796094) and [validation screenshots](https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/actions/runs/50235690039/artifacts/17200126202).
 
 PR #2 remains open and draft, currently mergeable, unmerged and undeployed. Automated browser testing is green; physical iPhone Safari/iPad Safari acceptance and final art review are still required before calling the playtest ready. No spending or paid services.
+
+
+## 19. Rejected-layout regression investigation — 18 December 2026, 07:05 UTC
+
+Latest tested code/test head `69b26d257d3333d24b007d8edc006f4124474a89` failed both automated workflows:
+- Smoke run `50238817001`: failed in desktop/tablet/iPhone smoke suite.
+- Validation run `50238816976`: HTML/inline-JS validation passed; desktop/tablet/iPhone smoke suite failed.
+- Both failures are the same new negative-path assertion: after deliberately shrinking the plot to an impossible triangle, the UI correctly reports `fit=false` and "Layout not applied", but the assertion says the saved construction vertices differ from the pre-attempt snapshot. This is not a harmless warning and must be resolved before accepting the build.
+
+Source inspection confirms `CFTApplyLakeLayout` returns before assigning `vertices`, `pegs`, depth state or calling `save()` when no candidate fits. The test currently captures state with `CFTGetConstructionState`, changes the plot polygon and invokes the UI handler. The precise reason the before/after comparison differs has not yet been established; do not claim the source is safe solely from reading the early return.
+
+Diagnostic-only test commit `04542f3d6227cab4fe279cbc0aae78e163b47c37` adds the before-state snapshot, unchanged comparison and plot values to the failure report. No source behaviour was changed in that commit. A workflow run for this head was not yet returned by the commit-run lookup at the time of this note; retrieve the latest PR workflow runs and inspect the expanded diagnostic before making a functional patch.
+
+The screenshot artifacts from the failed runs were uploaded (seven-day retention):
+- [Smoke evidence](https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/actions/runs/50238817001/artifacts/17201335996)
+- [Validation evidence](https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/actions/runs/50238816976/artifacts/17200049074)
+
+PR #2 remains open and draft, head `04542f3d6227cab4fe279cbc0aae78e163b47c37`, unmerged and undeployed. The four presets remain simplified and need naturalistic art improvements, but do not start shape redesign until this regression is understood and CI is green. Physical iPhone/iPad Safari remains an outstanding acceptance gate. No merge, deployment, publishing, spending or paid services.
