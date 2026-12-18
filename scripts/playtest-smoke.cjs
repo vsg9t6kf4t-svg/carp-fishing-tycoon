@@ -299,6 +299,10 @@ const server=http.createServer((req,res)=>{
     return{id,opsKey:'cft_ops_lake_'+id,materialKey:'cft_materials_lake_'+id,
       empty: Array.from({length:rows},()=>Array(cols).fill(null)),
       weed: Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x)=>inside((x+.5)*25,(y+.5)*(810/32))?'weed':null)),
+      gravel: Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x)=>inside((x+.5)*25,(y+.5)*(810/32))?'gravel':null)),
+      silt: Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x)=>inside((x+.5)*25,(y+.5)*(810/32))?'silt':null)),
+      clay: Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x)=>inside((x+.5)*25,(y+.5)*(810/32))?'clay':null)),
+      mixed: (()=>{let n=0;return Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x)=>inside((x+.5)*25,(y+.5)*(810/32))?['gravel','silt','clay','weed'][n++%4]:null))})(),
       initial:{day:1,cash:8500,carp:180,avg:8,oxygen:8.2,waterQuality:82,nutrientLoad:18,temp:16.5,reputation:55,feedToday:false,tested:false,aerated:false,stocked:false,last:'Controlled ecology fixture',lastNet:0},
       originalOps:localStorage.getItem('cft_ops_lake_'+id),
       originalMaterials:localStorage.getItem('cft_materials_lake_'+id)};
@@ -319,8 +323,9 @@ const server=http.createServer((req,res)=>{
     };
     try{
       const baseline=await runEcologyScenario(ecologyFixture.empty);
-      const mappedWeed=await runEcologyScenario(ecologyFixture.weed);
-      ecologyTrial={baseline,mappedWeed};
+      const scenarios={};
+      for(const material of ['weed','gravel','silt','clay','mixed'])scenarios[material]=await runEcologyScenario(ecologyFixture[material]);
+      ecologyTrial={baseline,...scenarios};
     }finally{
       await page.evaluate(({opsKey,materialKey,originalOps,originalMaterials})=>{
         if(originalOps===null)localStorage.removeItem(opsKey);else localStorage.setItem(opsKey,originalOps);
@@ -333,14 +338,22 @@ const server=http.createServer((req,res)=>{
     }
   }
   if(ecologyTrial){
-    const b=ecologyTrial.baseline,w=ecologyTrial.mappedWeed;
-    if(!b||!w)failures.push(label+' multi-day ecology comparison returned no saved state: '+JSON.stringify(ecologyTrial));
+    const b=ecologyTrial.baseline,order=['clay','silt','mixed','gravel','weed'];
+    if(!b||order.some(name=>!ecologyTrial[name]))failures.push(label+' multi-material ecology comparison returned incomplete saved state');
     else{
-      if(b.day!==13||w.day!==13)failures.push(label+' ecology comparison did not advance both fixtures by 12 days: '+JSON.stringify({baseline:b.day,weed:w.day}));
-      if(!(w.avg>b.avg))failures.push(label+' fully mapped weed bed did not produce higher cumulative natural carp growth than an unmapped bed: '+JSON.stringify({baseline:b.avg,weed:w.avg}));
-      if(!(w.nutrientLoad<b.nutrientLoad))failures.push(label+' fully mapped weed bed did not improve cumulative nutrient breakdown versus an unmapped bed: '+JSON.stringify({baseline:b.nutrientLoad,weed:w.nutrientLoad}));
-      if(!(w.waterQuality>b.waterQuality))failures.push(label+' fully mapped weed bed did not improve cumulative water quality versus an unmapped bed: '+JSON.stringify({baseline:b.waterQuality,weed:w.waterQuality}));
-      console.log(label+' 12-day ecology comparison '+JSON.stringify({baseline:{day:b.day,averageCarpWeight:b.avg,nutrientLoad:b.nutrientLoad,waterQuality:b.waterQuality},fullyMappedWeed:{day:w.day,averageCarpWeight:w.avg,nutrientLoad:w.nutrientLoad,waterQuality:w.waterQuality}}));
+      const metrics=value=>({day:value.day,averageCarpWeight:value.avg,nutrientLoad:value.nutrientLoad,waterQuality:value.waterQuality});
+      for(const [name,value] of Object.entries(ecologyTrial)){
+        if(value.day!==13)failures.push(label+' '+name+' ecology fixture did not advance exactly 12 days: '+JSON.stringify(metrics(value)));
+      }
+      let previous=b;
+      for(const name of order){
+        const value=ecologyTrial[name];
+        if(!(value.avg>previous.avg))failures.push(label+' expected natural growth to increase with mapped-bed foraging potential from '+(previous===b?'unmapped':order[order.indexOf(name)-1])+' to '+name+': '+JSON.stringify({previous:metrics(previous),current:metrics(value)}));
+        if(!(value.nutrientLoad<previous.nutrientLoad))failures.push(label+' expected nutrient load to fall as mapped-bed foraging potential rises from '+name+': '+JSON.stringify({previous:metrics(previous),current:metrics(value)}));
+        if(!(value.waterQuality>previous.waterQuality))failures.push(label+' expected water quality to improve as mapped-bed foraging potential rises to '+name+': '+JSON.stringify({previous:metrics(previous),current:metrics(value)}));
+        previous=value;
+      }
+      console.log(label+' 12-day multi-material ecology comparison '+JSON.stringify(Object.fromEntries(Object.entries(ecologyTrial).map(([name,value])=>[name,metrics(value)]))));
     }
   }
   // Clear must also be undoable and redoable, with the rendered layer reloaded from restored storage.
