@@ -802,3 +802,11 @@ The project is moving forward, but recent work has been too fragmented: several 
 - Exact-head GitHub Actions on c7fd6e9fe314fcc61572d048819c7276de81f588: Playtest smoke run 50296632553, SUCCESS; Playtest validation run 50296632443, SUCCESS. HTML/inline JavaScript validation and desktop/tablet/iPhone-sized Chromium browser suites passed.
 - Limitations: the successful checks are Chromium emulation, not physical iPhone/iPad Safari. They do not close the broader visual-quality gap in the editable lake scene. PR #2 remains open/draft/unmerged/undeployed; no spending or paid services.
 - Next: resume the broader player-facing acceptance review, prioritising the quality and usability of the editable lake scene and real-device interaction. Do not add decorative detail that compromises canonical geometry, touch hit-testing, save/load or performance. Preserve the passing regression suite as a gate.
+
+
+### Player-authored water surface pass — 18 December 2026
+- Commit `4fb9e86c5e135c329575b693ef8baf3e3d996aaa` adds a layered SVG water treatment to the player-created lake polygon: a teal depth gradient, subtle surface ripple pattern, and a clearer sandy bank edge. The treatment is paint-only; canonical shoreline geometry, swim positions, pointer handlers and input layers were not changed.
+- Exact-head GitHub Actions: Playtest smoke run `50298208674`, SUCCESS; Playtest validation run `50298208684`, SUCCESS.
+- These automated checks establish regression compatibility only. No physical iPhone/iPad Safari visual sign-off has been completed, and the water treatment still needs player-facing visual review.
+- Depth sculpting remains a 40 × 32 stored elevation grid rendered as semi-transparent discrete colour cells. It is not yet a continuous bathymetric surface or 3D underwater terrain. Next depth work must preserve brush interpolation, shoreline clipping, save/load, undo/redo and per-lake isolation; first establish a visual rendering improvement and regression coverage before claiming the underwater scene is complete.
+- PR #2 remains open, draft, unmerged and undeployed. No spending or paid services.
