@@ -925,3 +925,25 @@ The project is moving forward, but recent work has been too fragmented: several 
 - Follow-up commit ddbbd0df033a22690a99016b7847efa62b038bc0 adds explicit logging of the numeric 12-day scenario outcomes so future reviews can inspect effect size, not only pass/fail direction. Exact-head workflows for this logging-only commit are pending at time of this update.
 - Interpretation is limited: this verifies the current prototype's directional relationships under one controlled scenario. It does not biologically calibrate the foraging coefficients or establish that all material mixes are balanced. Next work is to capture the numeric outputs, add comparisons for gravel/silt/clay and mixed beds, and check for unrealistic runaway growth or water-quality recovery.
 - Browser profiles are Chromium emulation, not physical iPhone/iPad Safari acceptance. PR #2 remains open, draft, unmerged and undeployed. No spending or paid services.
+
+### Multi-material lake-bed ecology comparison — 18 December 2026
+
+- Exact tested code/test head: `91e3a0f160c90bcac10ff1c8eecdff0008c9481b`, commit message `test: compare multi-material lake bed ecology over 12 days`.
+- Added a controlled 12-day comparison for an unmapped baseline and five bed scenarios: full weed, gravel, silt, clay and an evenly mixed material grid. Each starts from identical fish stock and water conditions, advances without husbandry actions to day 13, and checks the expected ordering in average carp weight, nutrient load and water quality.
+- Exact-head Playtest smoke run `50351436274`: SUCCESS. Exact-head Playtest validation run `50351436218`: SUCCESS. Both execute desktop, tablet and iPhone-sized Chromium profiles. Validation reports 20 inline scripts parsed and 191 unique IDs. Smoke reports PASS for navigation, touch depth painting, shoreline rendering, editing controls, finished-lake toggle, swim placement, single-fish stocking, cashflow, day progression, starting plots and empty new-lake start.
+- All three profiles returned identical scenario metrics, confirming responsive layout does not change the simulation outcome in this fixture:
+
+| Bed scenario | Average carp weight (lb) | Nutrient load | Water quality |
+|---|---:|---:|---:|
+| Unmapped baseline | 8.042078 | 13.599369 | 83.360657 |
+| Clay | 8.043681 | 13.215724 | 83.456506 |
+| Silt | 8.046089 | 12.640258 | 83.600279 |
+| Mixed | 8.049915 | 11.727489 | 83.828323 |
+| Gravel | 8.053335 | 10.913861 | 84.031597 |
+| Weed | 8.056567 | 10.146575 | 84.223294 |
+
+- The directional ordering matches the current prototype's foraging coefficients. The effects are modest over 12 days; the model is not biologically calibrated. In particular, this simple test does not model seasonal weed die-back, spatial habitat mosaics, fish movement or species-specific habitat preferences. Do not infer that full weed coverage is universally optimal in a realistic fishery.
+- Visual evidence artifact: `17251037460`, from smoke run `50351436274`; it expires 25 December 2026. Chromium screenshots remain emulation, not physical Safari acceptance.
+- PR #2 remains open, draft, unmerged and undeployed. No paid services, spending or deployment. Physical iPhone Safari and iPad Safari testing remains outstanding.
+
+**Updated handover:** The multi-material ecology regression is now implemented and has passed both exact-head workflows. Next, inspect the visual artifact, then move to a separate ecology-design review: check seasonal and habitat trade-offs rather than simply rewarding higher foraging values. Preserve the existing coefficients until a reasoned model change is supported by tests. Continue the cross-layer geometry/persistence audit and arrange physical Safari acceptance only when a stable candidate is ready.
