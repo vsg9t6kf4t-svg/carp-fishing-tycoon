@@ -259,17 +259,19 @@ const server=http.createServer((req,res)=>{
   await page.locator('#lakeBedChoices [data-material="weed"]').click();
   await page.locator('#mapSvg').scrollIntoViewIfNeeded();
   await page.waitForTimeout(80);
-  const materialTarget=await page.evaluate(()=>{
-   const svg=document.querySelector('#mapSvg'),vertices=window.CFTGetConstructionState?.().vertices||[];
-   if(!svg||vertices.length<3)return null;
-   const inside=(x,y)=>window.CFTLakeGeometry?.contains(x,y)??false;
-   for(let y=0;y<32;y++)for(let x=0;x<40;x++){const px=(x+.5)*25,py=(y+.5)*(810/32);if(inside(px,py)){const r=svg.getBoundingClientRect();return{x:r.left+px/1000*r.width,y:r.top+py/810*r.height}}}
-   return null;
+  const materialStrokeTargets=await page.evaluate(()=>{
+   const svg=document.querySelector('#mapSvg'),r=svg?.getBoundingClientRect();if(!svg||!r)return null;
+   const inside=(x,y)=>window.CFTLakeGeometry?.contains(x,y)??false;let best=null;
+   for(let y=2;y<30;y++){let run=[];for(let x=0;x<40;x++){if(inside((x+.5)*25,(y+.5)*(810/32)))run.push(x);else{if(run.length>(best?.xs.length||0))best={y,xs:run.slice()};run=[]}}if(run.length>(best?.xs.length||0))best={y,xs:run.slice()}}
+   if(!best||best.xs.length<6)return null;const screen=x=>({x:r.left+((x+.5)*25)/1000*r.width,y:r.top+((best.y+.5)*(810/32))/810*r.height});
+   return{start:screen(best.xs[1]),end:screen(best.xs[best.xs.length-2]),row:best.y,first:best.xs[1],last:best.xs[best.xs.length-2]};
   });
-  if(!materialTarget)failures.push(label+' could not find an interior lake-bed material cell');
-  else await page.mouse.click(materialTarget.x,materialTarget.y);
-  const materialPainted=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,key='cft_materials_lake_'+id,g=JSON.parse(localStorage.getItem(key)||'[]');return{cells:g.flat().filter(Boolean).length,visible:document.querySelectorAll('#lakeBedLayer rect').length,key}});
+  if(!materialStrokeTargets)failures.push(label+' could not find a long interior lake-bed brush path');
+  else{await page.mouse.move(materialStrokeTargets.start.x,materialStrokeTargets.start.y);await page.mouse.down();await page.mouse.move(materialStrokeTargets.end.x,materialStrokeTargets.end.y,{steps:1});await page.mouse.up();}
+
+  const materialPainted=await page.evaluate((path)=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,key='cft_materials_lake_'+id,g=JSON.parse(localStorage.getItem(key)||'[]'),row=path?g[path.row]||[]:[],segment=path?row.slice(path.first,path.last+1):[];return{cells:g.flat().filter(Boolean).length,visible:document.querySelectorAll('#lakeBedLayer rect').length,key,strokeCells:segment.filter(v=>v==='weed').length,expectedStrokeCells:segment.length,row:path?.row??-1,first:path?.first??-1,last:path?.last??-1}},materialStrokeTargets);
   if(materialPainted.cells<1||materialPainted.visible<1)failures.push(label+' lake-bed material did not paint and persist: '+JSON.stringify(materialPainted));
+  if(materialPainted.expectedStrokeCells<5||materialPainted.strokeCells!==materialPainted.expectedStrokeCells)failures.push(label+' lake-bed drag left gaps between pointer events instead of interpolating a continuous brush stroke: '+JSON.stringify(materialPainted));
   if(await page.locator('#cftUndo').isDisabled())failures.push(label+' lake-bed paint was not recorded for undo');
   else{await page.locator('#cftUndo').click();await page.waitForTimeout(100);const materialUndo=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,g=JSON.parse(localStorage.getItem('cft_materials_lake_'+id)||'[]');return{cells:g.flat().filter(Boolean).length,visible:document.querySelectorAll('#lakeBedLayer rect').length}});if(materialUndo.cells!==0||materialUndo.visible!==0)failures.push(label+' lake-bed Undo did not remove painted material: '+JSON.stringify(materialUndo));if(await page.locator('#cftRedo').isDisabled())failures.push(label+' lake-bed Undo did not enable Redo');else{await page.locator('#cftRedo').click();await page.waitForTimeout(100);const materialRedo=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,g=JSON.parse(localStorage.getItem('cft_materials_lake_'+id)||'[]');return{cells:g.flat().filter(Boolean).length,visible:document.querySelectorAll('#lakeBedLayer rect').length}});if(materialRedo.cells!==materialPainted.cells||materialRedo.visible!==materialPainted.visible)failures.push(label+' lake-bed Redo did not restore painted material: '+JSON.stringify({materialPainted,materialRedo}));}}
   const materialClipAudit=await page.evaluate(()=>({clip:document.querySelector('#lakeBedClipPath')?.getAttribute('d')||'',shore:document.querySelector('#shoreline')?.getAttribute('d')||'',units:document.querySelector('#lakeBedClip')?.getAttribute('clipPathUnits')}));
