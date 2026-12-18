@@ -727,14 +727,17 @@ const server=http.createServer((req,res)=>{
    const before=window.CFTGetConstructionState?.()||{};
    const beforeVertices=JSON.stringify(before.vertices||[]);
    plot?.setAttribute('points','500,400 520,400 510,420');
-   return{originalPoints,beforeVertices,hasPlot:!!plot,hasStatus:!!status};
+   const beforeStorage=JSON.stringify(Object.keys(localStorage).sort().map(key=>[key,localStorage.getItem(key)]));
+   return{originalPoints,beforeVertices,beforeStorage,hasPlot:!!plot,hasStatus:!!status};
   });
   if(!rejectedFit.hasPlot||!rejectedFit.hasStatus)failures.push(label+' rejected-fit test could not find plot boundary or status');
   else{
    page.once('dialog',dialog=>dialog.accept());
    await page.locator('#applyLakeLayout').click();
-   const rejectedAudit=await page.evaluate(()=>({fit:document.querySelector('#lakeLayoutStatus')?.dataset.fit||'',status:document.querySelector('#lakeLayoutStatus')?.textContent||'',vertices:JSON.stringify(window.CFTGetConstructionState?.().vertices||[]),plotAfter:document.querySelector('#plotBoundary')?.getAttribute('points')||''}));
-   if(rejectedAudit.fit!=='false'||rejectedAudit.status.includes(' applied:')||rejectedAudit.vertices!==rejectedFit.beforeVertices)failures.push(label+' impossible lake layout was not safely rejected without changing construction: '+JSON.stringify({...rejectedAudit,beforeVertices:rejectedFit.beforeVertices,unchanged:rejectedAudit.vertices===rejectedFit.beforeVertices,plotBefore:rejectedFit.originalPoints,plotAfter:rejectedAudit.plotAfter}));
+   const rejectedAudit=await page.evaluate(()=>({fit:document.querySelector('#lakeLayoutStatus')?.dataset.fit||'',status:document.querySelector('#lakeLayoutStatus')?.textContent||'',vertices:JSON.stringify(window.CFTGetConstructionState?.().vertices||[]),storageAfter:JSON.stringify(Object.keys(localStorage).sort().map(key=>[key,localStorage.getItem(key)])),plotAfter:document.querySelector('#plotBoundary')?.getAttribute('points')||''}));
+   const verticesUnchanged=rejectedAudit.vertices===rejectedFit.beforeVertices;
+   const savedStateUnchanged=rejectedAudit.storageAfter===rejectedFit.beforeStorage;
+   if(rejectedAudit.fit!=='false'||rejectedAudit.status.includes(' applied:')||!verticesUnchanged||!savedStateUnchanged)failures.push(label+' impossible lake layout was not safely rejected without changing the saved fishery: '+JSON.stringify({...rejectedAudit,beforeVertices:rejectedFit.beforeVertices,verticesUnchanged,savedStateUnchanged,plotBefore:rejectedFit.originalPoints,plotAfter:rejectedAudit.plotAfter}));
    await page.evaluate(points=>document.querySelector('#plotBoundary')?.setAttribute('points',points),rejectedFit.originalPoints);
   }
   if(new Set(presetSignatures).size!==4)failures.push(label+' terrain presets do not all produce distinct shoreline geometry');
