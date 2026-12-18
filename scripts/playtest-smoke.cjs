@@ -356,6 +356,33 @@ const server=http.createServer((req,res)=>{
       console.log(label+' 12-day multi-material ecology comparison '+JSON.stringify(Object.fromEntries(Object.entries(ecologyTrial).map(([name,value])=>[name,metrics(value)]))));
     }
   }
+  // Full-year climate regression: the 120-day seasonal cycle must be continuous at every seasonal boundary.
+  if(ecologyFixture){
+    let originalOps=ecologyFixture.originalOps;
+    const climateTrace=[];
+    try{
+      await page.evaluate(({key,initial,materials})=>{localStorage.setItem(key,JSON.stringify(initial));localStorage.setItem('cft_materials_lake_'+window.CFTSiteLakeRegistry?.getActive?.()?.lake?.id,JSON.stringify(materials));},{key:ecologyFixture.opsKey,initial:ecologyFixture.initial,materials:ecologyFixture.empty});
+      await page.reload({waitUntil:'domcontentloaded'});
+      await page.waitForSelector('.nav [data-go="operate"]');
+      await page.locator('.nav [data-go="operate"]').click();
+      for(let day=0;day<120;day++){
+        await page.locator('#opsAdvance').click();
+        await page.waitForTimeout(10);
+        climateTrace.push(await page.evaluate(key=>{const s=JSON.parse(localStorage.getItem(key)||'{}');return{day:s.day,temp:s.temp,oxygen:s.oxygen,waterQuality:s.waterQuality,nutrientLoad:s.nutrientLoad,avg:s.avg,carp:s.carp};},ecologyFixture.opsKey));
+      }
+      const bad=climateTrace.filter((v,i)=>!Number.isFinite(v.temp)||v.temp<10.4||v.temp>21.1||(i>0&&Math.abs(v.temp-climateTrace[i-1].temp)>0.6)||![v.oxygen,v.waterQuality,v.nutrientLoad,v.avg].every(Number.isFinite));
+      if(climateTrace.length!==120||climateTrace[119]?.day!==121)failures.push(label+' 120-day seasonal regression did not complete a full climate cycle: '+JSON.stringify({count:climateTrace.length,last:climateTrace.at(-1)}));
+      if(bad.length)failures.push(label+' seasonal temperature or ecology state became discontinuous/invalid during the 120-day cycle: '+JSON.stringify(bad.slice(0,8)));
+      const boundaryDays=[30,31,60,61,90,91,120];
+      console.log(label+' 120-day seasonal continuity regression '+JSON.stringify({boundarySamples:boundaryDays.map(day=>({day:day+1,temp:climateTrace[day]?.temp})),minTemp:Math.min(...climateTrace.map(v=>v.temp)),maxTemp:Math.max(...climateTrace.map(v=>v.temp)),final:climateTrace.at(-1)}));
+    }finally{
+      await page.evaluate(({key,original})=>{if(original===null)localStorage.removeItem(key);else localStorage.setItem(key,original);}, {key:ecologyFixture.opsKey,original:ecologyFixture.originalOps});
+      await page.reload({waitUntil:'domcontentloaded'});
+      await page.waitForSelector('.nav [data-go="map"]');
+      await page.locator('.nav [data-go="map"]').click();
+      await page.waitForFunction(()=>document.querySelector('#map')?.classList.contains('active'));
+    }
+  }
   // Clear must also be undoable and redoable, with the rendered layer reloaded from restored storage.
   await page.locator('#lakeBedClear').click();
   const clearedMaterialBeforeUndo=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,g=JSON.parse(localStorage.getItem('cft_materials_lake_'+id)||'[]');return{cells:g.flat().filter(Boolean).length,visible:document.querySelectorAll('#lakeBedLayer rect').length}});
