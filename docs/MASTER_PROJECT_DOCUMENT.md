@@ -543,3 +543,12 @@ Commits on the working branch:
 The three commits on main that are absent from this branch were individually inspected. They are dated 17 December 2026 and modify only preview content/assets: 95910c5 adds isolated preview assets, a5626f3 updates preview/index.html, and bd7c702 updates preview/index.html with a landscape undo correction. They do not modify the live root index.html or current PR source/test files. The branch remains three commits behind main; no merge or rebase was performed.
 
 Remaining release gates are unchanged: complex narrow-cove/peninsula and post-edit dependent-layer fixtures, screenshot-based art review after the new artifact run, physical iPhone Safari and iPad Safari acceptance, and deeper progression/economic balance. PR #2 remains draft; no merge, deploy, publish or spending.
+
+
+## 13. Visual review and deterministic mobile smoke coordinates — 18 December 2026
+
+The first CI screenshot artifact was reviewed at desktop, tablet and iPhone-sized Chromium sizes. The preset thumbnails show four distinct but still simplified geometric water silhouettes; they need more natural shoreline detail, habitat and depth readability before art sign-off. The photo-based finished-lake view is visually stronger, but its editable dashed outline was not georeferenced to the fixed aerial image and visibly crossed the banks/islands. This was a real presentation defect, not a cosmetic preference.
+
+The photo-based finished-lake view now hides that editable outline while preserving the editable geometry in the new-game land view. A regression assertion protects the distinction. Commits: 6a3e2e3227a02e0b477d524d1a78f0db84c31679 and 2b650f905f6ad6c71a404df904e842663f141e97.
+
+The CI logs also exposed a test-harness flaw: habitat test taps were computed before tool selection and some page scrolling used the default smooth-scroll behaviour, leaving screen coordinates above the viewport. The harness now selects tools first, centres the map using instant scrolling, waits for an in-viewport bounding box, then calculates screen coordinates. Commit: adb4e81f42316acfd61424b3f9823aae2d6fb90c. This correction remains pending fresh CI confirmation.
