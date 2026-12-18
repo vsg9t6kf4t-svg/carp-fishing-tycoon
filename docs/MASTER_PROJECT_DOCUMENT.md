@@ -609,3 +609,15 @@ Both workflows passed on code/test head b5a1d6ad7372d15e6fa7afa55a579aa56c0688e8
 - Evidence: [smoke screenshots](https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/actions/runs/50235297398/artifacts/17200175320) and [validation screenshots](https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/actions/runs/50235297431/artifacts/17199054066).
 
 PR #2 remains open, draft, mergeable, unmerged and undeployed. The branch is not yet a public playtest URL. Physical Safari acceptance and more naturalistic shoreline art remain release gates. No paid services or spending.
+
+
+## 18. Final screenshot header cleanup — 18 December 2026
+
+A final iPhone-sized screenshot review caught one remaining escaped newline token at the very top of the page, after the stale build label had been removed. It was removed from the HTML, and the smoke test now verifies the first visible body text starts with the game brand rather than a stray escape sequence. Commits: fea896f2684f7165cf9ef9a336c2746510e74973 and 9c1b65f04d68ed45daa9b8e6152ceac57070fa57.
+
+The latest code/test head 9c1b65f04d68ed45daa9b8e6152ceac57070fa57 passed both workflows:
+- Playtest smoke run 50235690083 — success, including the build-label assertion, plot containment, swim containment and all existing desktop/tablet/iPhone-sized tests.
+- Playtest validation run 50235690039 — success.
+- Evidence: [smoke screenshots](https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/actions/runs/50235690083/artifacts/17199796094) and [validation screenshots](https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/actions/runs/50235690039/artifacts/17200126202).
+
+PR #2 remains open and draft, currently mergeable, unmerged and undeployed. Automated browser testing is green; physical iPhone Safari/iPad Safari acceptance and final art review are still required before calling the playtest ready. No spending or paid services.
