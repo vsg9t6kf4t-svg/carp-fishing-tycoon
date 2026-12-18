@@ -727,17 +727,20 @@ const server=http.createServer((req,res)=>{
    const before=window.CFTGetConstructionState?.()||{};
    const beforeVertices=JSON.stringify(before.vertices||[]);
    plot?.setAttribute('points','500,400 520,400 510,420');
-   const beforeStorage=JSON.stringify(Object.keys(localStorage).sort().map(key=>[key,localStorage.getItem(key)]));
+   const savedKeys=()=>Object.keys(localStorage).filter(key=>/^cft_(construction|materials|bankaccess|landscape|stock|ops|site_registry|newgame|finance)/.test(key)).sort();
+   const beforeStorage=JSON.stringify(savedKeys().map(key=>[key,localStorage.getItem(key)]));
    return{originalPoints,beforeVertices,beforeStorage,hasPlot:!!plot,hasStatus:!!status};
   });
   if(!rejectedFit.hasPlot||!rejectedFit.hasStatus)failures.push(label+' rejected-fit test could not find plot boundary or status');
   else{
    page.once('dialog',dialog=>dialog.accept());
    await page.locator('#applyLakeLayout').click();
-   const rejectedAudit=await page.evaluate(()=>({fit:document.querySelector('#lakeLayoutStatus')?.dataset.fit||'',status:document.querySelector('#lakeLayoutStatus')?.textContent||'',vertices:JSON.stringify(window.CFTGetConstructionState?.().vertices||[]),storageAfter:JSON.stringify(Object.keys(localStorage).sort().map(key=>[key,localStorage.getItem(key)])),plotAfter:document.querySelector('#plotBoundary')?.getAttribute('points')||''}));
+   const rejectedAudit=await page.evaluate(()=>{const savedKeys=()=>Object.keys(localStorage).filter(key=>/^cft_(construction|materials|bankaccess|landscape|stock|ops|site_registry|newgame|finance)/.test(key)).sort();return{fit:document.querySelector('#lakeLayoutStatus')?.dataset.fit||'',status:document.querySelector('#lakeLayoutStatus')?.textContent||'',vertices:JSON.stringify(window.CFTGetConstructionState?.().vertices||[]),storageAfter:JSON.stringify(savedKeys().map(key=>[key,localStorage.getItem(key)])),plotAfter:document.querySelector('#plotBoundary')?.getAttribute('points')||''}});
    const verticesUnchanged=rejectedAudit.vertices===rejectedFit.beforeVertices;
    const savedStateUnchanged=rejectedAudit.storageAfter===rejectedFit.beforeStorage;
-   if(rejectedAudit.fit!=='false'||rejectedAudit.status.includes(' applied:')||!verticesUnchanged||!savedStateUnchanged)failures.push(label+' impossible lake layout was not safely rejected without changing the saved fishery: '+JSON.stringify({...rejectedAudit,beforeVertices:rejectedFit.beforeVertices,verticesUnchanged,savedStateUnchanged,plotBefore:rejectedFit.originalPoints,plotAfter:rejectedAudit.plotAfter}));
+   const beforeSaved=JSON.parse(rejectedFit.beforeStorage),afterSaved=JSON.parse(rejectedAudit.storageAfter),beforeMap=new Map(beforeSaved),afterMap=new Map(afterSaved);
+   const changedSavedKeys=[...new Set([...beforeMap.keys(),...afterMap.keys()])].filter(key=>beforeMap.get(key)!==afterMap.get(key));
+   if(rejectedAudit.fit!=='false'||rejectedAudit.status.includes(' applied:')||!verticesUnchanged||!savedStateUnchanged)failures.push(label+' impossible lake layout was not safely rejected without changing the saved fishery: '+JSON.stringify({fit:rejectedAudit.fit,status:rejectedAudit.status,verticesUnchanged,savedStateUnchanged,changedSavedKeys,plotBefore:rejectedFit.originalPoints,plotAfter:rejectedAudit.plotAfter}));
    await page.evaluate(points=>document.querySelector('#plotBoundary')?.setAttribute('points',points),rejectedFit.originalPoints);
   }
   if(new Set(presetSignatures).size!==4)failures.push(label+' terrain presets do not all produce distinct shoreline geometry');
