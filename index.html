@@ -893,7 +893,7 @@ const setMode=on=>{
  if(!on){const select=document.querySelector('#mapTools [data-tool="select"]');if(select)select.click()}
 };
 button.addEventListener('click',()=>{const on=!area.classList.contains('lake-view-mode');setMode(on);if(on){window.dispatchEvent(new CustomEvent('cft:editor-mode',{detail:{owner:'view',label:'Viewing finished lake'}}));area.scrollIntoView({behavior:'smooth',block:'center'})}});
-window.addEventListener('cft:lake-changed',()=>setMode(false));
+window.addEventListener('cft:lake-changed',()=>setMode(false));window.addEventListener('cft:newgame',()=>setMode(false));
 })();
 </script>
 <script id="cft-editor-history-170">
