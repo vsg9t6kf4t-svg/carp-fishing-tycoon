@@ -878,3 +878,14 @@ The project is moving forward, but recent work has been too fragmented: several 
 - Exact-head smoke and validation for `35edd1b3648919940213487262357a902104f34a` are pending; do not treat the change as accepted until both workflows pass and the new Depths screenshots are visually inspected.
 - The legend improves interpretation only; it does not add bathymetric contour lines, underwater material layers, or a 3D lake bed. Those remain future work. Physical iPhone/iPad Safari acceptance remains outstanding.
 - PR #2 remains open and draft, unmerged and undeployed. No spending or paid services.
+
+### Lake-bed brush continuity correction — 18 December 2026
+
+- The repository already contains distinct lake-bed material types (gravel, silt, clay and weed), a 40 × 32 material grid, lake-scoped saves, erase/clear controls, shoreline clipping and shared undo/redo. This work builds on that existing system rather than creating a duplicate habitat layer.
+- Inspection identified a practical input defect: the material brush stamped only the grid cell under each pointer event. Fast finger drags could therefore leave gaps between events, unlike the interpolated depth brush.
+- Updated material painting to interpolate every crossed grid cell between pointer events, validate each cell centre against the canonical lake geometry, and draw/save once per event after the interpolated segment. Pointer movement is now ignored when the lake-bed tool is disabled; pointer-up/cancel resets the stroke anchor.
+- Regression coverage now performs a long, single-step drag across an interior row on desktop, tablet and iPhone Chromium profiles, then checks every expected cell in the stroke is painted. Existing clipping, persistence, undo/redo, erase, clear and per-lake isolation tests remain in place.
+- Code commits: `7fe79ed2835b0d592c58210160f86716b5b8794f` (brush interpolation) and `a3c1c5009e6f05964ced566f5b4919cce8dfcf5a` (continuous-stroke regression).
+- Exact-head smoke and validation workflows are pending. Do not accept the change until both pass; review the new screenshots and inspect any browser failures before proceeding.
+- This improves painting reliability but does not yet make materials affect fish behaviour, biomass, feeding or habitat suitability. Those simulation links remain future work. Physical iPhone/iPad Safari testing is still outstanding.
+- PR #2 remains open and draft, unmerged and undeployed. No spending or paid services.
