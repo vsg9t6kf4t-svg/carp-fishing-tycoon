@@ -868,3 +868,13 @@ The project is moving forward, but recent work has been too fragmented: several 
 - The current 80 × 64 grid is still a 2D interpolated elevation field, not a true 3D underwater mesh or complete terrain simulation. Gravel bars, silt, weed beds and other habitat/material features remain to be implemented as distinct, player-editable systems.
 - Physical iPhone/iPad Safari acceptance remains outstanding; Chromium device profiles are not a substitute.
 - PR #2 remains open and draft, unmerged and undeployed. No spending or paid services.
+
+### Depth editor visual-guidance refinement — 18 December 2026
+
+- Following the successful exact-head CI and screenshot review, the depth editor now includes an accessible shallow-to-deep colour legend. Its gradient matches the depth renderer's existing sand/green/teal/blue palette and labels the shallow and deep ends in metres.
+- The depth shoreline guide has been changed from a pale gold 3.5-unit, 0.88-opacity edge to a cool neutral 2.25-unit, 0.62-opacity guide. It continues to reuse the canonical construction shoreline path; no geometry, clipping, brush, save or migration logic has changed.
+- The browser smoke test now checks that the depth guide remains continuous and restrained, and that the colour legend is present, accessible and actually renders a gradient.
+- Code commits: `61dcef766d9f64efeffac3f731176e6d3f89d8f5` (UI) and `35edd1b3648919940213487262357a902104f34a` (regression test).
+- Exact-head smoke and validation for `35edd1b3648919940213487262357a902104f34a` are pending; do not treat the change as accepted until both workflows pass and the new Depths screenshots are visually inspected.
+- The legend improves interpretation only; it does not add bathymetric contour lines, underwater material layers, or a 3D lake bed. Those remain future work. Physical iPhone/iPad Safari acceptance remains outstanding.
+- PR #2 remains open and draft, unmerged and undeployed. No spending or paid services.
