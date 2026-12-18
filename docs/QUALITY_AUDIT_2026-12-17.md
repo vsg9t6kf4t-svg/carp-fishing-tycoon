@@ -283,3 +283,9 @@ The accepted 21:31 UTC task slice from the daytime run was persistent individual
 - The branch has since changed application source, tests and both workflows. Those earlier passes do not validate today's changes.
 - Fresh workflow runs must complete successfully on the latest head before the code tasks can be marked validated.
 - No tests were weakened/deleted. No merge, deploy, publish or spending occurred.
+
+
+### Additional findings and corrections — 18 December 2026
+- **Finished-lake outline mismatch:** the first CI screenshot artifact showed the dashed editable shoreline overlay crossing onto photographed bank/island areas because the fixed aerial image and editable control geometry are not georeferenced to each other. The finished photo view now hides the editable outline, while the new-game land view retains its actual player-drawn boundary. Regression assertion added. Commits 6a3e2e3227a02e0b477d524d1a78f0db84c31679 and 2b650f905f6ad6c71a404df904e842663f141e97.
+- **Smoke harness screen-coordinate issue:** failed CI logs show valid habitat targets with negative screen Y and no placed object; the test was calculating screen coordinates before the tool-selection click and using smooth page scrolling. The test now selects the tool first, centres the map with instant scroll and waits for an in-viewport SVG before coordinate calculation. Cross-layer material fixtures use deterministic instant centring too. Commit adb4e81f42316acfd61424b3f9823aae2d6fb90c. Await current CI before declaring this resolved.
+- **Visual review:** 18 screenshots from validation artifact 17197482744 were reviewed. Four presets are geometrically distinct but still appear as flat simplified water silhouettes in the editor preview; more realistic terrain, habitat, water/depth detail and camera/art polish remain a player-facing priority. The finished aerial scene is visually strong but must not be mistaken for the actual custom geometry.
