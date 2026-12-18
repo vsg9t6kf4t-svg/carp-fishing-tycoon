@@ -734,7 +734,7 @@ const server=http.createServer((req,res)=>{
    page.once('dialog',dialog=>dialog.accept());
    await page.locator('#applyLakeLayout').click();
    const rejectedAudit=await page.evaluate(()=>({fit:document.querySelector('#lakeLayoutStatus')?.dataset.fit||'',status:document.querySelector('#lakeLayoutStatus')?.textContent||'',vertices:JSON.stringify(window.CFTGetConstructionState?.().vertices||[])}));
-   if(rejectedAudit.fit!=='false'||rejectedAudit.status.includes(' applied:')||rejectedAudit.vertices!==rejectedFit.beforeVertices)failures.push(label+' impossible lake layout was not safely rejected without changing construction: '+JSON.stringify(rejectedAudit));
+   if(rejectedAudit.fit!=='false'||rejectedAudit.status.includes(' applied:')||rejectedAudit.vertices!==rejectedFit.beforeVertices)failures.push(label+' impossible lake layout was not safely rejected without changing construction: '+JSON.stringify({...rejectedAudit,beforeVertices:rejectedFit.beforeVertices,unchanged:rejectedAudit.vertices===rejectedFit.beforeVertices,plotBefore:rejectedFit.originalPoints,plotAfter:document.querySelector('#plotBoundary')?.getAttribute('points')||''}));
    await page.evaluate(points=>document.querySelector('#plotBoundary')?.setAttribute('points',points),rejectedFit.originalPoints);
   }
   if(new Set(presetSignatures).size!==4)failures.push(label+' terrain presets do not all produce distinct shoreline geometry');
