@@ -573,3 +573,15 @@ Fresh workflows on code/test head 5aef38daf0a2100d567beb2d29ae629952edf1ec both 
 - Visual evidence: [smoke screenshots](https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/actions/runs/50233270664/artifacts/17197334910) and [validation screenshots](https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/actions/runs/50233270719/artifacts/17198423204).
 
 The earlier section 13 result on e9fc516 is a historical milestone; this section supersedes it as the latest passing code/test state. PR #2 remains open and draft, currently mergeable, unmerged and undeployed. No paid services or spending were used. Automated Chromium success does not replace physical iPhone Safari/iPad Safari testing.
+
+
+## 15. Continuous shoreline curves — 18 December 2026
+
+Visual review of the first smooth-preview capture found that the initial midpoint-based curve still introduced small kinks at control points. Both the editable shoreline renderer and the live excavation preview now use a closed Catmull–Rom cubic curve that passes through the control points with continuous tangents. The preview is a path rather than a straight-edged polygon. Commit: ac363889c04f2002975aa5656b5e80bef0c0a0ad.
+
+The smooth-preview smoke assertion and full browser suite passed on this code head:
+- Playtest smoke tests run 50233927438 — success (desktop, tablet, iPhone-sized Chromium, touch, geometry, construction, operations and screenshots).
+- Playtest validation run 50233926909 — success (HTML/inline JavaScript and responsive layouts).
+- Evidence: [smoke screenshots](https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/actions/runs/50233927438/artifacts/17197924952) and [validation screenshots](https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/actions/runs/50233926909/artifacts/17198603655).
+
+The new curve improves continuity but does not complete naturalistic shoreline design. The current presets are still simplified silhouettes; the dashed interior outline in the preset screenshot also needs tracing to its source layer and a clear player-facing purpose. Continue with organic cove/peninsula shape design, source-layer diagnosis of the finished-photo rectangular patch, and physical Safari acceptance. PR #2 remains draft, open, mergeable, unmerged and undeployed. No spending or paid services.
