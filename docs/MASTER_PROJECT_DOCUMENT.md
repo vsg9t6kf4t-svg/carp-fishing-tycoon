@@ -906,3 +906,13 @@ The project is moving forward, but recent work has been too fragmented: several 
 - **Ecology clarification:** the earlier brush note saying lake-bed materials do not affect fish behaviour/management was too broad and is superseded. The existing `lakeBed()` calculation reads the active lake's material grid and derives gravel/silt/clay/weed proportions plus a foraging factor. The day-advance simulation uses that factor in natural nutrient breakdown, water-quality recovery and natural carp growth. This connection already exists; the next task is to strengthen direct regression coverage and review the balance, not build a duplicate ecology system.
 - Current gap identified for follow-up: the ecology calculation's material proportions are currently normalised over painted cells, rather than all valid lake-bed cells. This may let a very small painted patch represent the entire lake bed. Treat this as a modelling issue to validate and correct with a controlled regression before claiming realistic habitat effects.
 - Automated Chromium emulation is not physical iPhone/iPad Safari acceptance. No merge, deploy, publish or spending occurred. PR #2 remains open, draft and unmerged.
+
+
+### Lake-bed area weighting correction — 18 December 2026
+
+- Corrected `lakeBed()` so material ratios are calculated against the valid 40 × 32 grid cells whose centres lie inside the canonical shoreline. Unpainted cells now count as unmapped lake bed rather than being excluded from the denominator; cells outside the lake cannot contribute.
+- The summary now reports valid lake-bed area, mapped cells and coverage, alongside material proportions and foraging potential. The valid-area count is cached against the canonical shoreline path and recalculated when the shoreline changes.
+- Added an explicit browser regression that compares one weed cell against a fully weed-covered lake bed. It checks the interior-cell denominator, mapped coverage, expected small-patch foraging contribution and full-coverage value.
+- Exact candidate `97144b3095c4586711f10d9c2495684ef4c2b20b`: validation run `50315812657` SUCCESS; browser smoke run `50315812684` SUCCESS. The regression executes across desktop, tablet and iPhone-sized Chromium profiles.
+- This is a more defensible area-weighting model, not a claim that the ecological coefficients are biologically calibrated. Those values remain prototype assumptions and need gameplay balancing. Physical iPhone/iPad Safari acceptance remains outstanding.
+- PR #2 remains open, draft, mergeable, unmerged and undeployed. No spending or paid services.
