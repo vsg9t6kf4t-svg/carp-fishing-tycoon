@@ -733,7 +733,7 @@ const server=http.createServer((req,res)=>{
   else{
    page.once('dialog',dialog=>dialog.accept());
    await page.locator('#applyLakeLayout').click();
-   const rejectedAudit=await page.evaluate(()=>({fit:document.querySelector('#lakeLayoutStatus')?.dataset.fit||'',status:document.querySelector('#lakeLayoutStatus')?.textContent||'',vertices:JSON.stringify(window.CFTGetConstructionState?.().vertices||[])}));
+   const rejectedAudit=await page.evaluate(()=>({fit:document.querySelector('#lakeLayoutStatus')?.dataset.fit||'',status:document.querySelector('#lakeLayoutStatus')?.textContent||'',vertices:JSON.stringify(window.CFTGetConstructionState?.().vertices||[]),plotAfter:rejectedAudit.plotAfter}));
    if(rejectedAudit.fit!=='false'||rejectedAudit.status.includes(' applied:')||rejectedAudit.vertices!==rejectedFit.beforeVertices)failures.push(label+' impossible lake layout was not safely rejected without changing construction: '+JSON.stringify({...rejectedAudit,beforeVertices:rejectedFit.beforeVertices,unchanged:rejectedAudit.vertices===rejectedFit.beforeVertices,plotBefore:rejectedFit.originalPoints,plotAfter:document.querySelector('#plotBoundary')?.getAttribute('points')||''}));
    await page.evaluate(points=>document.querySelector('#plotBoundary')?.setAttribute('points',points),rejectedFit.originalPoints);
   }
