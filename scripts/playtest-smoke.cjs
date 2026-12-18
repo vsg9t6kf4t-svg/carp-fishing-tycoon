@@ -191,7 +191,7 @@ const server=http.createServer((req,res)=>{
   // deriving screen coordinates; otherwise the SVG CTM can point above the viewport.
   await page.locator('#mapSvg').scrollIntoViewIfNeeded();
   await page.waitForTimeout(80);
-  const eraseTarget=await page.evaluate(()=>{const svg=document.querySelector('#mapSvg'),r=document.querySelector('#bankAccessLayer rect');if(!svg||!r)return null;const x=Number(r.getAttribute('x'))+Number(r.getAttribute('width'))/2,y=Number(r.getAttribute('y'))+Number(r.getAttribute('height'))/2,p=svg.createSVGPoint();p.x=x;p.y=y;return{x:px,y:py}});
+  const eraseTarget=await page.evaluate(()=>{const svg=document.querySelector('#mapSvg'),r=document.querySelector('#bankAccessLayer rect');if(!svg||!r)return null;const x=Number(r.getAttribute('x'))+Number(r.getAttribute('width'))/2,y=Number(r.getAttribute('y'))+Number(r.getAttribute('height'))/2,p=svg.createSVGPoint();p.x=x;p.y=y;const q=p.matrixTransform(svg.getScreenCTM());return{x:q.x,y:q.y}});
   if(!eraseTarget)failures.push(label+' could not locate a rendered bank cell for erase regression');
   else await page.mouse.click(eraseTarget.x,eraseTarget.y);
   const afterBankErase=await page.evaluate(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('cft_bankaccess_lake_')),d=k?JSON.parse(localStorage.getItem(k)||'{}'):{bank:[]};return{cells:(d.bank||[]).flat().filter(Boolean).length,visible:document.querySelectorAll('#bankAccessLayer rect').length}});
@@ -556,7 +556,7 @@ const server=http.createServer((req,res)=>{
    await page.locator('#lakeSelect').selectOption(firstLakeId);await page.waitForTimeout(120);
    await page.locator('#vegetationPalette [data-landscape="oak"]').click();
    await page.locator('#mapSvg').scrollIntoViewIfNeeded();await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(80);
-   const landscapeLakeTarget=await page.evaluate(()=>{const svg=document.querySelector('#mapSvg'),p=svg.createSVGPoint();p.x=120;p.y=120;return{x:px,y:py}});
+   const landscapeLakeTarget=await page.evaluate(()=>{const svg=document.querySelector('#mapSvg'),p=svg.createSVGPoint();p.x=120;p.y=120;const q=p.matrixTransform(svg.getScreenCTM());return{x:q.x,y:q.y}});
    await page.mouse.click(landscapeLakeTarget.x,landscapeLakeTarget.y);
    const landscapeLakePlaced=await page.evaluate(()=>window.CFTGetLandscapeObjects?.().length||0);
    if(landscapeLakePlaced!==landscapeLakeBaseline+1)failures.push(label+' did not place one landscape object on the first lake: '+JSON.stringify({landscapeLakeBaseline,landscapeLakePlaced}));
@@ -572,7 +572,7 @@ const server=http.createServer((req,res)=>{
    if(await page.locator('#bankAccessPanel').getAttribute('data-enabled')!=='true')await page.locator('#bankPaintEnable').click();
    await page.locator('#bankFinishChoices [data-finish="grass"]').click();
    await page.locator('#mapSvg').scrollIntoViewIfNeeded();await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(80);
-   const perLakeBankTarget=await page.evaluate(()=>{const svg=document.querySelector('#mapSvg'),v=window.CFTGetConstructionState?.().vertices||[];if(!svg||v.length<3)return null;const a=v[0],b=v[1],cx=v.reduce((n,p)=>n+p[0],0)/v.length,cy=v.reduce((n,p)=>n+p[1],0)/v.length,dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1;let nx=-dy/len,ny=dx/len;if(nx*(a[0]-cx)+ny*(a[1]-cy)<0){nx=-nx;ny=-ny}const p=svg.createSVGPoint();p.x=a[0]+nx*18;p.y=a[1]+ny*18;return{x:px,y:py}});
+   const perLakeBankTarget=await page.evaluate(()=>{const svg=document.querySelector('#mapSvg'),v=window.CFTGetConstructionState?.().vertices||[];if(!svg||v.length<3)return null;const a=v[0],b=v[1],cx=v.reduce((n,p)=>n+p[0],0)/v.length,cy=v.reduce((n,p)=>n+p[1],0)/v.length,dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1;let nx=-dy/len,ny=dx/len;if(nx*(a[0]-cx)+ny*(a[1]-cy)<0){nx=-nx;ny=-ny}const p=svg.createSVGPoint();p.x=a[0]+nx*18;p.y=a[1]+ny*18;const q=p.matrixTransform(svg.getScreenCTM());return{x:q.x,y:q.y}});
    if(perLakeBankTarget)await page.mouse.click(perLakeBankTarget.x,perLakeBankTarget.y);
    const firstLakeBank=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,k='cft_bankaccess_lake_'+id,d=JSON.parse(localStorage.getItem(k)||'{}');return{lakeId:id,cells:(d.bank||[]).flat().filter(Boolean).length,visible:document.querySelectorAll('#bankAccessLayer rect').length}});
    if(!firstLakeBank.cells||!firstLakeBank.visible)failures.push(label+' could not save bank finishing in the first lake');
