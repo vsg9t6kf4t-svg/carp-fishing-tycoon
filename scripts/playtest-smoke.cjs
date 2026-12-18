@@ -540,7 +540,7 @@ const server=http.createServer((req,res)=>{
    await page.waitForTimeout(100);
    const verticesAfterLakeReturn=await page.evaluate(()=>window.CFTGetConstructionState?.().vertices.length||0);
    if(verticesAfterLakeReturn!==verticesBeforeLakeSwitch)failures.push(label+' shoreline was not preserved after switching lakes');
-   const shorePath=await page.locator('#shoreline').getAttribute('d');if(!shorePath||!shorePath.includes('C'))failures.push(label+' new-lake shoreline was not rendered as a smooth curve');if(await page.locator('#shoreUndo').count()!==1||await page.locator('#shoreFinish').count()!==1||await page.locator('#shoreClear').count()!==1)failures.push(label+' shoreline editing controls are incomplete');
+   const shorePath=await page.locator('#shoreline').getAttribute('d');if(!shorePath||!/[CQ]/.test(shorePath))failures.push(label+' new-lake shoreline was not rendered as a smooth curve');if(await page.locator('#shoreUndo').count()!==1||await page.locator('#shoreFinish').count()!==1||await page.locator('#shoreClear').count()!==1)failures.push(label+' shoreline editing controls are incomplete');
    const finish=page.locator('#finishLakeOutline');
    if(await finish.count()!==1)failures.push(label+' new-lake outline completion control is missing');
    else {const debug=await page.evaluate(()=>({state:window.CFTGetConstructionState?.(),active:window.CFTSiteLakeRegistry?.getActive()?.lake?.id,toolHint:document.querySelector('#toolHint')?.textContent,toolActive:document.querySelector('#mapTools [data-tool="shape"]')?.className,svgPointerEvents:getComputedStyle(document.querySelector('#mapSvg')).pointerEvents,svgRect:(()=>{const r=document.querySelector('#mapSvg').getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height}})(),hit:(()=>{const r=document.querySelector('#mapSvg').getBoundingClientRect();return document.elementFromPoint(r.x+r.width*.5,r.y+r.height*.5)?.outerHTML?.slice(0,220)})()}));console.log(label+' shoreline diagnostic '+JSON.stringify(debug));if(await finish.isDisabled())failures.push(label+' shoreline input failed: '+JSON.stringify(debug));else {await finish.click();await page.waitForTimeout(120);}}
@@ -551,7 +551,7 @@ const server=http.createServer((req,res)=>{
    if(await outline.count()!==1)failures.push(label+' depth editor does not show the lake shoreline');
    else {
     const pathData=await outline.getAttribute('d');
-    if(!pathData||!pathData.includes('C')||!pathData.endsWith('Z'))failures.push(label+' depth shoreline boundary is empty or incomplete');
+    if(!pathData||!/[CQ]/.test(pathData)||!pathData.endsWith('Z'))failures.push(label+' depth shoreline boundary is empty or incomplete');
     const depthArea=await page.locator('#depthSvg').boundingBox();
     await page.locator('#depthTools [data-depth="3.5"]').click();
     if(depthArea){await page.mouse.move(depthArea.x+depthArea.width*.5,depthArea.y+depthArea.height*.5);await page.mouse.down();await page.mouse.move(depthArea.x+depthArea.width*.53,depthArea.y+depthArea.height*.52,{steps:5});await page.mouse.up();await page.waitForTimeout(120);if(await page.locator('#depthPaint rect').count()===0)failures.push(label+' depth painting failed on a newly created lake with a finished shoreline');}
