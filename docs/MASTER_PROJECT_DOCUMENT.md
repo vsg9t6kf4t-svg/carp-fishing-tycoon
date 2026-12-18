@@ -845,3 +845,14 @@ The project is moving forward, but recent work has been too fragmented: several 
 - Exact-head CI for `544006a7571aacec3daf79d40c88e1798c8b2417` has not yet reported runs at the time of this entry. Do not claim this latest visual refinement passed until both exact-head workflows complete.
 - Remaining product gap: depth sculpting is a saved, interpolated elevation field, not a full 3D underwater mesh. Natural underwater features (gravel bars, silt, weed beds) and a player-facing underwater preview remain future development. Physical iPhone/iPad Safari acceptance is also outstanding; Chromium emulation is not a substitute.
 - PR #2 remains open and draft, unmerged and undeployed. No spending or paid services.
+
+
+### CI efficiency correction — 18 December 2026
+
+- The branch was triggering each browser workflow twice for every commit: once from the branch push and again from the open pull request's synchronize event. This created four parallel runs (two workflows × two triggers) for a single change.
+- Updated `.github/workflows/playtest.yml` so the push trigger remains for `rebuild/core-editor`, while this active fix branch is validated through its pull-request event.
+- Updated `.github/workflows/playtest-validation.yml` so the push trigger remains on `main`; this active fix branch is validated through its pull-request event.
+- Trigger updates: `d4222aab85728b6ee0252dd47fa39ecbdf65948f` and `2b5e181138a526a9e772745d03335465fa2ca194`.
+- Expected effect: one smoke run and one validation run per PR commit instead of duplicate push and PR runs. Manual workflow dispatch remains available for smoke tests. No change to test coverage or product code.
+- Latest visual-edge refinement and its new assertion are committed in `31ff3fceffe40aaf391b963a920cd2c6f40df574` and `544006a7571aacec3daf79d40c88e1798c8b2417`. Their exact-head runs were still executing when the trigger correction was made; final acceptance must use the newest pull-request runs after the trigger change and master-document update.
+- PR #2 remains open and draft, unmerged and undeployed. No spending or paid services.
