@@ -303,7 +303,7 @@ const server=http.createServer((req,res)=>{
       silt: Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x)=>inside((x+.5)*25,(y+.5)*(810/32))?'silt':null)),
       clay: Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x)=>inside((x+.5)*25,(y+.5)*(810/32))?'clay':null)),
       mixed: (()=>{let n=0;return Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x)=>inside((x+.5)*25,(y+.5)*(810/32))?['gravel','silt','clay','weed'][n++%4]:null))})(),
-      initial:{day:1,cash:8500,carp:180,avg:8,oxygen:8.2,waterQuality:82,nutrientLoad:18,temp:16.5,reputation:55,feedToday:false,tested:false,aerated:false,stocked:false,last:'Controlled ecology fixture',lastNet:0},
+      initial:{day:1,cash:8500,carp:180,avg:8,oxygen:8.2,waterQuality:82,nutrientLoad:18,temp:10.5,reputation:55,feedToday:false,tested:false,aerated:false,stocked:false,last:'Controlled ecology fixture',lastNet:0},
       originalOps:localStorage.getItem('cft_ops_lake_'+id),
       originalMaterials:localStorage.getItem('cft_materials_lake_'+id)};
   });
