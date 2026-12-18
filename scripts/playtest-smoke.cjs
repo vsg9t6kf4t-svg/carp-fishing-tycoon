@@ -92,6 +92,7 @@ const server=http.createServer((req,res)=>{
    const depthAlignment=await page.evaluate(()=>({outline:document.querySelector('#depthShoreline')?.getAttribute('d')||'',shore:document.querySelector('#shoreline')?.getAttribute('d')||'',depthImage:document.querySelector('#depthLakeImage')?.getAttribute('src')||'',mapImage:document.querySelector('#constructionLakeImage')?.getAttribute('src')||''}));
    if(!depthAlignment.outline||depthAlignment.outline!==depthAlignment.shore)failures.push(label+' depth shoreline does not exactly match the construction shoreline');
    if(depthAlignment.depthImage!==depthAlignment.mapImage)failures.push(label+' depth map is using a different lake background from the construction map');
+   await depthSvg.screenshot({path:path.join(root,'playtest-artifacts',label+'-depth-editor.png')});
    await page.locator('.nav [data-go="map"]').click();
    const undo=page.locator('#cftUndo'),redo=page.locator('#cftRedo');
    if(await undo.count()!==1)failures.push(label+' editor undo control is missing');
