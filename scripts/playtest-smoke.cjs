@@ -88,7 +88,7 @@ const server=http.createServer((req,res)=>{
    const paintedCells=await page.locator('#depthPaint rect').count();
    if(paintedCells===0)failures.push(label+' depth painting did not create visible depth cells');
    const depthSurfaceAudit=await page.evaluate(()=>{const group=document.querySelector('#depthPaint > g[filter="url(#depthSurfaceSoftening)"]'),filter=document.querySelector('#depthSvg #depthSurfaceSoftening feGaussianBlur');return{softened:!!group,blur:filter?.getAttribute('stdDeviation')||null,opacity:group?.getAttribute('opacity')||null}});
-   if(!depthSurfaceAudit.softened||!(Number(depthSurfaceAudit.blur)>0))failures.push(label+' depth renderer is not presenting the painted elevation grid as a softened continuous surface: '+JSON.stringify(depthSurfaceAudit));
+   if(!depthSurfaceAudit.softened||!(Number(depthSurfaceAudit.blur)>0)||Number(depthSurfaceAudit.blur)>3)failures.push(label+' depth renderer blur must remain subtle (greater than 0 and no more than 3) to preserve terrain definition: '+JSON.stringify(depthSurfaceAudit));
    const depthAlignment=await page.evaluate(()=>({outline:document.querySelector('#depthShoreline')?.getAttribute('d')||'',shore:document.querySelector('#shoreline')?.getAttribute('d')||'',depthImage:document.querySelector('#depthLakeImage')?.getAttribute('src')||'',mapImage:document.querySelector('#constructionLakeImage')?.getAttribute('src')||''}));
    if(!depthAlignment.outline||depthAlignment.outline!==depthAlignment.shore)failures.push(label+' depth shoreline does not exactly match the construction shoreline');
    if(depthAlignment.depthImage!==depthAlignment.mapImage)failures.push(label+' depth map is using a different lake background from the construction map');
