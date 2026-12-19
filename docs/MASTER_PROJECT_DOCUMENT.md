@@ -1064,3 +1064,15 @@ The project is moving forward, but recent work has been too fragmented: several 
 - **Validation status:** no exact-head CI run has yet been returned for the latest branch head. The earlier workflows remain in progress on an older commit and cannot validate these subsequent changes. Do not call this verified until a fresh smoke and validation run complete successfully.
 - **Release:** PR #2 remains draft/open/unmerged/undeployed; live build unchanged.
 
+
+
+
+### Latest CI reconciliation and catch workflow status — 19 December 2026
+
+- Current PR #2 head reviewed: `927bbeb13d4df45bb86bd7b3b3beeca0774bc9f3`. PR remains open and draft, with no merge or deployment.
+- The two previously long-running workflows have now completed successfully: Playtest validation run `50545654889` and Playtest smoke run `50545654902`. Their job summaries show all steps completed successfully, including HTML/inline JavaScript validation, desktop/tablet/iPhone-sized Chromium smoke coverage and isolated playtest packaging.
+- Important qualification: both successful runs belong to the earlier commit `2fc9dcad97a43c07c0f90062be9fb0425c9a5b31`, not the current PR head. A fresh lookup for the current head returned no pull-request or push workflow runs. Therefore these successes do not verify the subsequent individual-growth correction or catch-and-weigh/reload changes.
+- Workflow configuration review confirms both workflows listen for pull requests targeting `main`; the smoke workflow also supports manual dispatch, while its push trigger is restricted to `rebuild/core-editor`. The connected GitHub actions available in this working session do not expose a workflow-dispatch operation. Do not claim that manual dispatch was attempted or that exact-head validation passed.
+- Next gate: obtain fresh exact-head Playtest smoke and Playtest validation runs after a branch update; inspect both outcomes and fix genuine failures without weakening assertions. Then review uploaded visual evidence. Physical iPhone Safari and iPad Safari remain separate acceptance gates.
+- The catch-and-weigh feature, pending-fish reload recovery and single-source individual growth correction remain implemented but not independently verified on the latest head.
+- PR #2 remains draft/open/unmerged/undeployed; the live build is untouched. No paid hosting, services or spending have been authorised.
