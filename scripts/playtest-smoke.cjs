@@ -576,13 +576,14 @@ const server=http.createServer((req,res)=>{
   await page.locator('#opsFeed').click();
   const organicAfterFeed=Number((await page.locator('#opsNutrientLoad').textContent()).match(/\d+/)?.[0]||0);
   if(organicAfterFeed<=organicBefore)failures.push(label+' feeding did not increase the organic load');
-  const stockBeforeGrowth=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive?.()?.lake?.id;const key=id?'cft_stock_lake_'+id:'cft_stock_v1_newgame';const d=JSON.parse(localStorage.getItem(key)||'null');return d?.fish?.[0]?{key,weight:d.fish[0].weight}:null;});
+  const stockBeforeGrowth=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive?.()?.lake?.id;const key=id?'cft_stock_lake_'+id:'cft_stock_v1_newgame';const d=JSON.parse(localStorage.getItem(key)||'null');return d?.fish?.[0]?{key,weight:d.fish[0].weight,growth:d.fish[0].growth}:null;});
   await page.locator('#opsAdvance').click();
   await page.waitForTimeout(120);
   if((await page.locator('#opsDay').textContent()).trim()===dayBefore)failures.push(label+' end-day action did not advance the management simulation');
   if(!(await page.locator('#opsLog').textContent()).includes('Average carp weight'))failures.push(label+' daily closeout did not tell the player how carp growth changed');
   const stockAfterGrowth=await page.evaluate(key=>{const d=JSON.parse(localStorage.getItem(key)||'null');return d?.fish?.[0]?{weight:d.fish[0].weight,previous:d.fish[0].previous,growth:d.fish[0].growth}:null;},stockBeforeGrowth?.key);
   if(stockBeforeGrowth&&(!stockAfterGrowth||!(stockAfterGrowth.weight>stockBeforeGrowth.weight)||Math.abs(stockAfterGrowth.previous-stockBeforeGrowth.weight)>.011))failures.push(label+' individual carp record did not retain its daily weight gain and previous weigh-in');
+  if(stockBeforeGrowth&&stockAfterGrowth&&Math.abs((stockAfterGrowth.growth-stockBeforeGrowth.growth)-(stockAfterGrowth.weight-stockBeforeGrowth.weight))>.021)failures.push(label+' individual carp lifetime growth was not updated exactly once for the simulated day');
   if(!/^\d+(\.\d+)? mg\/L$/.test((await page.locator('#opsOxygen').textContent()).trim()))failures.push(label+' dissolved oxygen display is not numeric');
   // Test-water and aeration actions must charge correctly, update the player log and enforce one use per day.
   const cashBeforeWaterTest=Number((await page.locator('#opsCash').textContent()).replace(/[^0-9.]/g,''));
