@@ -637,11 +637,11 @@ const stockKey=()=>{const scoped=scopedStockKey(),legacy=legacyStockKey();try{
 }catch(_){}return scoped};
 let key=stockKey();
 const names=['Old Scar','The Common','Big Scale','Two Tone','The Ghost','Patch','Goldfinch','Mosaic','The General','Basil','Copper','The Duchess','Old Mirror','Patches','The Captain'];
-const types=['Mirror','Common','Mirror','Leather','Fully scaled'];let region='uk',fish=[];const fmt=w=>{let lb=Math.floor(w),oz=Math.round((w-lb)*16);if(oz===16){lb++;oz=0}return lb+'lb '+oz+'oz'},kgToLb=k=>k*2.2046226218;
+const types=['Mirror','Common','Mirror','Leather','Fully scaled'];let region='uk',fish=[],pendingCatch=null;const fmt=w=>{let lb=Math.floor(w),oz=Math.round((w-lb)*16);if(oz===16){lb++;oz=0}return lb+'lb '+oz+'oz'},kgToLb=k=>k*2.2046226218;
 function makeFish(i,kg){let type=i===0?'Mirror':types[(i*7+3)%types.length],weight=Math.max(2.2,kgToLb(kg));const lakeId=activeLakeId();const prefix=isNewGame()?'NG-':lakeId&&lakeId!=='lake_willow_meadow_001'?(lakeId.slice(-6).toUpperCase()+'-'):'WM-';return{id:prefix+String(i+1).padStart(3,'0'),name:i<names.length?names[i]:'Carp '+String(i+1).padStart(3,'0'),type,weight:+weight.toFixed(2),previous:+weight.toFixed(2),growth:0,condition:Math.round(88+((i*19)%13)),alive:true,caught:0}}
-function seed(){fish=[];const lakeId=activeLakeId();if(isNewGame()||(lakeId&&lakeId!=='lake_willow_meadow_001')){persist();return;}for(let i=0;i<180;i++){let wave=Math.sin((i+1)*12.9898)*Math.cos((i+1)*4.1414);let kg=7.25+wave*2.35+((i*17)%13)*.105;if(i===0)kg=17.42;if(i===1)kg=15.65;if(i===2)kg=13.8;fish.push(makeFish(i,kg))}persist()}
+function seed(){pendingCatch=null;fish=[];const lakeId=activeLakeId();if(isNewGame()||(lakeId&&lakeId!=='lake_willow_meadow_001')){persist();return;}for(let i=0;i<180;i++){let wave=Math.sin((i+1)*12.9898)*Math.cos((i+1)*4.1414);let kg=7.25+wave*2.35+((i*17)%13)*.105;if(i===0)kg=17.42;if(i===1)kg=15.65;if(i===2)kg=13.8;fish.push(makeFish(i,kg))}persist()}
 function persist(){key=stockKey();try{localStorage.setItem(key,JSON.stringify({version:1,region,fish}));window.dispatchEvent(new CustomEvent('cft:readiness-changed',{detail:{lakeId:activeLakeId()}}))}catch(_){}}
-function load(){key=stockKey();try{let d=JSON.parse(localStorage.getItem(key)||'null');if(d&&d.version===1&&Array.isArray(d.fish)&&d.fish.length<10000){fish=d.fish.filter(f=>f&&typeof f.id==='string'&&typeof f.name==='string'&&typeof f.type==='string'&&Number.isFinite(f.weight)&&f.weight>0&&f.weight<300&&typeof f.alive==='boolean').map(f=>({...f,previous:Number.isFinite(f.previous)?f.previous:f.weight,growth:Number.isFinite(f.growth)?f.growth:0,caught:Number.isFinite(f.caught)?f.caught:0,condition:Number.isFinite(f.condition)?Math.max(0,Math.min(100,f.condition)):90}));if(['uk','eu','international'].includes(d.region))region=d.region}else seed()}catch(_){seed()}}
+function load(){key=stockKey();try{let d=JSON.parse(localStorage.getItem(key)||'null');if(d&&d.version===1&&Array.isArray(d.fish)&&d.fish.length<10000){fish=d.fish.filter(f=>f&&typeof f.id==='string'&&typeof f.name==='string'&&typeof f.type==='string'&&Number.isFinite(f.weight)&&f.weight>0&&f.weight<300&&typeof f.alive==='boolean').map(f=>({...f,previous:Number.isFinite(f.previous)?f.previous:f.weight,growth:Number.isFinite(f.growth)?f.growth:0,caught:Number.isFinite(f.caught)?f.caught:0,condition:Number.isFinite(f.condition)?Math.max(0,Math.min(100,f.condition)):90}));if(['uk','eu','international'].includes(d.region))region=d.region;pendingCatch=fish.find(f=>f.pendingWeigh===true)?.id||null}else seed()}catch(_){seed()}}
 function live(){return fish.filter(f=>f.alive)}function highest(){return [...live()].sort((a,b)=>b.weight-a.weight)[0]}
 function bands(){return region==='uk'?[20,30,40,50,60]:region==='eu'?[20,30,40,50,60,70,80,90,100]:[20,30,40,50,60,70,80,90,100]}
 function render(){let a=live(),total=a.length,avg=total?a.reduce((n,f)=>n+f.weight,0)/total:0,largest=highest(),biomass=a.reduce((n,f)=>n+f.weight/2.2046226218,0);$('#stockCount').textContent=total.toLocaleString('en-GB');$('#stockAverage').textContent=fmt(avg);$('#stockLargest').textContent=largest?fmt(largest.weight):'—';$('#stockLargestName').textContent=largest?largest.name+' · '+largest.type:'No live carp';$('#stockBiomass').textContent=Math.round(biomass).toLocaleString('en-GB')+'kg';
@@ -664,7 +664,6 @@ $('#opsStockBtn').addEventListener('click',()=>setTimeout(()=>{syncFromOps();ren
 window.addEventListener('cft:newgame',()=>{key=stockKey();region='uk';fish=[];load();$('#stockRegion').value=region;syncFromOps();render();updateStockPreview()});
 window.addEventListener('cft:lake-changed',()=>{key=stockKey();fish=[];region='uk';load();$('#stockRegion').value=region;syncFromOps();render();updateStockPreview()});
 window.addEventListener('cft:history-restored',()=>{key=stockKey();fish=[];region='uk';load();$('#stockRegion').value=region;syncFromOps();render();updateStockPreview()});
-let pendingCatch=null;
 const formatCatchWeight=fmt;
 window.CFTStockFishing={
  land(){
@@ -674,7 +673,7 @@ window.CFTStockFishing={
   if(!fishCaught)return{ok:false,message:'There are no living carp in this lake to catch.'};
   fishCaught.caught=(Number(fishCaught.caught)||0)+1;
   let day=1;try{const ops=JSON.parse(localStorage.getItem('cft_ops_lake_'+activeLakeId())||'null')||JSON.parse(localStorage.getItem('cft_ops_v1_newgame')||'null');if(Number.isFinite(ops?.day))day=ops.day}catch(_){}
-  fishCaught.lastCaughtDay=day;fishCaught.lastCaughtWeight=fishCaught.weight;fishCaught.lastWeighedAt=null;
+  fishCaught.lastCaughtDay=day;fishCaught.lastCaughtWeight=fishCaught.weight;fishCaught.lastWeighedAt=null;fishCaught.pendingWeigh=true;
   pendingCatch=fishCaught.id;persist();render();
   return{ok:true,id:fishCaught.id,name:fishCaught.name,type:fishCaught.type,weight:fishCaught.weight,formatted:formatCatchWeight(fishCaught.weight),day};
  },
@@ -682,7 +681,7 @@ window.CFTStockFishing={
   if(!pendingCatch)return{ok:false,message:'Land a fish before weighing a catch.'};
   const caught=fish.find(f=>f.id===pendingCatch);
   if(!caught){pendingCatch=null;return{ok:false,message:'That catch is no longer available. Land another fish.'}}
-  caught.lastWeighedAt=new Date().toISOString();persist();render();pendingCatch=null;
+  caught.lastWeighedAt=new Date().toISOString();caught.pendingWeigh=false;pendingCatch=null;persist();render();
   return{ok:true,id:caught.id,name:caught.name,type:caught.type,weight:caught.lastCaughtWeight??caught.weight,formatted:formatCatchWeight(caught.lastCaughtWeight??caught.weight),caught:caught.caught};
  }
 };
