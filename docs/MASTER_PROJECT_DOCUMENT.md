@@ -1076,3 +1076,13 @@ The project is moving forward, but recent work has been too fragmented: several 
 - Next gate: obtain fresh exact-head Playtest smoke and Playtest validation runs after a branch update; inspect both outcomes and fix genuine failures without weakening assertions. Then review uploaded visual evidence. Physical iPhone Safari and iPad Safari remain separate acceptance gates.
 - The catch-and-weigh feature, pending-fish reload recovery and single-source individual growth correction remain implemented but not independently verified on the latest head.
 - PR #2 remains draft/open/unmerged/undeployed; the live build is untouched. No paid hosting, services or spending have been authorised.
+
+
+
+### Active-branch CI trigger repair — 19 December 2026
+
+- Root cause of the missing exact-head push runs: the Playtest validation workflow only listened for pushes to `main`; the Playtest smoke workflow only listened for pushes to `rebuild/core-editor`. Both had pull-request triggers, but no active-branch push trigger.
+- Updated both workflow push branch lists to include `fix/mobile-editor-feedback-2026-12-17`. This makes subsequent branch commits trigger the same validation and smoke suites directly, without relying on the pull-request event integration.
+- Workflow commits: `c9ea7fb4cbe18e71dee282e8f59a28aafba2e91c` (validation trigger) and `eff17b976ff92f40f931eb3c63450670c7164405` (smoke trigger).
+- Observed new push-triggered runs: Playtest validation `50546633683` on the first workflow commit and Playtest smoke `50546636272` on the second workflow commit. At the time of this note, validation was in progress and smoke was queued/in progress. These are workflow-trigger checks; they do not yet establish application test success.
+- Next gate: wait for both runs to finish and inspect job conclusions/steps. Then confirm a later current-head push triggers both workflows on the same exact commit. Keep PR #2 draft/open/unmerged/undeployed; physical iPhone/iPad Safari remains outstanding.
