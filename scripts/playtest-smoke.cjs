@@ -208,9 +208,32 @@ const server=http.createServer((req,res)=>{
   });
   if(!shorelineBoundsAudit.valid||!shorelineBoundsAudit.inCanvas||!shorelineBoundsAudit.outlineInCanvas||shorelineBoundsAudit.selfIntersections||shorelineBoundsAudit.area<1000)failures.push(label+' shoreline outline escaped the lake canvas or has invalid/self-intersecting geometry: '+JSON.stringify(shorelineBoundsAudit));
   await page.locator('.nav [data-go="map"]').click();
+  // Seed isolated saved-layer data before auditing the finished-scene renderer.
+  // The real editor paint/persistence workflows are exercised immediately afterwards.
+  const finishedLayerFixture=await page.evaluate(()=>{
+   const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,geometry=window.CFTLakeGeometry;
+   if(!id||!geometry?.contains||!geometry?.distance)return null;
+   const bankKey='cft_bankaccess_lake_'+id,bedKey='cft_materials_lake_'+id;
+   const previousBank=localStorage.getItem(bankKey),previousBed=localStorage.getItem(bedKey);
+   const bank=Array.from({length:32},()=>Array(40).fill(null)),bed=Array.from({length:32},()=>Array(40).fill(null));
+   let bankCell=null,bedCell=null;
+   for(let y=0;y<32;y++)for(let x=0;x<40;x++){
+    const px=(x+.5)*25,py=(y+.5)*(810/32);
+    if(!bankCell&&!geometry.contains(px,py)&&geometry.distance(px,py)<=48)bankCell={x,y};
+    if(!bedCell&&geometry.contains(px,py))bedCell={x,y};
+   }
+   if(!bankCell||!bedCell)return null;
+   bank[bankCell.y][bankCell.x]='grass';bed[bedCell.y][bedCell.x]='weed';
+   localStorage.setItem(bankKey,JSON.stringify({bank,paths:[[[120,120],[180,160]]]}));
+   localStorage.setItem(bedKey,JSON.stringify(bed));
+   return{id,bankKey,bedKey,previousBank,previousBed,bankCell,bedCell};
+  });
+  if(!finishedLayerFixture)failures.push(label+' could not prepare isolated saved-layer renderer fixture');
   const view=page.locator('#toggleLakeView');
   if(await view.count()!==1)failures.push(label+' finished-lake view control is missing');
-  else {await view.click();const finishedAudit=await page.locator('#mapArea').evaluate(el=>({active:el.classList.contains('lake-view-mode'),newGameLand:el.classList.contains('newgame-land'),overlays:['#shoreline','#pegs','#depthLayer','#landscapeObjects','#lakeBedLayer','#bankAccessLayer'].filter(sel=>{const node=el.querySelector(sel);return node&&getComputedStyle(node).display!=='none'}),notice:document.querySelector('#finishedViewNotice')?.textContent||'',button:document.querySelector('#toggleLakeView')?.textContent||''}));if(!finishedAudit.active)failures.push(label+' finished-lake view did not activate');if(!finishedAudit.newGameLand){const sceneAudit=await page.locator('#cftPlayerFinishedScene').evaluate(el=>({visible:!!el&&getComputedStyle(el).display!=='none'&&el.querySelector('path')!==null,waterRaster:!!el?.querySelector('image'),pegMarkers:el?.querySelectorAll('circle').length||0,bank:!!el?.querySelector('[data-render-layer="bank-finishes"]'),paths:!!el?.querySelector('[data-render-layer="bank-access-paths"]'),bed:!!el?.querySelector('[data-render-layer="lake-bed-materials"]')})).catch(()=>({visible:false,waterRaster:false,pegMarkers:0,bank:false,paths:false,bed:false}));if(!sceneAudit.visible||!sceneAudit.bank||!sceneAudit.paths||!sceneAudit.bed||!finishedAudit.notice.includes('saved shoreline and placed vegetation')||finishedAudit.button!=='Return to editor')failures.push(label+' custom finished-lake scene is missing or its limitation notice/control is incorrect: '+JSON.stringify({finishedAudit,sceneAudit}));}if(await page.locator('#mapTools').isVisible())failures.push(label+' editor tools remain visible in finished-lake view');await page.locator('#mapArea').screenshot({path:path.join(root,'playtest-artifacts',label+'-finished-lake.png')});await view.click();if(await page.locator('#mapArea').evaluate(el=>el.classList.contains('lake-view-mode')))failures.push(label+' finished-lake view did not return to editor');}
+  else {await view.click();const finishedAudit=await page.locator('#mapArea').evaluate(el=>({active:el.classList.contains('lake-view-mode'),newGameLand:el.classList.contains('newgame-land'),overlays:['#shoreline','#pegs','#depthLayer','#landscapeObjects','#lakeBedLayer','#bankAccessLayer'].filter(sel=>{const node=el.querySelector(sel);return node&&getComputedStyle(node).display!=='none'}),notice:document.querySelector('#finishedViewNotice')?.textContent||'',button:document.querySelector('#toggleLakeView')?.textContent||''}));if(!finishedAudit.active)failures.push(label+' finished-lake view did not activate');if(!finishedAudit.newGameLand){const sceneAudit=await page.locator('#cftPlayerFinishedScene').evaluate(el=>({visible:!!el&&getComputedStyle(el).display!=='none'&&el.querySelector('path')!==null,waterRaster:!!el?.querySelector('image'),pegMarkers:el?.querySelectorAll('circle').length||0,bank:!!el?.querySelector('[data-render-layer="bank-finishes"]'),paths:!!el?.querySelector('[data-render-layer="bank-access-paths"]'),bed:!!el?.querySelector('[data-render-layer="lake-bed-materials"]')})).catch(()=>({visible:false,waterRaster:false,pegMarkers:0,bank:false,paths:false,bed:false}));if(!sceneAudit.visible||!sceneAudit.bank||!sceneAudit.paths||!sceneAudit.bed||!finishedAudit.notice.includes('saved shoreline and placed vegetation')||finishedAudit.button!=='Return to editor')failures.push(label+' custom finished-lake scene is missing or its limitation notice/control is incorrect: '+JSON.stringify({finishedAudit,sceneAudit}));}if(await page.locator('#mapTools').isVisible())failures.push(label+' editor tools remain visible in finished-lake view');await page.locator('#mapArea').screenshot({path:path.join(root,'playtest-artifacts',label+'-finished-lake.png')});await view.click();if(await page.locator('#mapArea').evaluate(el=>el.classList.contains('lake-view-mode')))failures.push(label+' finished-lake view did not return to editor');
+  // Remove only the temporary renderer fixture, then reload to rehydrate the real editor state.
+  if(finishedLayerFixture){await page.evaluate(f=>{if(f.previousBank===null)localStorage.removeItem(f.bankKey);else localStorage.setItem(f.bankKey,f.previousBank);if(f.previousBed===null)localStorage.removeItem(f.bedKey);else localStorage.setItem(f.bedKey,f.previousBed)},finishedLayerFixture);await page.reload({waitUntil:'domcontentloaded'});await page.waitForTimeout(650);await page.locator('.nav [data-go="map"]').click();await page.waitForTimeout(100);}}
   // Bank finishes must paint against the same editable shoreline geometry on touch and desktop.
   await page.locator('#bankAccessPanel [data-finish="grass"]').click();
   await page.locator('#bankPaintEnable').click();
