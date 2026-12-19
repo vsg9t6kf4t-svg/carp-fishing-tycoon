@@ -579,6 +579,7 @@ const server=http.createServer((req,res)=>{
   await page.locator('#opsAdvance').click();
   await page.waitForTimeout(120);
   if((await page.locator('#opsDay').textContent()).trim()===dayBefore)failures.push(label+' end-day action did not advance the management simulation');
+  if(!(await page.locator('#opsLog').textContent()).includes('Average carp weight'))failures.push(label+' daily closeout did not tell the player how carp growth changed');
   if(!/^\d+(\.\d+)? mg\/L$/.test((await page.locator('#opsOxygen').textContent()).trim()))failures.push(label+' dissolved oxygen display is not numeric');
   // Test-water and aeration actions must charge correctly, update the player log and enforce one use per day.
   const cashBeforeWaterTest=Number((await page.locator('#opsCash').textContent()).replace(/[^0-9.]/g,''));
