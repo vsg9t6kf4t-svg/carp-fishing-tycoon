@@ -1052,7 +1052,7 @@ function renderScene(){
  pegs.forEach(p=>{scene.append(node('circle',{cx:p.x,cy:p.y,r:10,fill:'#e5cf8e',stroke:'#344b38','stroke-width':4}));});
  scene.append(node('path',{d,fill:'none',stroke:'#183e36','stroke-opacity':'.35','stroke-width':34,'stroke-linejoin':'round'}));
  // Repaint water above the soft bank shadow so the shoreline remains crisp.
- scene.append(node('path',{d,fill:'url(#cftPlayerWater)',stroke:'#e0d6a8','stroke-width':17,'stroke-linejoin':'round'}));
+ scene.append(node('path',{d,fill:'none',stroke:'#e0d6a8','stroke-width':17,'stroke-linejoin':'round'}));
  svg.insertBefore(scene,svg.querySelector('#shoreline'));
  return true;
 }
