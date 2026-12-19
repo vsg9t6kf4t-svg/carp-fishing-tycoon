@@ -35,9 +35,25 @@ $('scene')?.addEventListener('click',()=>{});$('reel').setAttribute('aria-label'
 document.addEventListener('visibilitychange',()=>{if(document.hidden)release()});
 $('status').addEventListener('click',()=>{if(['ready','landed','lost'].includes(phase))cast();else if(phase==='bite')startFight()});
 
-// Give each fish its own movement rhythm instead of a shared looping glide.
+// Independent fish behaviour: cruise, investigate the bait, then retreat after a bite.
 const fishActors=[...document.querySelectorAll('.fish')];
-function moveFish(actor,index){if(document.hidden||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const dx=(Math.random()-.5)*(index===0?105:150);const dy=(Math.random()-.5)*42;const flip=dx<0?-1:1;actor.style.transform='translate('+dx.toFixed(0)+'px,'+dy.toFixed(0)+'px) scaleX('+flip+')';const pause=1200+Math.random()*2600;setTimeout(()=>moveFish(actor,index),pause)}
-fishActors.forEach((actor,index)=>setTimeout(()=>moveFish(actor,index),index*850+Math.random()*700));
+const scene=document.querySelector('.scene');
+const fishMotion=fishActors.map((actor,index)=>({actor,index,step:0}));
+function moveFish(actor,index){
+ if(document.hidden||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const sceneBox=scene.getBoundingClientRect(),fishBox=actor.getBoundingClientRect();
+ let dx=(Math.random()-.5)*(index===0?85:135),dy=(Math.random()-.5)*38;
+ if(phase==='wait'&&index===0){
+  const baitX=sceneBox.width*.54,baitY=sceneBox.height*.42;
+  dx=Math.max(-115,Math.min(115,baitX-(fishBox.left-sceneBox.left+fishBox.width/2)));
+  dy=Math.max(-70,Math.min(70,baitY-(fishBox.top-sceneBox.top+fishBox.height/2)));
+ }else if(['bite','fight'].includes(phase)&&index===0){
+  dx+=(dx<0?-75:75);dy+=18;
+ }
+ const flip=dx<0?-1:1;
+ actor.style.transform='translate('+dx.toFixed(0)+'px,'+dy.toFixed(0)+'px) scaleX('+flip+')';
+ setTimeout(()=>moveFish(actor,index),phase==='wait'&&index===0?1700:1400+Math.random()*2400);
+}
+fishMotion.forEach(({actor,index})=>setTimeout(()=>moveFish(actor,index),index*650+Math.random()*500));
 ui('ready','Ready to fish','Tap the scene to cast.');document.querySelector('.scene').addEventListener('click',()=>{if(['ready','landed','lost'].includes(phase))cast();else if(phase==='bite')startFight()});
 </script></body></html>
