@@ -1073,4 +1073,42 @@ build.addEventListener('click',e=>{
  },true);
 })();
 </script>
-</body></html>
+<script id="cft-player-lake-overview-173">(()=>{'use strict';
+const hero=document.querySelector('#home .hero'),switcher=document.getElementById('lakeExampleSwitch');
+if(!hero)return;
+if(switcher)switcher.hidden=true;
+hero.classList.add('cft-player-lake-hero');
+const img=hero.querySelector('img');if(img)img.hidden=true;
+const svgNS='http://www.w3.org/2000/svg';
+let scene=hero.querySelector('#cftOverviewLakeScene');
+const el=(tag,attrs={})=>{const n=document.createElementNS(svgNS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));return n};
+function refresh(){
+ const active=window.CFTSiteLakeRegistry?.getActive(),lake=active?.lake,state=window.CFTGetConstructionState?.(),points=state?.vertices||[];
+ const label=document.getElementById('heroLakeLabel');
+ if(label){label.querySelector('b').textContent=lake?.name||'Your fishery';label.querySelector('small').textContent=points.length>=3?'Your saved lake design · custom shoreline':'Your lake is ready to design';}
+ if(scene)scene.remove();scene=el('svg',{id:'cftOverviewLakeScene',viewBox:'0 0 1000 560',role:'img','aria-label':'Top-down rendered view of '+(lake?.name||'your lake')});
+ const defs=el('defs'),grass=el('linearGradient',{id:'cftOverviewGrass',x1:'0',y1:'0',x2:'1',y2:'1'});grass.append(el('stop',{offset:'0','stop-color':'#9fb184'}),el('stop',{offset:'.55','stop-color':'#718b62'}),el('stop',{offset:'1','stop-color':'#4c694e'}));
+ const water=el('linearGradient',{id:'cftOverviewWater',x1:'0',y1:'0',x2:'1',y2:'1'});water.append(el('stop',{offset:'0','stop-color':'#79b5aa'}),el('stop',{offset:'.55','stop-color':'#347b80'}),el('stop',{offset:'1','stop-color':'#153e50'}));
+ const ripple=el('pattern',{id:'cftOverviewRipple',width:'130',height:'90',patternUnits:'userSpaceOnUse'});ripple.append(el('path',{d:'M-15 22 Q20 12 55 22 T125 22 M5 65 Q40 55 75 65 T145 65',fill:'none',stroke:'#e5f3dd','stroke-opacity':'.2','stroke-width':'2'}));
+ defs.append(grass,water,ripple);scene.append(defs,el('rect',{width:1000,height:560,fill:'url(#cftOverviewGrass)'}));
+ for(let i=0;i<34;i++){const x=(i*173+47)%1000,y=(i*97+31)%560;scene.append(el('circle',{cx:x,cy:y,r:8+(i%4)*2,fill:i%2?'#385d3c':'#53764a',opacity:'.78'}));}
+ if(points.length>=3){
+  const d=window.CFTGetShorelinePath?.(points);
+  if(d){
+   const group=el('g',{transform:'translate(0 0.02) scale(1 .69) translate(0 90)'});
+   group.append(el('path',{d,fill:'none',stroke:'#243e31','stroke-width':42,'stroke-linejoin':'round',opacity:'.3'}));
+   group.append(el('path',{d,fill:'url(#cftOverviewWater)',stroke:'#d7c99b','stroke-width':26,'stroke-linejoin':'round'}));
+   group.append(el('path',{d,fill:'url(#cftOverviewRipple)',stroke:'#e6d9b0','stroke-width':5,'stroke-linejoin':'round'}));
+   scene.append(group);
+   const pegs=document.querySelectorAll('#pegs .peg');
+   pegs.forEach((peg,i)=>{const transform=peg.getAttribute('transform')||'';const m=transform.match(/translate\(([-\d.]+)[ ,]([-\d.]+)\)/);if(!m)return;const x=+m[1],y=+m[2];scene.append(el('circle',{cx:x,cy:y*.69+90,r:11,fill:'#e8d08a',stroke:'#314331','stroke-width':4}));});
+  }
+ }else{
+  const hint=el('text',{x:500,y:290,'text-anchor':'middle',fill:'#f2edda','font-size':30,'font-family':'system-ui'});hint.textContent='Design your lake to see it here';scene.append(hint);
+ }
+ hero.insertBefore(scene,label||null);
+}
+const css=document.createElement('style');css.textContent='.cft-player-lake-hero{position:relative;overflow:hidden;min-height:230px}.cft-player-lake-hero #cftOverviewLakeScene{display:block;width:100%;height:auto;aspect-ratio:1000/560;object-fit:cover}.cft-player-lake-hero>img{display:none!important}#lakeExampleSwitch[hidden]{display:none!important}';document.head.append(css);
+window.addEventListener('cft:lake-changed',refresh);window.addEventListener('cft:lake-renamed',refresh);window.addEventListener('cft:newgame',()=>setTimeout(refresh,0));window.addEventListener('cft:readiness-changed',refresh);
+refresh();
+})();</script></body></html>
