@@ -356,24 +356,42 @@ const server=http.createServer((req,res)=>{
       console.log(label+' 12-day multi-material ecology comparison '+JSON.stringify(Object.fromEntries(Object.entries(ecologyTrial).map(([name,value])=>[name,metrics(value)]))));
     }
   }
-  // Full-year climate regression: the 120-day seasonal cycle must be continuous at every seasonal boundary.
+  // Full-year climate and oxygen-balance regression: seasonal continuity must coexist with sustainable baseline water.
   if(ecologyFixture){
-    const climateTrace=[];
-    try{
-      await page.evaluate(({key,materialKey,initial,materials})=>{localStorage.setItem(key,JSON.stringify(initial));localStorage.setItem(materialKey,JSON.stringify(materials));},{key:ecologyFixture.opsKey,materialKey:ecologyFixture.materialKey,initial:ecologyFixture.initial,materials:ecologyFixture.empty});
+    const runAnnualScenario=async(carp)=>{
+      const initial={...ecologyFixture.initial,carp};
+      await page.evaluate(({key,materialKey,initial,materials})=>{localStorage.setItem(key,JSON.stringify(initial));localStorage.setItem(materialKey,JSON.stringify(materials));},{key:ecologyFixture.opsKey,materialKey:ecologyFixture.materialKey,initial,materials:ecologyFixture.empty});
       await page.reload({waitUntil:'domcontentloaded'});
       await page.waitForSelector('.nav [data-go="operate"]');
       await page.locator('.nav [data-go="operate"]').click();
+      const trace=[];
       for(let day=0;day<120;day++){
         await page.locator('#opsAdvance').click();
         await page.waitForTimeout(10);
-        climateTrace.push(await page.evaluate(key=>{const s=JSON.parse(localStorage.getItem(key)||'{}');return{day:s.day,temp:s.temp,oxygen:s.oxygen,waterQuality:s.waterQuality,nutrientLoad:s.nutrientLoad,avg:s.avg,carp:s.carp};},ecologyFixture.opsKey));
+        trace.push(await page.evaluate(key=>{const s=JSON.parse(localStorage.getItem(key)||'{}');return{day:s.day,temp:s.temp,oxygen:s.oxygen,waterQuality:s.waterQuality,nutrientLoad:s.nutrientLoad,avg:s.avg,carp:s.carp};},ecologyFixture.opsKey));
       }
-      const bad=climateTrace.filter((v,i)=>!Number.isFinite(v.temp)||v.temp<10.4||v.temp>21.1||(i>0&&Math.abs(v.temp-climateTrace[i-1].temp)>0.6)||![v.oxygen,v.waterQuality,v.nutrientLoad,v.avg].every(Number.isFinite));
-      if(climateTrace.length!==120||climateTrace[119]?.day!==121)failures.push(label+' 120-day seasonal regression did not complete a full climate cycle: '+JSON.stringify({count:climateTrace.length,last:climateTrace.at(-1)}));
-      if(bad.length)failures.push(label+' seasonal temperature or ecology state became discontinuous/invalid during the 120-day cycle: '+JSON.stringify(bad.slice(0,8)));
+      return trace;
+    };
+    try{
+      const scenarios={
+        empty:await runAnnualScenario(0),
+        lowStock:await runAnnualScenario(20),
+        baseline:await runAnnualScenario(180),
+        overstocked:await runAnnualScenario(400)
+      };
+      const stats=trace=>({days:trace.length,finalDay:trace.at(-1)?.day,minOxygen:+Math.min(...trace.map(v=>v.oxygen)).toFixed(2),finalOxygen:+trace.at(-1)?.oxygen.toFixed(2),finalQuality:+trace.at(-1)?.waterQuality.toFixed(2),finalNutrients:+trace.at(-1)?.nutrientLoad.toFixed(2),minTemp:+Math.min(...trace.map(v=>v.temp)).toFixed(2),maxTemp:+Math.max(...trace.map(v=>v.temp)).toFixed(2)});
+      for(const [name,trace] of Object.entries(scenarios)){
+        const bad=trace.filter((v,i)=>!Number.isFinite(v.temp)||v.temp<10.4||v.temp>21.1||(i>0&&Math.abs(v.temp-trace[i-1].temp)>.6)||![v.oxygen,v.waterQuality,v.nutrientLoad,v.avg].every(Number.isFinite));
+        if(trace.length!==120||trace[119]?.day!==121)failures.push(label+' '+name+' annual ecology scenario did not complete 120 days: '+JSON.stringify(stats(trace)));
+        if(bad.length)failures.push(label+' '+name+' seasonal/ecology values became discontinuous or invalid: '+JSON.stringify(bad.slice(0,5)));
+      }
+      const emptyStats=stats(scenarios.empty),lowStats=stats(scenarios.lowStock),baseStats=stats(scenarios.baseline),highStats=stats(scenarios.overstocked);
+      if(emptyStats.minOxygen<7||emptyStats.finalOxygen<8.5)failures.push(label+' zero-stock open water failed to recover naturally across the annual cycle: '+JSON.stringify(emptyStats));
+      if(lowStats.minOxygen<7||lowStats.finalOxygen<8.5)failures.push(label+' low-stock open water failed to remain naturally oxygenated: '+JSON.stringify(lowStats));
+      if(baseStats.minOxygen<5.5||baseStats.finalOxygen<7)failures.push(label+' baseline 180-carp fishery suffered chronic annual oxygen drift: '+JSON.stringify(baseStats));
+      if(!(highStats.minOxygen<baseStats.minOxygen-1)||!(highStats.finalQuality<baseStats.finalQuality-8))failures.push(label+' overstocked fishery did not retain a meaningful oxygen/water-quality penalty versus baseline: '+JSON.stringify({baseline:baseStats,overstocked:highStats}));
       const boundaryDays=[30,31,60,61,90,91,120];
-      console.log(label+' 120-day seasonal continuity regression '+JSON.stringify({boundarySamples:boundaryDays.map(day=>({day:day+1,temp:climateTrace[day]?.temp})),minTemp:Math.min(...climateTrace.map(v=>v.temp)),maxTemp:Math.max(...climateTrace.map(v=>v.temp)),final:climateTrace.at(-1)}));
+      console.log(label+' annual oxygen/seasonal ecology scenarios '+JSON.stringify({empty:emptyStats,lowStock:lowStats,baseline:baseStats,overstocked:highStats,boundarySamples:scenarios.baseline.filter((_,i)=>boundaryDays.includes(i)).map(v=>({day:v.day,temp:+v.temp.toFixed(2),oxygen:+v.oxygen.toFixed(2)}))}));
     }finally{
       await page.evaluate(({key,materialKey,original,originalMaterials})=>{if(original===null)localStorage.removeItem(key);else localStorage.setItem(key,original);if(originalMaterials===null)localStorage.removeItem(materialKey);else localStorage.setItem(materialKey,originalMaterials);}, {key:ecologyFixture.opsKey,materialKey:ecologyFixture.materialKey,original:ecologyFixture.originalOps,originalMaterials:ecologyFixture.originalMaterials});
       await page.reload({waitUntil:'domcontentloaded'});

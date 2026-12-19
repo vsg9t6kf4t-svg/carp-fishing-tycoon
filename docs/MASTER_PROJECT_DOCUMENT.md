@@ -984,3 +984,30 @@ The project is moving forward, but recent work has been too fragmented: several 
 - The annual ecology diagnostic still shows oxygen reaching the 1.5 mg/L floor and water quality declining to 40.54596/100 in the baseline 120-day fixture. The package README flags this as a known prototype limitation; do not treat the game as release-balanced.
 
 **Updated handover:** The first downloadable isolated playtest candidate is now packaged and its archive and browser workflows pass. Next: user-led iPhone/iPad interaction review, followed by a separately authorised isolated hosted preview for genuine Safari persistence testing. In parallel, run the controlled annual ecology diagnostics before changing any simulation coefficients.
+
+
+
+### Annual oxygen balance vertical slice — 19 December 2026
+
+**Player outcome selected:** a sensibly stocked fishery should not lose dissolved oxygen inexorably simply because another day passes. Balanced/open water should naturally recover toward a temperature-dependent saturation level; genuine biomass, heat, shelter and nutrient pressure must still create visible risk. This makes fish health and aeration decisions more credible and gives the player a reason to manage stock rather than fight an unavoidable simulation timer.
+
+**Acceptance criteria agreed before implementation:**
+- Zero-stock and low-stock open water complete a full 120-day cycle without chronic oxygen collapse.
+- The existing 180-carp baseline remains in a healthy playable range across the seasonal cycle, rather than hitting the 1.5 mg/L floor.
+- An intentionally overstocked comparison still experiences materially worse oxygen and water quality than the baseline; natural reaeration must not erase stocking consequences.
+- Seasonal temperature continuity, finite state, existing substrate comparisons, individual carp condition, aeration action cost/effect, save/reload and all existing editor/mobile smoke checks remain intact.
+- No claim of scientifically calibrated ecology; this remains an explicitly labelled gameplay prototype.
+
+**Six-role review:**
+- Player/angler: fewer arbitrary fish-health collapses; aeration remains a useful intervention rather than a permanent tax against a broken baseline.
+- Designer/product owner: stocking density remains a strategic trade-off; the model supports short daily sessions and longer-term fishery care.
+- Visual/art direction: no scene or art changes; existing water/terrain presentation is preserved while the displayed oxygen and condition indicators become more credible.
+- Mobile UX/accessibility: existing large management actions and numeric oxygen/status feedback remain unchanged; automated phone/tablet browser journeys must pass.
+- Developer/architect: replace the fixed negative baseline drift with natural exchange toward freshwater oxygen saturation based on current water temperature; retain existing heat, biomass, shelter, nutrient and aeration terms.
+- Independent QA/release: annual zero/low/baseline/overstocked fixtures must pass on the exact final commit, with existing seasonal and substrate checks retained; physical Safari remains a separate gate.
+
+**Root cause:** the daily oxygen equation applied a fixed -0.12 mg/L term, while open-water compensation could contribute only +0.06 mg/L before other penalties. Even an empty, unsheltered lake therefore had a negative baseline drift. There was no natural re-aeration term tied to the oxygen deficit or water temperature. The prior 120-day baseline fixture (180 carp, unmapped bed) reached the 1.5 mg/L floor; its total decline also included biomass and other stress, so the fixed term alone was not blamed for the entire loss.
+
+**Implementation:** daily natural surface exchange now moves dissolved oxygen toward a temperature-dependent freshwater saturation estimate using a gradual 0.08 daily exchange factor. Existing aeration boost, biomass pressure, heat, shelter, nutrient and poor-quality penalties remain in place. The test suite now runs four full-year scenarios (0, 20, 180 and 400 carp) and requires baseline recovery while preserving a strong overstocking penalty.
+
+**Validation status:** awaiting exact-head Playtest smoke and Playtest validation after this combined source/test change. No coefficient is described as biologically calibrated. PR #2 remains draft/open/unmerged/undeployed; no spending or paid services.
