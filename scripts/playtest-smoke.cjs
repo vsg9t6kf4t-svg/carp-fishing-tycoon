@@ -609,6 +609,8 @@ const server=http.createServer((req,res)=>{
 
   if(!/^\d+(\.\d+)? mg\/L$/.test((await page.locator('#opsOxygen').textContent()).trim()))failures.push(label+' dissolved oxygen display is not numeric');
   // Test-water and aeration actions must charge correctly, update the player log and enforce one use per day.
+  // Catch-and-weigh is tested in the Walk pane; return to Operate before water-management checks.
+  await page.locator('.nav [data-go="operate"]').click();
   const cashBeforeWaterTest=Number((await page.locator('#opsCash').textContent()).replace(/[^0-9.]/g,''));
   await page.locator('#opsTest').click();
   const cashAfterWaterTest=Number((await page.locator('#opsCash').textContent()).replace(/[^0-9.]/g,''));
