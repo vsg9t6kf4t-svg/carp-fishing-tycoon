@@ -22,3 +22,5 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Test desktop, tablet and iPhone layouts
         run: node scripts/playtest-smoke.cjs
+      - name: Test Big Catch fishing and hold-to-reel interactions
+        run: node scripts/big-catch-smoke.cjs
