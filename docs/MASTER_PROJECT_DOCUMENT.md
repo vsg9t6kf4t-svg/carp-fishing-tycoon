@@ -1086,3 +1086,12 @@ The project is moving forward, but recent work has been too fragmented: several 
 - Workflow commits: `c9ea7fb4cbe18e71dee282e8f59a28aafba2e91c` (validation trigger) and `eff17b976ff92f40f931eb3c63450670c7164405` (smoke trigger).
 - Observed new push-triggered runs: Playtest validation `50546633683` on the first workflow commit and Playtest smoke `50546636272` on the second workflow commit. At the time of this note, validation was in progress and smoke was queued/in progress. These are workflow-trigger checks; they do not yet establish application test success.
 - Next gate: wait for both runs to finish and inspect job conclusions/steps. Then confirm a later current-head push triggers both workflows on the same exact commit. Keep PR #2 draft/open/unmerged/undeployed; physical iPhone/iPad Safari remains outstanding.
+
+
+## CI failure investigation and player-access correction — 19 December 2026
+
+- Exact-head runs on `e0261496ad0a06b7cc50480b61b60d2699483379` completed but both failed in the shared browser smoke journey: validation run `50546659127`, smoke run `50546659136`.
+- Both failures were the same reproducible timeout at `scripts/playtest-smoke.cjs:587`: the test attempted to click `.nav [data-go="walk"]`, but the actual navigation only exposed Overview, Build, Depths, Group, Operate, Stock and New game. The Walk the fishery pane and its landing/weighing controls existed in the HTML but had no navigation entry. This was a genuine player-facing discoverability/accessibility defect, not a reason to weaken or skip the test.
+- The runs reached and completed the preceding stocking, individual growth and annual ecology checks. The failing step was the first attempt to enter Walk the fishery. Both runs uploaded visual artifacts despite failure; the isolated playtest ZIP was skipped because smoke failed.
+- Fix committed: `c49cbd3d82db0a4a41268b87dd059001f4de6b64` — added a persistent Walk entry to the bottom navigation, making the existing catch-and-weigh gameplay reachable and satisfying the existing smoke journey's intended route. No test was changed or weakened.
+- Next gate: fresh validation and smoke workflows must pass on the new exact head. Keep PR #2 draft and do not merge/deploy. Physical Safari acceptance remains outstanding.
