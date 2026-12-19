@@ -150,16 +150,16 @@ const server=http.createServer((req,res)=>{
     if((grid[gy]?.[gx]??null)===null&&window.CFTLakeGeometry.contains(x,y)&&distance>90&&distance>bestDistance){best={x,y,gx,gy};bestDistance=distance;}
    }
    if(!best)return null;
-   const pt=svg.createSVGPoint();pt.x=best.x;pt.y=best.y;const screen=pt.matrixTransform(svg.getScreenCTM());
-   return{...best,screenX:screen.x,screenY:screen.y};
+   return{...best};
   });
   if(!blendTarget)failures.push(label+' could not find a clear in-water cell for overlapping depth-brush regression');
   else{
+   const screenTarget=async()=>page.evaluate(({x,y})=>{const svg=document.querySelector('#depthSvg'),pt=svg.createSVGPoint();pt.x=x;pt.y=y;const screen=pt.matrixTransform(svg.getScreenCTM());return{x:screen.x,y:screen.y}},blendTarget);
    await page.locator('#depthTools [data-depth="2.0"]').click();
-   await page.mouse.click(blendTarget.screenX,blendTarget.screenY);await page.waitForTimeout(80);
+   let screen=await screenTarget();await page.mouse.click(screen.x,screen.y);await page.waitForTimeout(80);
    const firstDepth=await page.evaluate(({gx,gy})=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,g=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}').depthGrid||[];return g[gy]?.[gx]??null;},blendTarget);
    await page.locator('#depthTools [data-depth="6.5"]').click();
-   await page.mouse.click(blendTarget.screenX,blendTarget.screenY);await page.waitForTimeout(80);
+   screen=await screenTarget();await page.mouse.click(screen.x,screen.y);await page.waitForTimeout(80);
    const blendedDepth=await page.evaluate(({gx,gy})=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,g=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}').depthGrid||[];return g[gy]?.[gx]??null;},blendTarget);
    if(firstDepth===null||Math.abs(firstDepth-2)>0.15)failures.push(label+' first depth stroke did not establish its selected depth: '+JSON.stringify({firstDepth,blendTarget}));
    if(blendedDepth===null||!(blendedDepth>firstDepth&&blendedDepth<6.5))failures.push(label+' overlapping depth stroke overwrote instead of blending existing bathymetry: '+JSON.stringify({firstDepth,blendedDepth,blendTarget}));
