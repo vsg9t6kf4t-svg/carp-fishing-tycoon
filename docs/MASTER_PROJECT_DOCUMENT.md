@@ -1042,3 +1042,15 @@ The project is moving forward, but recent work has been too fragmented: several 
 - The event remains available for other consumers; individual weight/previous weigh-in/lifetime growth now have one update path.
 - **Validation:** the latest exact-head CI runs for the preceding stock update (`50545205527` and `50545205506`) were still in progress at review. No CI run had yet been returned for `fa1dc87`; therefore this correction is committed but not yet independently verified. Do not mark it passed until new exact-head browser and validation runs complete.
 - **Release:** PR #2 remains draft/open/unmerged/undeployed. Automated Chromium coverage is not physical Safari acceptance.
+
+
+### Real catch-and-weigh interaction — 19 December 2026
+
+- **Implementation commit:** `a24f37e046aefdb14604041a9d107c951d721cf7` replaces the illustrative catch counter with an individual-stock-backed interaction.
+- Landing now selects a living carp from the active lake, increments that fish's recorded catch count, and stores the catch day and landed weight. The selection prioritises fish with fewer recorded catches, then lower weight, making the first catch deterministic for regression testing.
+- Weighing requires a pending landed fish, records a timestamp against that same individual, and reports its name, type and actual weight. A second weigh action without a new landing is rejected. If the lake has no living carp, landing is rejected without changing stock.
+- Catch and weigh details are part of the existing per-lake stock save and therefore persist across reload. No new paid service or external dependency was introduced.
+- **Regression test commit:** `a01a7584c99e3358e681af56a145b9b48d11cb0f` adds browser assertions for individual fish identity, exactly one catch increment, actual weight, weigh-in timestamp, reload persistence and rejection of a duplicate weigh action.
+- **Validation status:** exact-head CI has not yet returned for the regression-test commit. The feature is implemented and regression coverage is committed, but it is not marked verified until the new Playtest smoke and Playtest validation workflows pass. Physical iPhone/iPad Safari remains a separate acceptance gate.
+- **Release:** PR #2 remains draft/open/unmerged/undeployed. The live build remains untouched.
+
