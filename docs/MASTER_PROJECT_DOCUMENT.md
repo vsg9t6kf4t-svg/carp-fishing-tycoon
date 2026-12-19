@@ -1033,3 +1033,12 @@ The project is moving forward, but recent work has been too fragmented: several 
 - **PR/release state:** PR #2 remains open, draft, unmerged and undeployed. The live build remains untouched. No hosting, spending or paid services were authorised.
 
 **Next actions:** Check both exact-head workflows. If either fails, inspect its logs and fix the first real cause without weakening assertions. If both pass, review the newly uploaded finished-scene screenshots and retain the outstanding physical iPhone/iPad Safari acceptance gate. Then continue the highest-value visual work: make the player-authored lake construction and underwater depth surface read as a natural, coherent environment rather than a simplified colour grid. Keep the known ecology limitation and the 120-day oxygen-balance prototype qualification in view; do not change ecology coefficients without the agreed controlled evidence.
+
+
+### Individual growth single-source correction — 19 December 2026
+
+- **Code commit:** `fa1dc87b4fa2ae0297fd890c621b6ea8dc509558` removes a duplicate listener that independently scaled every living fish when `cft:fishery-day-closed` fired.
+- The individual-stock module already applies per-fish growth once from the before/after operations state in its `#opsAdvance` handler, including normalised size/condition factors. Keeping the event listener as well meant one simulated day could apply growth twice and make individual stock diverge from the operations average.
+- The event remains available for other consumers; individual weight/previous weigh-in/lifetime growth now have one update path.
+- **Validation:** the latest exact-head CI runs for the preceding stock update (`50545205527` and `50545205506`) were still in progress at review. No CI run had yet been returned for `fa1dc87`; therefore this correction is committed but not yet independently verified. Do not mark it passed until new exact-head browser and validation runs complete.
+- **Release:** PR #2 remains draft/open/unmerged/undeployed. Automated Chromium coverage is not physical Safari acceptance.
