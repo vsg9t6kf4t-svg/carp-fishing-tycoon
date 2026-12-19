@@ -990,6 +990,32 @@ function renderScene(){
  const pattern=node('pattern',{id:'cftPlayerRipples',width:'150',height:'105',patternUnits:'userSpaceOnUse'});pattern.append(node('path',{d:'M-20 24 Q15 15 50 24 T120 24 T190 24 M-15 70 Q20 61 55 70 T125 70 T195 70',fill:'none',stroke:'#e6f6e8','stroke-opacity':'.19','stroke-width':'2'}));
  defs.append(water,land,pattern);scene.append(defs);
  scene.append(node('rect',{x:0,y:0,width:1000,height:810,fill:'url(#cftPlayerLand)'}));
+ // Rebuild saved bank finishes and access paths from this lake's own persisted layer.
+ const lakeId=state.lakeId,bankColors={grass:'#66834f',gravel:'#c5b28b',reeds:'#8c9a48',timber:'#806044'};
+ let bankData=null;
+ try{bankData=JSON.parse(localStorage.getItem('cft_bankaccess_lake_'+lakeId)||'null')}catch(_){}
+ if(bankData&&Array.isArray(bankData.bank)&&bankData.bank.length===32&&bankData.bank.every(row=>Array.isArray(row)&&row.length===40)){
+  const bankGroup=node('g',{'data-render-layer':'bank-finishes'});
+  const cellW=25,cellH=810/32;
+  for(let y=0;y<32;y++)for(let x=0;x<40;x++){
+   const kind=bankData.bank[y][x],color=bankColors[kind];if(!color)continue;
+   const cx=(x+.5)*cellW,cy=(y+.5)*cellH;
+   if(window.CFTLakeGeometry?.contains?.(cx,cy))continue;
+   if(window.CFTLakeGeometry?.distance&&window.CFTLakeGeometry.distance(cx,cy)>48)continue;
+   bankGroup.append(node('rect',{x:x*cellW,y:y*cellH,width:cellW+.4,height:cellH+.4,fill:color,'fill-opacity':'.82'}));
+   if(kind==='reeds'&&(x+y)%2===0)bankGroup.append(node('path',{d:'M'+(x*cellW+8)+' '+(y*cellH+cellH-2)+' l-2 -9 m2 9 l4 -11',stroke:'#d0d58a','stroke-width':2}));
+  }
+  scene.append(bankGroup);
+ }
+ if(bankData&&Array.isArray(bankData.paths)){
+  const paths=node('g',{'data-render-layer':'bank-access-paths'});
+  bankData.paths.filter(p=>Array.isArray(p)&&p.length>=2&&p.every(q=>Array.isArray(q)&&q.length===2&&q.every(Number.isFinite))).forEach(p=>{
+   const points=p.map(q=>q[0]+','+q[1]).join(' ');
+   paths.append(node('polyline',{points,fill:'none',stroke:'#d5c39a','stroke-width':13,'stroke-linecap':'round','stroke-linejoin':'round'}));
+   paths.append(node('polyline',{points,fill:'none',stroke:'#806044','stroke-width':2,'stroke-dasharray':'5 7'}));
+  });
+  scene.append(paths);
+ }
  // Render saved vegetation as lightweight hand-painted vector trees.
  const habitat=window.CFTGetLandscapeObjects?.()||[],treePalette={oak:['#355b3d','#63804c'],tree:['#355b3d','#63804c'],willow:['#426a48','#78915a'],birch:['#486c50','#9aaa70'],pine:['#294d3d','#55745a'],shrub:['#4a7048','#78945b']};
  habitat.slice(0,180).forEach(o=>{
@@ -1004,6 +1030,16 @@ function renderScene(){
   scene.append(g);
  });
  scene.append(node('path',{d,fill:'url(#cftPlayerWater)',stroke:'#d9d0a0','stroke-width':24,'stroke-linejoin':'round'}));
+ // Saved lake-bed zones use their own 40 × 32 grid and are clipped to the real shoreline.
+ let bedGrid=null;
+ try{bedGrid=JSON.parse(localStorage.getItem('cft_materials_lake_'+lakeId)||'null')}catch(_){}
+ const bedColors={gravel:'#c6b58b',silt:'#9b886e',clay:'#a76e58',weed:'#567c48'};
+ if(Array.isArray(bedGrid)&&bedGrid.length===32&&bedGrid.every(row=>Array.isArray(row)&&row.length===40)){
+  const bedClip=node('clipPath',{id:'cftPlayerBedClip'});bedClip.append(node('path',{d}));defs.append(bedClip);
+  const bed=node('g',{'data-render-layer':'lake-bed-materials','clip-path':'url(#cftPlayerBedClip)'});
+  for(let y=0;y<32;y++)for(let x=0;x<40;x++){const kind=bedGrid[y][x],color=bedColors[kind];if(!color)continue;bed.append(node('rect',{x:x*25,y:y*(810/32),width:25.4,height:810/32+.4,fill:color,'fill-opacity':kind==='weed'?'.58':'.48'}));}
+  scene.append(bed);
+ }
  if(Array.isArray(depthGrid)&&depthGrid.length===64&&depthGrid.every(row=>Array.isArray(row)&&row.length===80)){
   const canvas=document.createElement('canvas');canvas.width=400;canvas.height=320;const ctx=canvas.getContext('2d');
   if(ctx){const stops=[[0,[214,200,138]],[1.5,[190,199,139]],[3,[111,169,151]],[4.5,[64,132,153]],[6.5,[29,66,111]],[12,[13,37,72]]];
