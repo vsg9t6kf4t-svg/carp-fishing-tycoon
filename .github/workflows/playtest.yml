@@ -1,0 +1,72 @@
+name: Playtest smoke tests
+on:
+  push:
+    branches: [rebuild/core-editor]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          npm init -y
+          npm install --no-save playwright
+          npx playwright install chromium
+      - name: Run desktop, tablet and iPhone smoke tests
+        run: node scripts/playtest-smoke.cjs
+      - name: Package isolated iPhone/iPad playtest build
+        run: |
+          rm -rf playtest-package carp-fishing-tycoon-playtest.zip
+          mkdir -p playtest-package
+          cp index.html playtest-package/index.html
+          cp -R assets playtest-package/assets
+          cat > playtest-package/PLAYTEST-README.txt <<'EOF'
+          CARP FISHING TYCOON — ISOLATED PLAYTEST CANDIDATE
+          
+          This package is built from the pull-request candidate, not the live homepage.
+          Open index.html in a modern browser. Keep the extracted assets folder beside it.
+          
+          IMPORTANT FOR iPHONE/iPAD:
+          iOS may restrict JavaScript storage or file-origin behaviour when opening a local HTML file from Files. Treat visual and interaction observations as useful, but do not treat a failed save/reload on a local file as proof of an app defect. A hosted isolated preview is required for reliable persistence acceptance.
+          
+          Suggested player journey:
+          1. Start a new fishery and inspect the three plot choices.
+          2. Draw a lake with a cove, peninsula and (if possible) an island.
+          3. Paint shallow/deep areas; try long drags and the shoreline edge.
+          4. Add lake-bed materials, finish a bank, place swims and habitat.
+          5. Undo, redo, clear, reload if supported, and check that edits stay inside the lake.
+          6. Stock a small number of carp, inspect fish condition and water indicators.
+          7. Advance several days; check bookings, cashflow, oxygen, water quality and fish growth.
+          8. Switch to finished-lake view and assess whether the result looks natural.
+          
+          Known limitation: annual ecology currently has a critical oxygen-drift finding. Do not interpret a long run as balanced or release-ready.
+          Record device, iOS/iPadOS version, browser, steps, and screenshots for any issue.
+          EOF
+          zip -qr carp-fishing-tycoon-playtest.zip playtest-package
+          unzip -t carp-fishing-tycoon-playtest.zip
+      - name: Upload isolated playtest build
+        uses: actions/upload-artifact@v4
+        with:
+          name: carp-fishing-tycoon-playtest-build
+          path: carp-fishing-tycoon-playtest.zip
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload visual playtest evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: carp-tycoon-visual-playtest
+          path: playtest-artifacts/
+          if-no-files-found: warn
+          retention-days: 7
