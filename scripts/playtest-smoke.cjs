@@ -584,6 +584,21 @@ const server=http.createServer((req,res)=>{
   const stockAfterGrowth=await page.evaluate(key=>{const d=JSON.parse(localStorage.getItem(key)||'null');return d?.fish?.[0]?{weight:d.fish[0].weight,previous:d.fish[0].previous,growth:d.fish[0].growth}:null;},stockBeforeGrowth?.key);
   if(stockBeforeGrowth&&(!stockAfterGrowth||!(stockAfterGrowth.weight>stockBeforeGrowth.weight)||Math.abs(stockAfterGrowth.previous-stockBeforeGrowth.weight)>.011))failures.push(label+' individual carp record did not retain its daily weight gain and previous weigh-in');
   if(stockBeforeGrowth&&stockAfterGrowth&&Math.abs((stockAfterGrowth.growth-stockBeforeGrowth.growth)-(stockAfterGrowth.weight-stockBeforeGrowth.weight))>.021)failures.push(label+' individual carp lifetime growth was not updated exactly once for the simulated day');
+  await page.locator('[data-activity="Landing a fish"]').click();
+  const landed=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive?.()?.lake?.id,key=id?'cft_stock_lake_'+id:'cft_stock_v1_newgame',d=JSON.parse(localStorage.getItem(key)||'null'),f=d?.fish?.find(x=>x.lastCaughtDay!==undefined);return f?{key,id:f.id,name:f.name,weight:f.weight,caught:f.caught,lastCaughtDay:f.lastCaughtDay,lastCaughtWeight:f.lastCaughtWeight}:null});
+  if(!landed||landed.caught!==1||Math.abs(landed.weight-landed.lastCaughtWeight)>.011)failures.push(label+' landing a fish did not update one real individual carp record: '+JSON.stringify(landed));
+  const landingNote=(await page.locator('#walkNote').textContent())||'';
+  if(landed&&!landingNote.includes(landed.name))failures.push(label+' landing feedback did not identify the actual carp');
+  await page.locator('[data-activity="Weighing a catch"]').click();
+  const weighedNote=(await page.locator('#walkNote').textContent())||'';
+  const weighed=landed?await page.evaluate(({key,id})=>{const d=JSON.parse(localStorage.getItem(key)||'null'),f=d?.fish?.find(x=>x.id===id);return f?{caught:f.caught,lastCaughtWeight:f.lastCaughtWeight,lastWeighedAt:f.lastWeighedAt}:null;},landed):null;
+  if(landed&&(!weighed||weighed.caught!==1||!weighed.lastWeighedAt||!weighedNote.includes(landed.name)))failures.push(label+' weighing a catch did not persist a single named fish weigh-in: '+JSON.stringify({weighed,weighedNote}));
+  await page.reload({waitUntil:'domcontentloaded'});await page.waitForTimeout(180);
+  const catchReload=landed?await page.evaluate(({key,id})=>{const d=JSON.parse(localStorage.getItem(key)||'null'),f=d?.fish?.find(x=>x.id===id);return f?{caught:f.caught,lastCaughtDay:f.lastCaughtDay,lastCaughtWeight:f.lastCaughtWeight,lastWeighedAt:f.lastWeighedAt}:null;},landed):null;
+  if(landed&&(!catchReload||catchReload.caught!==1||!catchReload.lastWeighedAt))failures.push(label+' individual catch and weigh-in did not survive save/reload: '+JSON.stringify(catchReload));
+  await page.locator('[data-activity="Weighing a catch"]').click();
+  if(!((await page.locator('#walkNote').textContent())||'').includes('Land a fish before weighing'))failures.push(label+' allowed a second weigh-in without a newly landed fish');
+
   if(!/^\d+(\.\d+)? mg\/L$/.test((await page.locator('#opsOxygen').textContent()).trim()))failures.push(label+' dissolved oxygen display is not numeric');
   // Test-water and aeration actions must charge correctly, update the player log and enforce one use per day.
   const cashBeforeWaterTest=Number((await page.locator('#opsCash').textContent()).replace(/[^0-9.]/g,''));
