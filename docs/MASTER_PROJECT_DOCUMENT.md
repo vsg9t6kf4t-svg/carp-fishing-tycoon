@@ -1011,3 +1011,12 @@ The project is moving forward, but recent work has been too fragmented: several 
 **Implementation:** daily natural surface exchange now moves dissolved oxygen toward a temperature-dependent freshwater saturation estimate using a gradual 0.08 daily exchange factor. Existing aeration boost, biomass pressure, heat, shelter, nutrient and poor-quality penalties remain in place. The test suite now runs four full-year scenarios (0, 20, 180 and 400 carp) and requires baseline recovery while preserving a strong overstocking penalty.
 
 **Validation status:** awaiting exact-head Playtest smoke and Playtest validation after this combined source/test change. No coefficient is described as biologically calibrated. PR #2 remains draft/open/unmerged/undeployed; no spending or paid services.
+
+
+### Annual ecology fixture isolation correction — 19 December 2026
+
+- The first exact-head run of the oxygen-balance slice printed passing annual results for all four scenarios on desktop, tablet and iPhone-sized Chromium, but both workflows later failed the existing 10lb individual-stock assertion.
+- Root cause was test-fixture contamination, not a stock-weight gameplay defect: each annual scenario reloads the page, and the stock module's normal startup reconciliation grows its persisted fish list when the scenario's operations fixture temporarily sets carp to 400. The fixture restored operations and materials but omitted the per-lake stock save. Later stock tests therefore started from an inflated list and the newly added fish no longer had the expected index/name (the test searches for Carp 181).
+- Correction: capture the active lake's exact stock storage key and raw save with the other fixture baselines; restore it before the final reload; assert byte-for-byte that the original per-lake stock save is unchanged. This keeps the annual simulation scenarios isolated without changing game behaviour or weakening the 10lb assertion.
+- Exact-head result before this correction: annual oxygen scenario outputs passed (empty min/final 7.53/9.98 mg/L; low-stock 7.53/9.98; 180-carp baseline 6.42/8.80; 400-carp overstocked 3.14/5.33 with final quality 55.14 versus baseline 95.29). Both complete workflows failed only at the downstream individual-stock name/weight assertion on all three profiles due to fixture contamination.
+- New exact-head CI is required after this fixture correction. The oxygen implementation remains a gameplay prototype, not a scientifically calibrated model.

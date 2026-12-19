@@ -296,7 +296,7 @@ const server=http.createServer((req,res)=>{
     const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;
     if(!id)return null;
     const cols=40,rows=32,inside=(x,y)=>window.CFTLakeGeometry?.contains(x,y)??false;
-    return{id,opsKey:'cft_ops_lake_'+id,materialKey:'cft_materials_lake_'+id,
+    return{id,opsKey:'cft_ops_lake_'+id,materialKey:'cft_materials_lake_'+id,stockKey:'cft_stock_lake_'+id,
       empty: Array.from({length:rows},()=>Array(cols).fill(null)),
       weed: Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x)=>inside((x+.5)*25,(y+.5)*(810/32))?'weed':null)),
       gravel: Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x)=>inside((x+.5)*25,(y+.5)*(810/32))?'gravel':null)),
@@ -305,7 +305,8 @@ const server=http.createServer((req,res)=>{
       mixed: (()=>{let n=0;return Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x)=>inside((x+.5)*25,(y+.5)*(810/32))?['gravel','silt','clay','weed'][n++%4]:null))})(),
       initial:{day:1,cash:8500,carp:180,avg:8,oxygen:8.2,waterQuality:82,nutrientLoad:18,temp:10.5,reputation:55,feedToday:false,tested:false,aerated:false,stocked:false,last:'Controlled ecology fixture',lastNet:0},
       originalOps:localStorage.getItem('cft_ops_lake_'+id),
-      originalMaterials:localStorage.getItem('cft_materials_lake_'+id)};
+      originalMaterials:localStorage.getItem('cft_materials_lake_'+id),
+      originalStock:localStorage.getItem('cft_stock_lake_'+id)};
   });
   let ecologyTrial=null;
   if(!ecologyFixture)failures.push(label+' multi-day ecology comparison has no active lake fixture');
@@ -393,8 +394,10 @@ const server=http.createServer((req,res)=>{
       const boundaryDays=[30,31,60,61,90,91,120];
       console.log(label+' annual oxygen/seasonal ecology scenarios '+JSON.stringify({empty:emptyStats,lowStock:lowStats,baseline:baseStats,overstocked:highStats,boundarySamples:scenarios.baseline.filter((_,i)=>boundaryDays.includes(i)).map(v=>({day:v.day,temp:+v.temp.toFixed(2),oxygen:+v.oxygen.toFixed(2)}))}));
     }finally{
-      await page.evaluate(({key,materialKey,original,originalMaterials})=>{if(original===null)localStorage.removeItem(key);else localStorage.setItem(key,original);if(originalMaterials===null)localStorage.removeItem(materialKey);else localStorage.setItem(materialKey,originalMaterials);}, {key:ecologyFixture.opsKey,materialKey:ecologyFixture.materialKey,original:ecologyFixture.originalOps,originalMaterials:ecologyFixture.originalMaterials});
+      await page.evaluate(({key,materialKey,stockKey,original,originalMaterials,originalStock})=>{if(original===null)localStorage.removeItem(key);else localStorage.setItem(key,original);if(originalMaterials===null)localStorage.removeItem(materialKey);else localStorage.setItem(materialKey,originalMaterials);if(originalStock===null)localStorage.removeItem(stockKey);else localStorage.setItem(stockKey,originalStock);}, {key:ecologyFixture.opsKey,materialKey:ecologyFixture.materialKey,stockKey:ecologyFixture.stockKey,original:ecologyFixture.originalOps,originalMaterials:ecologyFixture.originalMaterials,originalStock:ecologyFixture.originalStock});
       await page.reload({waitUntil:'domcontentloaded'});
+      const restoredStock=await page.evaluate(key=>localStorage.getItem(key),ecologyFixture.stockKey);
+      if(restoredStock!==ecologyFixture.originalStock)failures.push(label+' annual ecology fixtures did not restore the original per-lake carp records');
       await page.waitForSelector('.nav [data-go="map"]');
       await page.locator('.nav [data-go="map"]').click();
       await page.waitForFunction(()=>document.querySelector('#map')?.classList.contains('active'));
