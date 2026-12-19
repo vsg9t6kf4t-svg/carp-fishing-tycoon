@@ -973,25 +973,45 @@ window.addEventListener('cft:editor-mode',e=>{
 })();
 </script>
 <script id="cft-finished-lake-view-controller-170">(()=>{'use strict';
-const area=document.querySelector('#mapArea'),section=document.querySelector('#map'),button=document.querySelector('#toggleLakeView'),controls=document.querySelector('#birdseyeControls');
-if(!area||!section||!button||!controls)return;
-const notice=document.createElement('p');notice.id='finishedViewNotice';notice.className='note';notice.textContent='Reference aerial scene only — your custom shoreline, swims and habitat are not rendered in this photograph yet.';notice.hidden=true;area.insertAdjacentElement('afterend',notice);
-const sceneLabel=()=>area.classList.contains('newgame-land')?'View finished lake':'View fishery scene';
+const area=document.querySelector('#mapArea'),section=document.querySelector('#map'),button=document.querySelector('#toggleLakeView'),controls=document.querySelector('#birdseyeControls'),svg=document.querySelector('#mapSvg'),image=document.querySelector('#constructionLakeImage');
+if(!area||!section||!button||!controls||!svg)return;
+const ns='http://www.w3.org/2000/svg';
+let scene=null;
+const node=(tag,attrs)=>{const el=document.createElementNS(ns,tag);Object.entries(attrs||{}).forEach(([k,v])=>el.setAttribute(k,String(v)));return el};
+function renderScene(){
+ const state=window.CFTGetConstructionState?.(),points=state?.vertices||[];
+ if(scene){scene.remove();scene=null}
+ if(!Array.isArray(points)||points.length<3)return false;
+ const d=window.CFTGetShorelinePath?.(points);if(!d)return false;
+ scene=node('g',{id:'cftPlayerFinishedScene','aria-label':'Rendered view of your custom lake'});
+ const defs=node('defs');
+ const water=node('linearGradient',{id:'cftPlayerWater',x1:'0',y1:'0',x2:'1',y2:'1'});water.append(node('stop',{offset:'0','stop-color':'#79b6ad'}),node('stop',{offset:'.42','stop-color':'#347e83'}),node('stop',{offset:'1','stop-color':'#153f50'}));
+ const land=node('linearGradient',{id:'cftPlayerLand',x1:'0',y1:'0',x2:'1',y2:'1'});land.append(node('stop',{offset:'0','stop-color':'#a7b88a'}),node('stop',{offset:'.55','stop-color':'#718c62'}),node('stop',{offset:'1','stop-color':'#536e50'}));
+ const pattern=node('pattern',{id:'cftPlayerRipples',width:'150',height:'105',patternUnits:'userSpaceOnUse'});pattern.append(node('path',{d:'M-20 24 Q15 15 50 24 T120 24 T190 24 M-15 70 Q20 61 55 70 T125 70 T195 70',fill:'none',stroke:'#e6f6e8','stroke-opacity':'.19','stroke-width':'2'}));
+ defs.append(water,land,pattern);scene.append(defs);
+ scene.append(node('rect',{x:0,y:0,width:1000,height:810,fill:'url(#cftPlayerLand)'}));
+ scene.append(node('path',{d,fill:'url(#cftPlayerWater)',stroke:'#d9d0a0','stroke-width':24,'stroke-linejoin':'round'}));
+ scene.append(node('path',{d,fill:'url(#cftPlayerRipples)',stroke:'#e8e3c3','stroke-opacity':'.5','stroke-width':5,'stroke-linejoin':'round'}));
+ scene.append(node('path',{d,fill:'none',stroke:'#183e36','stroke-opacity':'.35','stroke-width':34,'stroke-linejoin':'round'}));
+ // Repaint water above the soft bank shadow so the shoreline remains crisp.
+ scene.append(node('path',{d,fill:'url(#cftPlayerWater)',stroke:'#e0d6a8','stroke-width':17,'stroke-linejoin':'round'}));
+ svg.insertBefore(scene,svg.querySelector('#shoreline'));
+ return true;
+}
+const notice=document.createElement('p');notice.id='finishedViewNotice';notice.className='note';notice.textContent='This is a generated top-down scene using your saved shoreline. Detailed 3D terrain, underwater contours and realistic bank objects are still being developed.';notice.hidden=true;area.insertAdjacentElement('afterend',notice);
+const sceneLabel=()=> 'View finished lake';
 button.textContent=sceneLabel();
 const setMode=on=>{
- area.classList.toggle('lake-view-mode',on);
- section.classList.toggle('cft-viewing-lake',on);
- controls.classList.toggle('cft-view-mode-controls',on);
- button.setAttribute('aria-pressed',String(on));
- button.textContent=on?'Return to editor':sceneLabel();
- notice.hidden=!(on&&!area.classList.contains('newgame-land'));
+ if(on&&!renderScene()){notice.textContent='Finish drawing a valid shoreline before viewing the finished lake.';notice.hidden=false;return}
+ area.classList.toggle('lake-view-mode',on);section.classList.toggle('cft-viewing-lake',on);controls.classList.toggle('cft-view-mode-controls',on);
+ button.setAttribute('aria-pressed',String(on));button.textContent=on?'Return to editor':sceneLabel();notice.hidden=!on;
+ if(image)image.style.visibility=on?'hidden':'';
  ['mapTools','landscapeTools','toolHint','editorModeStatus','cftHistoryControls','lakeBedPanel','bankAccessPanel'].forEach(id=>{const el=document.getElementById(id);if(el){el.hidden=on;el.classList.toggle('cft-finished-hidden',on)}});
- if(!on){const select=document.querySelector('#mapTools [data-tool="select"]');if(select)select.click()}
+ if(!on){scene?.remove();scene=null;const select=document.querySelector('#mapTools [data-tool="select"]');if(select)select.click()}
 };
-button.addEventListener('click',()=>{const on=!area.classList.contains('lake-view-mode');setMode(on);if(on){window.dispatchEvent(new CustomEvent('cft:editor-mode',{detail:{owner:'view',label:'Viewing finished lake'}}));area.scrollIntoView({behavior:'smooth',block:'center'})}});
+button.addEventListener('click',()=>{const on=!area.classList.contains('lake-view-mode');setMode(on);if(on){window.dispatchEvent(new CustomEvent('cft:editor-mode',{detail:{owner:'view',label:'Viewing your finished lake'}}));area.scrollIntoView({behavior:'smooth',block:'center'})}});
 window.addEventListener('cft:lake-changed',()=>setMode(false));window.addEventListener('cft:newgame',()=>setMode(false));
-})();
-</script>
+})();</script>
 <script id="cft-editor-history-170">
 (()=>{'use strict';
 const KEY='cft_editor_history_170',MAX=15;
