@@ -1054,3 +1054,13 @@ The project is moving forward, but recent work has been too fragmented: several 
 - **Validation status:** exact-head CI has not yet returned for the regression-test commit. The feature is implemented and regression coverage is committed, but it is not marked verified until the new Playtest smoke and Playtest validation workflows pass. Physical iPhone/iPad Safari remains a separate acceptance gate.
 - **Release:** PR #2 remains draft/open/unmerged/undeployed. The live build remains untouched.
 
+
+
+### Catch workflow recovery and test-navigation correction — 19 December 2026
+
+- **Source commit:** `08fa43f8605ab40a3d99b65703358a6211754fa8` persists a pending landed-fish marker on the individual stock record. Reloading between landing and weighing now restores the same pending fish rather than losing the session state. Weighing clears the marker and stores its timestamp.
+- **Regression commit:** `c834d3e979789a9496ed22eb4d2d214fdc46479f` updates the browser journey to navigate explicitly to Walk the fishery, verify that a second fish cannot be landed while one is pending, reload before weighing, weigh the same fish, reload again and verify the completed record. It also checks that a second weigh without a new landing is rejected.
+- This closes a real usability gap found during test review: a player could previously lose the pending weigh-in by reloading after landing. The catch count and weight remain saved, but the game now also restores the pending action.
+- **Validation status:** no exact-head CI run has yet been returned for the latest branch head. The earlier workflows remain in progress on an older commit and cannot validate these subsequent changes. Do not call this verified until a fresh smoke and validation run complete successfully.
+- **Release:** PR #2 remains draft/open/unmerged/undeployed; live build unchanged.
+
