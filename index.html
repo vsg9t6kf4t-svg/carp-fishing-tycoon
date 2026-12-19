@@ -990,6 +990,19 @@ function renderScene(){
  const pattern=node('pattern',{id:'cftPlayerRipples',width:'150',height:'105',patternUnits:'userSpaceOnUse'});pattern.append(node('path',{d:'M-20 24 Q15 15 50 24 T120 24 T190 24 M-15 70 Q20 61 55 70 T125 70 T195 70',fill:'none',stroke:'#e6f6e8','stroke-opacity':'.19','stroke-width':'2'}));
  defs.append(water,land,pattern);scene.append(defs);
  scene.append(node('rect',{x:0,y:0,width:1000,height:810,fill:'url(#cftPlayerLand)'}));
+ // Render saved vegetation as lightweight hand-painted vector trees.
+ const habitat=window.CFTGetLandscapeObjects?.()||[],treePalette={oak:['#355b3d','#63804c'],tree:['#355b3d','#63804c'],willow:['#426a48','#78915a'],birch:['#486c50','#9aaa70'],pine:['#294d3d','#55745a'],shrub:['#4a7048','#78945b']};
+ habitat.slice(0,180).forEach(o=>{
+  if(!o||!Number.isFinite(o.x)||!Number.isFinite(o.y)||['reeds','lilies','path'].includes(o.type))return;
+  if(window.CFTLakeGeometry?.contains?.(o.x,o.y))return;
+  const palette=treePalette[o.type]||treePalette.shrub,scale=o.type==='shrub'?.62:o.type==='pine'?.88:1,angle=Number(o.rotation)||0;
+  const g=node('g',{transform:'translate('+o.x+' '+o.y+') rotate('+angle+') scale('+scale+')','aria-label':o.type||'tree'});
+  g.append(node('ellipse',{cx:3,cy:8,rx:17,ry:9,fill:'#263e2b','fill-opacity':'.28'}));
+  g.append(node('path',{d:'M-3 5 L-2 -13 L3 -13 L5 6 Z',fill:'#66543a'}));
+  g.append(node('circle',{cx:-7,cy:-12,r:12,fill:palette[0]}),node('circle',{cx:7,cy:-16,r:13,fill:palette[1]}),node('circle',{cx:0,cy:-25,r:11,fill:palette[0]}));
+  g.append(node('circle',{cx:-5,cy:-19,r:3,fill:'#b1bd7b','fill-opacity':'.28'}));
+  scene.append(g);
+ });
  scene.append(node('path',{d,fill:'url(#cftPlayerWater)',stroke:'#d9d0a0','stroke-width':24,'stroke-linejoin':'round'}));
  if(Array.isArray(depthGrid)&&depthGrid.length===64&&depthGrid.every(row=>Array.isArray(row)&&row.length===80)){
   const canvas=document.createElement('canvas');canvas.width=400;canvas.height=320;const ctx=canvas.getContext('2d');
@@ -1007,7 +1020,7 @@ function renderScene(){
  svg.insertBefore(scene,svg.querySelector('#shoreline'));
  return true;
 }
-const notice=document.createElement('p');notice.id='finishedViewNotice';notice.className='note';notice.textContent='This is a generated top-down scene using your saved shoreline. Detailed 3D terrain, underwater contours and realistic bank objects are still being developed.';notice.hidden=true;area.insertAdjacentElement('afterend',notice);
+const notice=document.createElement('p');notice.id='finishedViewNotice';notice.className='note';notice.textContent='This generated top-down scene uses your saved shoreline and placed vegetation. Detailed 3D terrain, underwater contours and bank finishes are still being developed.';notice.hidden=true;area.insertAdjacentElement('afterend',notice);
 const sceneLabel=()=> 'View finished lake';
 button.textContent=sceneLabel();
 const setMode=on=>{
