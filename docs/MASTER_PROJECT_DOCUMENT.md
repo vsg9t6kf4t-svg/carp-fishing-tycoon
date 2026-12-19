@@ -1095,3 +1095,12 @@ The project is moving forward, but recent work has been too fragmented: several 
 - The runs reached and completed the preceding stocking, individual growth and annual ecology checks. The failing step was the first attempt to enter Walk the fishery. Both runs uploaded visual artifacts despite failure; the isolated playtest ZIP was skipped because smoke failed.
 - Fix committed: `c49cbd3d82db0a4a41268b87dd059001f4de6b64` — added a persistent Walk entry to the bottom navigation, making the existing catch-and-weigh gameplay reachable and satisfying the existing smoke journey's intended route. No test was changed or weakened.
 - Next gate: fresh validation and smoke workflows must pass on the new exact head. Keep PR #2 draft and do not merge/deploy. Physical Safari acceptance remains outstanding.
+
+
+## Follow-up smoke failure and process audit — 19 December 2026
+
+- After the Walk navigation fix, the desktop smoke journey progressed through the 12-day multi-material ecology comparison and 120-day seasonal oxygen scenarios. The latest smoke run `50546951206` then failed at `scripts/playtest-smoke.cjs:613` because it attempted to click `#opsTest` while the Walk pane was still active and the Operate pane was hidden. This was a test-navigation sequencing defect, not a water-test gameplay failure.
+- Corrected the smoke journey to return explicitly to the Operate pane before water-test and aeration checks. Commit: `71506f02178459fae4a0ecca16a95431b07d1e10`. No assertions were removed or weakened.
+- The validation workflow and smoke workflow were both retriggered on the previous docs head; those results are superseded by the new test correction and must not be used as proof of the current head.
+- Process audit: too much status polling, insufficient log inspection, and premature movement between features. Revised approach: batch repository/CI inspection, inspect the failing log before editing, make one targeted correction, then verify the new exact head. Do not create doc-only commits solely to trigger CI; use a real source/test correction as the trigger.
+- Branch comparison remains diverged from `main` (446 commits ahead, 30 behind at the time of inspection), merge base `6fa21b8669f1d91485aff02e3e4f503ef31bfbdd`; PR #2 remains draft and mergeability false. Do not merge/rebase blindly. Investigate branch history and safe integration options after the test gate.
