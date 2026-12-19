@@ -1056,7 +1056,7 @@ function renderScene(){
  svg.insertBefore(scene,svg.querySelector('#shoreline'));
  return true;
 }
-const notice=document.createElement('p');notice.id='finishedViewNotice';notice.className='note';notice.textContent='This generated top-down scene uses your saved shoreline and placed vegetation. Detailed 3D terrain, underwater contours and bank finishes are still being developed.';notice.hidden=true;area.insertAdjacentElement('afterend',notice);
+const notice=document.createElement('p');notice.id='finishedViewNotice';notice.className='note';notice.textContent='This top-down scene uses your saved shoreline, bank finishes, access paths and lake-bed materials. Continuous underwater terrain, depth contours and detailed 3D scenery are still being developed.';notice.hidden=true;area.insertAdjacentElement('afterend',notice);
 const sceneLabel=()=> 'View finished lake';
 button.textContent=sceneLabel();
 const setMode=on=>{
