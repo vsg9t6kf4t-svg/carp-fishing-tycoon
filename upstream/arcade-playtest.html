@@ -39,5 +39,5 @@ $('status').addEventListener('click',()=>{if(['ready','landed','lost'].includes(
 const fishActors=[...document.querySelectorAll('.fish')];
 function moveFish(actor,index){if(document.hidden||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const dx=(Math.random()-.5)*(index===0?105:150);const dy=(Math.random()-.5)*42;const flip=dx<0?-1:1;actor.style.transform='translate('+dx.toFixed(0)+'px,'+dy.toFixed(0)+'px) scaleX('+flip+')';const pause=1200+Math.random()*2600;setTimeout(()=>moveFish(actor,index),pause)}
 fishActors.forEach((actor,index)=>setTimeout(()=>moveFish(actor,index),index*850+Math.random()*700));
-\nui('ready','Ready to fish','Tap the scene to cast.');document.querySelector('.scene').addEventListener('click',()=>{if(['ready','landed','lost'].includes(phase))cast();else if(phase==='bite')startFight()});
+ui('ready','Ready to fish','Tap the scene to cast.');document.querySelector('.scene').addEventListener('click',()=>{if(['ready','landed','lost'].includes(phase))cast();else if(phase==='bite')startFight()});
 </script></body></html>
