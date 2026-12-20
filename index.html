@@ -1072,6 +1072,33 @@ function renderScene(){
   }
  }
  scene.append(node('path',{d,fill:'url(#cftPlayerRipples)',stroke:'#e8e3c3','stroke-opacity':'.5','stroke-width':5,'stroke-linejoin':'round'}));
+ // Aquatic habitat is part of the player's finished fishery, not editor-only decoration.
+ // Keep these light vector details above the water and bank edge while preserving the saved coordinates.
+ const aquaticHabitat=node('g',{'data-render-layer':'aquatic-habitat','aria-label':'Saved aquatic habitat'});
+ habitat.slice(0,180).forEach(o=>{
+  if(!o||!Number.isFinite(o.x)||!Number.isFinite(o.y))return;
+  if(o.type==='lilies'){
+   if(!window.CFTLakeGeometry?.contains?.(o.x,o.y))return;
+   const g=node('g',{transform:'translate('+o.x+' '+o.y+') rotate('+(Number(o.rotation)||0)+')','data-habitat-kind':'lilies','aria-label':'Water lilies'});
+   g.append(node('ellipse',{cx:0,cy:0,rx:13,ry:8,fill:'#315f43','fill-opacity':'.32'}));
+   g.append(node('path',{d:'M0 0 Q-2 -8 5 -12 Q14 -13 17 -5 Q13 2 4 4 Z',fill:'#548b59',stroke:'#a4b879','stroke-width':1.2}));
+   g.append(node('path',{d:'M0 0 Q-11 -10 -17 -3 Q-16 5 -5 7 Z',fill:'#477b50',stroke:'#9db273','stroke-width':1.1}));
+   g.append(node('path',{d:'M0 0 L-1 -7',stroke:'#d3dfaa','stroke-width':1}));
+   g.append(node('circle',{cx:5,cy:-10,r:2.4,fill:'#f1e4b6'}),node('circle',{cx:8,cy:-8,r:1.8,fill:'#fff0c8'}));
+   aquaticHabitat.append(g);
+  }else if(o.type==='reeds'){
+   if(window.CFTLakeGeometry?.contains?.(o.x,o.y)||!window.CFTLakeGeometry?.distance||window.CFTLakeGeometry.distance(o.x,o.y)>48)return;
+   const g=node('g',{transform:'translate('+o.x+' '+o.y+') rotate('+(Number(o.rotation)||0)+')','data-habitat-kind':'reeds','aria-label':'Bank reeds'});
+   g.append(node('ellipse',{cx:0,cy:3,rx:9,ry:3.5,fill:'#293d2b','fill-opacity':'.22'}));
+   for(let i=0;i<5;i++){
+    const x=(i-2)*3.2,h=13+(i%3)*3,lean=(i-2)*2.1;
+    g.append(node('path',{d:'M'+x+' 3 Q'+(x+lean*.35)+' '+(-h*.55)+' '+(x+lean)+' '+(-h),fill:'none',stroke:i%2?'#8c9a4b':'#b1ad61','stroke-width':1.8,'stroke-linecap':'round'}));
+    g.append(node('path',{d:'M'+(x+lean*.45)+' '+(-h*.48)+' q-6 -5 -7 -1 q4 5 7 1 M'+(x+lean*.65)+' '+(-h*.68)+' q5 -6 8 -3 q-2 5 -8 3',fill:'#82954a',stroke:'#536c3e','stroke-width':.8}));
+   }
+   aquaticHabitat.append(g);
+  }
+ });
+ if(aquaticHabitat.childElementCount)scene.append(aquaticHabitat);
  pegs.forEach(p=>{scene.append(node('circle',{cx:p.x,cy:p.y,r:10,fill:'#e5cf8e',stroke:'#344b38','stroke-width':4}));});
  scene.append(node('path',{d,fill:'none',stroke:'#183e36','stroke-opacity':'.35','stroke-width':34,'stroke-linejoin':'round'}));
  // Repaint water above the soft bank shadow so the shoreline remains crisp.
@@ -1079,7 +1106,7 @@ function renderScene(){
  svg.insertBefore(scene,svg.querySelector('#shoreline'));
  return true;
 }
-const notice=document.createElement('p');notice.id='finishedViewNotice';notice.className='note';notice.textContent='This top-down scene uses your saved shoreline, bank finishes, access paths and lake-bed materials. Continuous underwater terrain, depth contours and detailed 3D scenery are still being developed.';notice.hidden=true;area.insertAdjacentElement('afterend',notice);
+const notice=document.createElement('p');notice.id='finishedViewNotice';notice.className='note';notice.textContent='This top-down scene shows your saved shoreline, bank finishes, access paths, habitat and lake-bed materials. Continuous underwater terrain, depth contours and detailed 3D scenery are still being developed.';notice.hidden=true;area.insertAdjacentElement('afterend',notice);
 const sceneLabel=()=> 'View finished lake';
 button.textContent=sceneLabel();
 const setMode=on=>{
