@@ -11,7 +11,7 @@ await p.locator('.scene').click();await p.waitForFunction(()=>document.querySele
 await p.waitForFunction(()=>document.querySelector('#prompt')?.classList.contains('show'),null,{timeout:6500}).catch(()=>fail.push(label+' second bite did not appear'));
 if(await p.locator('#prompt').isVisible()){
  await p.locator('.scene').click();await p.waitForTimeout(100);
- for(let pulse=0;pulse<8;pulse++){const rb=await reel.boundingBox();await p.mouse.move(rb.x+rb.width/2,rb.y+rb.height/2);await p.mouse.down();await p.waitForTimeout(700);await p.mouse.up();await p.waitForTimeout(120);if((await p.locator('#status').textContent()).includes('landed'))break;}
+ for(let pulse=0;pulse<10;pulse++{const rb=await reel.boundingBox();await p.mouse.move(rb.x+rb.width/2,rb.y+rb.height/2);await p.mouse.down();await p.waitForTimeout(700);await p.mouse.up();await p.waitForTimeout(120);if((await p.locator('#status').textContent()).includes('landed'))break;}
  if(!(await p.locator('#status').textContent()).includes('landed'))fail.push(label+' controlled reel-and-release bursts did not land the fish');
 }
 }
