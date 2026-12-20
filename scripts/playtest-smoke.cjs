@@ -715,6 +715,7 @@ const server=http.createServer((req,res)=>{
     return{id,opsKey,stockKey,financeKey,originalOps,originalStock,originalFinance};
   });
   await page.reload({waitUntil:'domcontentloaded'});await page.waitForSelector('.nav [data-go="operate"]');
+  await page.locator('#lakeSelect').selectOption({label:'The Match Lake'});await page.waitForTimeout(120);
   await page.locator('.nav [data-go="operate"]').click();
   await page.locator('#opsAdvance').click();await page.waitForTimeout(80);
   const matchOutcome=await page.evaluate(({stockKey})=>{const stock=JSON.parse(localStorage.getItem(stockKey)||'null');return{events:stock?.matchEvents||[],caught:stock?.fish?.map(f=>f.caught)||[],day:JSON.parse(localStorage.getItem('cft_ops_lake_'+window.CFTSiteLakeRegistry.getActive().lake.id)||'{}').day,finance:window.CFTSiteFinance?.getSummary(),log:document.querySelector('#opsLog')?.textContent,results:document.querySelector('#matchResults')?.textContent};},matchFixture);
