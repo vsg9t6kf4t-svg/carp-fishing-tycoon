@@ -14,5 +14,6 @@ if(await p.locator('#prompt').isVisible()){
  for(let pulse=0;pulse<6;pulse++){const rb=await reel.boundingBox();await p.mouse.move(rb.x+rb.width/2,rb.y+rb.height/2);await p.mouse.down();await p.waitForTimeout(700);await p.mouse.up();await p.waitForTimeout(120);if((await p.locator('#status').textContent()).includes('landed'))break;}
  if(!(await p.locator('#status').textContent()).includes('landed'))fail.push(label+' controlled reel-and-release bursts did not land the fish');
 }
+}
 await c.close()}
 try{await run('desktop',{viewport:{width:1280,height:800}});await run('iPhone',{...devices['iPhone 14']})}finally{await browser.close();server.close()}if(fail.length){console.error(fail.join('\n'));process.exit(1)}console.log('PASS: Big Catch cast, bite, strike, hold-to-reel tension and release checks on desktop and iPhone emulation.')})().catch(e=>{console.error(e);server.close();process.exit(1)});
