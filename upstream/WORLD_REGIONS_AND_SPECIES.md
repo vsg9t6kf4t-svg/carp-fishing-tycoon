@@ -76,6 +76,37 @@ Keep environment assets layered: background plate, water surface, underwater hab
 
 Fish must be individually recognisable and animated according to body shape and behaviour. Do not reuse one generic fish silhouette with recoloured skins.
 
+
+## Scoring and global competition
+
+Keep scoring easy to understand and rewarding without turning the game into a complicated simulator.
+
+### Catch points
+
+Each landed fish earns points from three simple factors:
+- **Species value:** a small base value reflecting the species and its challenge.
+- **Weight:** points increase with the fish's weight relative to a credible species-and-region benchmark. Use a diminishing curve so one unusually heavy fish does not make every other catch irrelevant.
+- **Trophy bonus:** a clear bonus when the fish reaches the venue's trophy threshold.
+
+Show the player a short breakdown on the catch card, for example: species points + size bonus + trophy bonus = total. The exact values should be tuned through playtesting. Do not publish a single universal points-per-pound formula: a small rare fish and a large common fish should both have a reason to matter.
+
+### Leaderboards
+
+Use three simple global leaderboard categories:
+1. **Most points** — primary overall competition.
+2. **Heaviest single catch** — the biggest verified fish, ranked within species and optionally as an overall headline record.
+3. **Most fish caught** — total successful catches in the selected period.
+
+Provide all-time and weekly views. Weekly resets create a fresh reason to return; all-time records preserve long-term achievement. Add regional and venue filters later if they do not clutter the first version.
+
+### Fair play and implementation
+
+- The first playable build can record points and personal bests locally; do not block the fishing game on online services.
+- A real global leaderboard requires an online backend and server-side validation. Never trust client-submitted scores or weights as authoritative.
+- Keep leaderboard names moderated and provide reporting/blocking controls before public launch.
+- No paid score multipliers or pay-to-win leaderboard boosts. Rewarded ads must not increase competitive scores.
+- Avoid adding social feeds, clans, chat or complex tournament systems to the initial release.
+
 ## Free-to-play product guardrails
 
 - A new player should understand the controls and make a first cast within seconds.
