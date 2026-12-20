@@ -1104,3 +1104,16 @@ The project is moving forward, but recent work has been too fragmented: several 
 - The validation workflow and smoke workflow were both retriggered on the previous docs head; those results are superseded by the new test correction and must not be used as proof of the current head.
 - Process audit: too much status polling, insufficient log inspection, and premature movement between features. Revised approach: batch repository/CI inspection, inspect the failing log before editing, make one targeted correction, then verify the new exact head. Do not create doc-only commits solely to trigger CI; use a real source/test correction as the trigger.
 - Branch comparison remains diverged from `main` (446 commits ahead, 30 behind at the time of inspection), merge base `6fa21b8669f1d91485aff02e3e4f503ef31bfbdd`; PR #2 remains draft and mergeability false. Do not merge/rebase blindly. Investigate branch history and safe integration options after the test gate.
+
+
+---
+
+## Finished-lake aquatic habitat slice — 20 December 2026
+
+**Player outcome:** the finished view must show the habitat the player actually placed. The renderer already rebuilt saved trees, bank finishes, paths, lake-bed materials, depth and swims, but its vegetation pass explicitly skipped `reeds` and `lilies`; both could be placed and persisted yet disappeared from the player's finished-fishery inspection.
+
+**Acceptance criteria:** saved lilies appear as distinct aquatic plants inside the active shoreline; reeds appear as bank-margin clumps; both are rendered above the water/edge without restoring editor overlays; rendering reads the active lake's saved landscape and does not mutate persistence; the browser regression exercises the visible finished-view route and fails against the previous renderer; existing finished-view, per-lake, editor, mobile and save/reload tests remain intact.
+
+**Implementation:** added a dedicated, lightweight SVG aquatic-habitat layer. Lily pads and small blooms are drawn only for positions contained by the canonical shoreline; reed clumps are drawn only outside the water and within the existing 48-unit bank margin. The existing 180-object rendering cap remains in force. The finished-view limitation notice now accurately includes habitat. No new diagnostic API or persistence format was introduced.
+
+**Validation:** pending exact-final-head Playtest smoke and Playtest validation. This work changes presentation only; it does not claim new habitat simulation, ecology calibration, physical Safari acceptance or production art approval. PR #2 remains open/draft/unmerged/undeployed; no spending or paid services.
