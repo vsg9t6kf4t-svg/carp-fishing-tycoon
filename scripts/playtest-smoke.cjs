@@ -702,6 +702,32 @@ const server=http.createServer((req,res)=>{
   const matchBoundaryExpected=[{day:6,event:false,days:1,price:12},{day:8,event:false,days:6,price:12},{day:13,event:false,days:1,price:12},{day:14,event:true,days:0,price:18}];
   if(matchBoundaryForecasts.some((f,i)=>!f||f.isMatchDay!==matchBoundaryExpected[i].event||f.ticketPrice!==matchBoundaryExpected[i].price||!f.scheduleText.includes(matchBoundaryExpected[i].event?'today':matchBoundaryExpected[i].days+' day')))failures.push(label+' weekly match schedule boundary is inconsistent: '+JSON.stringify(matchBoundaryForecasts));
 
+  // Resolve a real match day against individual fish, persist its result, and account for the prize payout exactly once.
+  await page.locator('#lakeSelect').selectOption({label:'The Match Lake'});await page.waitForTimeout(120);
+  const matchFixture=await page.evaluate(()=>{
+    const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;
+    const opsKey='cft_ops_lake_'+id,stockKey='cft_stock_lake_'+id,financeKey='cft_site_finance_'+(window.CFTSiteLakeRegistry?.getActive()?.site?.id||'default_site');
+    const originalOps=localStorage.getItem(opsKey),originalStock=localStorage.getItem(stockKey),originalFinance=localStorage.getItem(financeKey);
+    const ops=JSON.parse(originalOps||'{}');ops.day=7;ops.carp=4;ops.avg=20;ops.feedToday=false;ops.cash=1000;localStorage.setItem(opsKey,JSON.stringify(ops));
+    const fish=[30,24,20,15].map((weight,i)=>({id:'MATCH-TEST-'+i,name:'Match test carp '+i,type:i===0?'Mirror':'Common',weight,previous:weight,growth:0,condition:90,alive:true,caught:0}));
+    localStorage.setItem(stockKey,JSON.stringify({version:1,region:'uk',fish,matchEvents:[]}));
+    localStorage.setItem(financeKey,JSON.stringify({version:1,cash:1000,lifetimeIncome:0,lifetimeCosts:0,lastTransaction:'Test opening balance'}));
+    return{id,opsKey,stockKey,financeKey,originalOps,originalStock,originalFinance};
+  });
+  await page.locator('.nav [data-go="operate"]').click();
+  await page.locator('#opsAdvance').click();await page.waitForTimeout(80);
+  const matchOutcome=await page.evaluate(({stockKey})=>{const stock=JSON.parse(localStorage.getItem(stockKey)||'null');return{events:stock?.matchEvents||[],caught:stock?.fish?.map(f=>f.caught)||[],day:JSON.parse(localStorage.getItem('cft_ops_lake_'+window.CFTSiteLakeRegistry.getActive().lake.id)||'{}').day,finance:window.CFTSiteFinance?.getSummary(),log:document.querySelector('#opsLog')?.textContent,results:document.querySelector('#matchResults')?.textContent};},matchFixture);
+  if(matchOutcome.events.length!==1||matchOutcome.events[0].day!==7||matchOutcome.events[0].entrants!==4||matchOutcome.events[0].payout!==25)failures.push(label+' match event did not resolve the expected four-angler, £25 prize pool: '+JSON.stringify(matchOutcome));
+  if(matchOutcome.caught.filter(n=>n===1).length!==4||matchOutcome.caught.some(n=>n!==1))failures.push(label+' match event did not record exactly one catch for each competing fish: '+JSON.stringify(matchOutcome.caught));
+  if(matchOutcome.day!==8||!matchOutcome.log?.includes('Winner:')||!matchOutcome.results?.includes('Recent match results'))failures.push(label+' match result was not shown in the day summary and results panel: '+JSON.stringify(matchOutcome));
+  const duplicateMatch=await page.evaluate(()=>window.CFTStockFishing?.resolveMatch({day:7,entrants:4,prizePool:25}));
+  if(duplicateMatch?.ok||!duplicateMatch?.duplicate)failures.push(label+' match event could be resolved twice: '+JSON.stringify(duplicateMatch));
+  await page.reload({waitUntil:'domcontentloaded'});await page.waitForSelector('.nav [data-go="operate"]');
+  const persistedMatch=await page.evaluate(stockKey=>{const stock=JSON.parse(localStorage.getItem(stockKey)||'null');return{events:stock?.matchEvents||[],caught:stock?.fish?.map(f=>f.caught)||[],results:document.querySelector('#matchResults')?.textContent};},matchFixture.stockKey);
+  if(persistedMatch.events.length!==1||persistedMatch.caught.filter(n=>n===1).length!==4||!persistedMatch.results?.includes('Recent match results'))failures.push(label+' match result or fish catch records did not survive reload: '+JSON.stringify(persistedMatch));
+  await page.evaluate(f=>{for(const [k,v] of [[f.opsKey,f.originalOps],[f.stockKey,f.originalStock],[f.financeKey,f.originalFinance]]){if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}},matchFixture);
+  await page.reload({waitUntil:'domcontentloaded'});await page.waitForSelector('.nav [data-go="map"]');
+
   await page.locator('#lakeSelect').selectOption(firstLakeId);await page.waitForTimeout(100);
   await page.locator('.nav [data-go="stock"]').click();
   const stockRoleCases=[{value:firstLakeId,label:'Day-ticket water',target:'1,600kg recommended biomass'},{label:'The Specimen Lake',target:'900kg recommended biomass'},{label:'The Match Lake',target:'2,000kg recommended biomass'}];
