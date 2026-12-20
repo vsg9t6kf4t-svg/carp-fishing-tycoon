@@ -107,6 +107,55 @@ Provide all-time and weekly views. Weekly resets create a fresh reason to return
 - No paid score multipliers or pay-to-win leaderboard boosts. Rewarded ads must not increase competitive scores.
 - Avoid adding social feeds, clans, chat or complex tournament systems to the initial release.
 
+
+## Weekly live event: Friday Fish-Off
+
+A recurring, lightweight weekly tournament is a core retention feature for the global game, but it should be introduced after the basic fishing loop, scoring and secure leaderboard are stable.
+
+### Player experience
+
+- A clearly visible **Friday Fish-Off** tile appears on the home screen during the event window.
+- One weekly event runs Friday to Sunday (use one clearly stated global event window, displayed in the player's local time).
+- Each event features a small selection of eligible venues from different unlocked regions. Start with 2–3 venues, not every region.
+- Players fish normally at those venues. Eligible catches automatically count towards the event; no separate complicated tournament mode.
+- Show a live event leaderboard, remaining time and the player's best event catch/score.
+- At the end, publish final standings and award prizes automatically.
+
+### Event formats (rotate weekly)
+
+1. **Biggest Catch:** highest qualifying weight, with species-specific records where appropriate.
+2. **Species Slam:** points for catching a selection of named species.
+3. **Points Rush:** highest event points from eligible catches.
+4. **Regional Challenge:** compete across two or three featured regions; catches in each region contribute.
+
+Use one format per week. Keep the rules readable in one short panel.
+
+### Rewards
+
+- All participants who make a valid catch receive a modest participation coin reward.
+- Top-ranked players receive bonus points and event coins.
+- The winner receives a unique cosmetic item or trophy display piece, plus a winner badge for that event.
+- Special gear should initially be cosmetic or have no competitive advantage. Never let a tournament prize create pay-to-win or permanently stronger leaderboard tackle.
+- Keep previous event trophies and badges in the player's collection as long-term achievements.
+
+### Fairness and anti-cheat
+
+- Event scores must be calculated and validated server-side from verified catch records.
+- Define eligible venues, species and catch window before the event starts.
+- Reject catches outside the event window and impossible weights/scores.
+- Prevent duplicate submissions and replayed catch records.
+- Publish clear tie-break rules (first verified qualifying catch, then next-best catch).
+- Do not allow paid boosts or rewarded adverts to increase tournament scores.
+
+### Build order
+
+1. First implement local event preview and scoring rules only after the core catch score is stable.
+2. Add server-verified event submissions and global leaderboard before calling an event competitive.
+3. Run a short internal test event.
+4. Launch Friday Fish-Off with 2–3 venues and one format; expand only if it is fun and reliable.
+
+Do not build chat, clans, complex brackets, live multiplayer or a large tournament calendar for the first event.
+
 ## Free-to-play product guardrails
 
 - A new player should understand the controls and make a first cast within seconds.
