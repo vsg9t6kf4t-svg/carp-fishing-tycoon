@@ -67,7 +67,13 @@ const server=http.createServer((req,res)=>{
   });
   if(!curveFallbackAudit.supported||!curveFallbackAudit.foundMismatch||!curveFallbackAudit.passed)failures.push(label+' curved-shoreline fallback diverged from the rendered SVG fill: '+JSON.stringify(curveFallbackAudit));
 
-  if(await page.locator('.nav [data-go="swims"],.nav [data-go="walk"]').count()!==0)failures.push(label+' decorative swim/walk tabs remain in navigation');
+  const walkTab=page.locator('.nav [data-go="walk"]');
+  if(await walkTab.count()!==1)failures.push(label+' persistent Walk navigation entry is missing');
+  else{
+   if(!await walkTab.isVisible()||await walkTab.isDisabled())failures.push(label+' Walk navigation entry is not visible and usable');
+   if(!((await walkTab.textContent())||'').includes('Walk'))failures.push(label+' Walk navigation entry has no clear player-facing label');
+  }
+  if(await page.locator('.nav [data-go="swims"]').count()!==0)failures.push(label+' obsolete decorative swims tab remains in navigation');
   if(await page.locator('#groundOverlay').count()!==0)failures.push(label+' obsolete artificial flooring overlay is still present');
   // The Build shortcut must be exercised from the Build pane, not while its controls are hidden.
   await page.locator('.nav [data-go="map"]').click({force:true});
