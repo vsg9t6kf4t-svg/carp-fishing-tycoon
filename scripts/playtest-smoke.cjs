@@ -714,12 +714,13 @@ const server=http.createServer((req,res)=>{
     localStorage.setItem(financeKey,JSON.stringify({version:1,cash:1000,lifetimeIncome:0,lifetimeCosts:0,lastTransaction:'Test opening balance'}));
     return{id,opsKey,stockKey,financeKey,originalOps,originalStock,originalFinance};
   });
+  await page.reload({waitUntil:'domcontentloaded'});await page.waitForSelector('.nav [data-go="operate"]');
   await page.locator('.nav [data-go="operate"]').click();
   await page.locator('#opsAdvance').click();await page.waitForTimeout(80);
   const matchOutcome=await page.evaluate(({stockKey})=>{const stock=JSON.parse(localStorage.getItem(stockKey)||'null');return{events:stock?.matchEvents||[],caught:stock?.fish?.map(f=>f.caught)||[],day:JSON.parse(localStorage.getItem('cft_ops_lake_'+window.CFTSiteLakeRegistry.getActive().lake.id)||'{}').day,finance:window.CFTSiteFinance?.getSummary(),log:document.querySelector('#opsLog')?.textContent,results:document.querySelector('#matchResults')?.textContent};},matchFixture);
   if(matchOutcome.events.length!==1||matchOutcome.events[0].day!==7||matchOutcome.events[0].entrants!==4||matchOutcome.events[0].payout!==25)failures.push(label+' match event did not resolve the expected four-angler, £25 prize pool: '+JSON.stringify(matchOutcome));
   if(matchOutcome.caught.filter(n=>n===1).length!==4||matchOutcome.caught.some(n=>n!==1))failures.push(label+' match event did not record exactly one catch for each competing fish: '+JSON.stringify(matchOutcome.caught));
-  if(matchOutcome.day!==8||!matchOutcome.log?.includes('Winner:')||!matchOutcome.results?.includes('Recent match results'))failures.push(label+' match result was not shown in the day summary and results panel: '+JSON.stringify(matchOutcome));
+  if(matchOutcome.day!==8||!matchOutcome.log?.includes('Winner:')||!matchOutcome.results?.includes('Recent match results')||matchOutcome.finance?.lifetimeIncome!==72||Math.abs(matchOutcome.finance?.lifetimeCosts-80.2)>.01)failures.push(label+' match result was not shown or its income/prize/operating costs did not reconcile: '+JSON.stringify(matchOutcome));
   const duplicateMatch=await page.evaluate(()=>window.CFTStockFishing?.resolveMatch({day:7,entrants:4,prizePool:25}));
   if(duplicateMatch?.ok||!duplicateMatch?.duplicate)failures.push(label+' match event could be resolved twice: '+JSON.stringify(duplicateMatch));
   await page.reload({waitUntil:'domcontentloaded'});await page.waitForSelector('.nav [data-go="operate"]');
