@@ -706,13 +706,14 @@ const server=http.createServer((req,res)=>{
   await page.locator('#lakeSelect').selectOption({label:'The Match Lake'});await page.waitForTimeout(120);
   const matchFixture=await page.evaluate(()=>{
     const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;
-    const opsKey='cft_ops_lake_'+id,stockKey='cft_stock_lake_'+id,financeKey='cft_site_finance_'+(window.CFTSiteLakeRegistry?.getActive()?.site?.id||'default_site');
-    const originalOps=localStorage.getItem(opsKey),originalStock=localStorage.getItem(stockKey),originalFinance=localStorage.getItem(financeKey);
+    const opsKey='cft_ops_lake_'+id,stockKey='cft_stock_lake_'+id,constructionKey='cft_construction_lake_'+id,financeKey='cft_site_finance_'+(window.CFTSiteLakeRegistry?.getActive()?.site?.id||'default_site');
+    const originalOps=localStorage.getItem(opsKey),originalStock=localStorage.getItem(stockKey),originalConstruction=localStorage.getItem(constructionKey),originalFinance=localStorage.getItem(financeKey);
     const ops=JSON.parse(originalOps||'{}');ops.day=7;ops.carp=4;ops.avg=20;ops.feedToday=false;ops.cash=1000;localStorage.setItem(opsKey,JSON.stringify(ops));
     const fish=[30,24,20,15].map((weight,i)=>({id:'MATCH-TEST-'+i,name:'Match test carp '+i,type:i===0?'Mirror':'Common',weight,previous:weight,growth:0,condition:90,alive:true,caught:0}));
     localStorage.setItem(stockKey,JSON.stringify({version:1,region:'uk',fish,matchEvents:[]}));
+    localStorage.setItem(constructionKey,JSON.stringify({version:2,lakeId:id,pegs:[{id:1,x:245,y:190},{id:2,x:485,y:125},{id:3,x:750,y:280},{id:4,x:785,y:590}],vertices:[[180,210],[320,110],[570,120],[760,240],[820,440],[720,640],[460,700],[220,630],[100,430]],depthGrid:Array.from({length:64},()=>Array(80).fill(null)),depthMarks:[],ground:'gravel',groundByPeg:{},selected:1,fisheryCount:1,catchCount:0,fisheryName:'Match test lake'}));
     localStorage.setItem(financeKey,JSON.stringify({version:1,cash:1000,lifetimeIncome:0,lifetimeCosts:0,lastTransaction:'Test opening balance'}));
-    return{id,opsKey,stockKey,financeKey,originalOps,originalStock,originalFinance};
+    return{id,opsKey,stockKey,constructionKey,financeKey,originalOps,originalStock,originalConstruction,originalFinance};
   });
   await page.reload({waitUntil:'domcontentloaded'});await page.waitForSelector('.nav [data-go="operate"]');
   await page.locator('#lakeSelect').selectOption({label:'The Match Lake'});await page.waitForTimeout(120);
@@ -728,7 +729,7 @@ const server=http.createServer((req,res)=>{
   await page.reload({waitUntil:'domcontentloaded'});await page.waitForSelector('.nav [data-go="operate"]');
   const persistedMatch=await page.evaluate(stockKey=>{const stock=JSON.parse(localStorage.getItem(stockKey)||'null');return{events:stock?.matchEvents||[],caught:stock?.fish?.map(f=>f.caught)||[],results:document.querySelector('#matchResults')?.textContent};},matchFixture.stockKey);
   if(persistedMatch.events.length!==1||persistedMatch.caught.filter(n=>n===1).length!==4||!persistedMatch.results?.includes('Recent match results'))failures.push(label+' match result or fish catch records did not survive reload: '+JSON.stringify(persistedMatch));
-  await page.evaluate(f=>{for(const [k,v] of [[f.opsKey,f.originalOps],[f.stockKey,f.originalStock],[f.financeKey,f.originalFinance]]){if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}},matchFixture);
+  await page.evaluate(f=>{for(const [k,v] of [[f.opsKey,f.originalOps],[f.stockKey,f.originalStock],[f.constructionKey,f.originalConstruction],[f.financeKey,f.originalFinance]]){if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}},matchFixture);
   await page.reload({waitUntil:'domcontentloaded'});await page.waitForSelector('.nav [data-go="map"]');
 
   await page.locator('#lakeSelect').selectOption(firstLakeId);await page.waitForTimeout(100);
