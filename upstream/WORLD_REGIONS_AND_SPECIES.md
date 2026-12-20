@@ -4,13 +4,13 @@ Status: product requirement approved; staged implementation.
 
 ## Product principle
 
-THE BIG CATCH is a worldwide fishing game, not a UK lake game with different backdrops. Every destination must have a credible local identity: habitat, water, weather, fishing style, species, bait/lures, tackle, seasonal behaviour and trophy targets.
+THE BIG CATCH is a worldwide, free-to-play arcade fishing game, not a fishing simulator. Every destination needs a recognisable local identity: scenery, a small accurate fish roster and a signature trophy. Keep the systems simple, satisfying and quick to understand.
 
 The first release remains a polished Willow Lake vertical slice. The code and content model must be designed so new destinations are added as data and art packs, not hard-coded rewrites. Do not delay the first playable release by attempting to build the whole world now.
 
 ## Destination structure
 
-A destination is a region pack containing one or more named venues. Venue type controls the environment and fishing rules:
+A destination is a lightweight content pack containing a named venue, its artwork, a short species roster and a signature trophy. Venue type gives the scene and fish a distinct feel:
 
 - Stillwater lake / reservoir
 - River / canal
@@ -19,7 +19,7 @@ A destination is a region pack containing one or more named venues. Venue type c
 - Beach / rocky shore
 - Offshore / open ocean
 
-Each venue defines its own species roster, water conditions, habitat layers, access/pegs, available methods, tackle restrictions and trophy table.
+Each venue needs only a few player-facing differences: fish available, preferred bait/lure, simple water/environment effects and its trophy target. Avoid deep simulation or long setup screens.
 
 ## Initial world roadmap
 
@@ -48,17 +48,14 @@ Add multiple named lakes across Europe, North America, Asia, Africa and Oceania.
 
 ## Species and trophy data model
 
-Every species record should support:
-- Stable species ID and verified common/scientific names
-- Freshwater, brackish or saltwater classification
-- Native / introduced / stocked status for the destination
-- Venue and habitat compatibility
-- Typical size and weight distribution, plus credible trophy threshold by region
-- Depth, temperature, time-of-day and seasonal preferences
-- Feeding behaviour, movement style and bait/lure preferences
-- Fight profile (runs, dives, head shakes, stamina) and suitable tackle
-- Visual asset references: side profile, scale range, colour variants and swim animation
-- Catch handling: release / keep / protected / seasonal restrictions
+Every species record should stay compact:
+- Stable ID, common name and optional scientific name
+- Local presence and native / introduced / stocked label where relevant
+- Typical weight range and destination-specific trophy threshold
+- A small number of clear behaviour and bait/lure preferences
+- Distinct visual sprite and swim style
+- Simple fight personality (steady, fast runs, powerful dives, etc.)
+- Any important protected-species or local catch restrictions
 
 Trophy tables must be destination- and species-specific. A 30 lb carp, a 20 lb pike and a 100 lb Mekong giant catfish are not equivalent rarity tiers. Use locally credible records and venue context rather than one global weight ladder.
 
@@ -73,11 +70,21 @@ Trophy tables must be destination- and species-specific. A 30 lb carp, a 20 lb p
 
 ## Architecture and art requirements
 
-Build region content as configuration/data packs, with shared gameplay systems and destination-specific overrides. Avoid conditionals scattered throughout the fishing loop.
+Build regions as small data packs using the same shared arcade fishing loop. Keep the same simple controls and core catch flow everywhere; vary scenery, fish roster, bait/lure choice and a few fish behaviours. Do not create separate complex simulation systems for every region.
 
 Keep environment assets layered: background plate, water surface, underwater habitat, fish sprites, foreground tackle/angler and effects. Lakes, rivers and ocean venues need distinct water movement and visibility; a river must show current and seams, while coastal scenes need tide/swell/surge rather than a lake ripple shader.
 
 Fish must be individually recognisable and animated according to body shape and behaviour. Do not reuse one generic fish silhouette with recoloured skins.
+
+## Free-to-play product guardrails
+
+- A new player should understand the controls and make a first cast within seconds.
+- A typical session should be enjoyable in roughly 5–10 minutes, with optional longer sessions.
+- Use a simple soft currency earned by fishing to unlock venues, basic tackle and cosmetic upgrades.
+- Optional rewarded ads may offer a clearly disclosed bonus (for example, extra coins or a temporary bait boost); never force an ad to complete a catch.
+- No pay-to-win tackle, energy timers, punishing wait timers or complicated upgrade trees.
+- Keep menus short: choose venue, choose bait/lure, fish, view catch, collect reward.
+- Add depth through new fish, locations and trophy goals rather than layers of management systems.
 
 ## Delivery sequence
 
