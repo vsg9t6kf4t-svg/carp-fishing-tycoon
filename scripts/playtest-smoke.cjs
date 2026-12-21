@@ -715,6 +715,14 @@ const server=http.createServer((req,res)=>{
     localStorage.setItem(financeKey,JSON.stringify({version:1,cash:1000,lifetimeIncome:0,lifetimeCosts:0,lastTransaction:'Test opening balance'}));
     return{id,opsKey,stockKey,constructionKey,financeKey,originalOps,originalStock,originalConstruction,originalFinance};
   });
+  // The fixture is injected into localStorage while the app is already open. The
+  // construction editor saves its in-memory state on pagehide, so a direct reload
+  // would overwrite the injected fixture with the stale pre-fixture model.
+  // Load the fixture through the app's normal restore path before testing reload.
+  await page.evaluate(()=>window.dispatchEvent(new CustomEvent('cft:history-restored')));
+  await page.waitForTimeout(100);
+  const seededMatch=await page.evaluate(({id})=>{const active=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,state=window.CFTGetConstructionState?.();return{expectedLakeId:id,activeLakeId:active,loadedLakeId:state?.lakeId,savedSwims:JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'null')?.pegs?.length||0,loadedSwims:state?.pegs?.length||0,visibleSwims:document.querySelectorAll('#pegs .peg').length};},matchFixture);
+  if(seededMatch.activeLakeId!==matchFixture.id||seededMatch.savedSwims!==4||seededMatch.loadedSwims!==4||seededMatch.visibleSwims!==4)failures.push(label+' seeded match fixture did not load before persistence reload: '+JSON.stringify(seededMatch));
   await page.reload({waitUntil:'domcontentloaded'});await page.waitForSelector('.nav [data-go="operate"]');
   await page.locator('#lakeSelect').selectOption({label:'The Match Lake'});await page.waitForTimeout(120);
   const matchPreflight=await page.evaluate(({id})=>{const active=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;const stock=JSON.parse(localStorage.getItem('cft_stock_lake_'+active)||'null');const forecast=window.CFTGetBookingForecast?.(document.querySelectorAll('#pegs .peg').length,7);const constructionKey='cft_construction_lake_'+active,rawConstruction=JSON.parse(localStorage.getItem(constructionKey)||'null'),state=window.CFTGetConstructionState?.();return{expectedLakeId:id,activeLakeId:active,stockKey:'cft_stock_lake_'+active,fishCount:stock?.fish?.length||0,liveFish:stock?.fish?.filter(f=>f.alive).length||0,matchEvents:stock?.matchEvents?.length||0,savedSwims:rawConstruction?.pegs?.length||0,loadedSwims:state?.pegs?.length||0,loadedLakeId:state?.lakeId,visibleSwims:document.querySelectorAll('#pegs .peg').length,pegStatus:document.querySelector('#pegstat')?.textContent,forecast};},matchFixture);
