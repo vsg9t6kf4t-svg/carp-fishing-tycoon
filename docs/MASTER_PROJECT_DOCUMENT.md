@@ -1136,3 +1136,40 @@ The project is moving forward, but recent work has been too fragmented: several 
 - Correction prepared: after reload, the regression now re-selects The Match Lake, waits for the lake-change restore/render path, and then asserts both persisted event/catch records and the visible “Recent match results” presentation. The assertion is preserved; no test was weakened. This represents the actual player journey when returning to a different water.
 - Six-role acceptance: player sees their own water's results again after returning; match-water identity and event history remain lake-scoped; the results panel remains readable and uses the existing UI; no persistence schema or production diagnostic API is added; regression covers reload plus lake re-selection across desktop/tablet/iPhone Chromium.
 - Validation status: the source/test correction must pass both complete workflows on its exact final head before this slice can be called complete. Physical Safari remains unverified.
+
+
+---
+
+## Product direction decision — 22 December 2026
+
+### Decision: build the fishery-management tycoon; exclude playable angling
+
+The user has decided to proceed with building the game and judge its quality and competitiveness from a playable product, rather than continue delaying implementation for further market research.
+
+**The game will not include actual playable fishing.** Do not add casting, tackle selection for a fishing session, bite indication, striking, reeling, landing fish, or other direct angling-session mechanics. The user explicitly considers these mechanics a substantial scope increase that would be difficult to make convincing unless executed to a very high standard.
+
+The product remains a carp fishery ownership and management tycoon. Its core experience is building/developing a fishery, managing stock and fish welfare, maintaining water and habitat, operating swims and facilities, attracting/servicing anglers through business systems, and progressing/expanding the business. Anglers are customers represented through fishery operations and outcomes; the player does not take control of an angler to fish.
+
+### Rationale
+- Concentrates development effort on one coherent game rather than combining a tycoon with a second fishing-simulation game.
+- Avoids a large set of high-fidelity mechanics whose quality bar would be difficult to meet.
+- Protects the management loop, mobile usability and achievable £0-first development scope.
+- Allows the game to be judged on the quality, depth and feel of its actual intended genre.
+
+### Product and implementation implications
+1. Treat fishery management as the primary and only gameplay pillar.
+2. Do not use a playable fishing-session loop as the proposed differentiator or roadmap dependency.
+3. Existing catch-and-weigh / Walk gameplay must be reviewed against this decision. Do not expand it into a fishing minigame; retain, simplify or remove it only after inspecting its current role and dependencies.
+4. Prioritise coherent management decisions, believable stock/ecology, meaningful fishery operations, progression, attractive environments and clear mobile UX over feature count.
+5. Keep the existing branch/PR and historical work safe. Do not merge, deploy or overwrite the live build as part of this direction change.
+6. Build in controlled, testable slices. Report actual implementation and validation separately; automated Chromium success is not physical Safari acceptance.
+7. Competitor research can inform quality and prioritisation, but is no longer a gate that prevents all development.
+
+### Next execution phase
+- Reconcile the current code and active PR with this decision, especially the Walk/catch-and-weigh route.
+- Define the smallest complete management-first playable loop and its acceptance criteria.
+- Identify which existing systems are sound enough to retain and which are costly distractions.
+- Implement and test the next highest-value management slice on an isolated branch.
+- Review the playable experience and then make evidence-based improvements.
+
+**Status:** agreed product direction; implementation reconciliation and next-slice planning required. No claim is made that the current build already conforms fully to this decision.
