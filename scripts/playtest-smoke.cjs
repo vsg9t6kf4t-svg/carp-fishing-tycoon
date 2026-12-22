@@ -737,7 +737,10 @@ const server=http.createServer((req,res)=>{
   const duplicateMatch=await page.evaluate(()=>window.CFTStockFishing?.resolveMatch({day:7,entrants:4,prizePool:25}));
   if(duplicateMatch?.ok||!duplicateMatch?.duplicate)failures.push(label+' match event could be resolved twice: '+JSON.stringify(duplicateMatch));
   await page.reload({waitUntil:'domcontentloaded'});await page.waitForSelector('.nav [data-go="operate"]');
-  const persistedMatch=await page.evaluate(stockKey=>{const stock=JSON.parse(localStorage.getItem(stockKey)||'null');return{events:stock?.matchEvents||[],caught:stock?.fish?.map(f=>f.caught)||[],results:document.querySelector('#matchResults')?.textContent};},matchFixture.stockKey);
+  // A reload returns to the default active water. Re-select the Match Lake as a
+  // player would before checking its lake-scoped results and catch records.
+  await page.locator('#lakeSelect').selectOption({label:'The Match Lake'});await page.waitForTimeout(120);
+  const persistedMatch=await page.evaluate(stockKey=>{const stock=JSON.parse(localStorage.getItem(stockKey)||'null');return{events:stock?.matchEvents||[],caught:stock?.fish?.map(f=>f.caught)||[],results:document.querySelector('#matchResults')?.textContent,activeLakeId:window.CFTSiteLakeRegistry?.getActive()?.lake?.id};},matchFixture.stockKey);
   if(persistedMatch.events.length!==1||persistedMatch.caught.filter(n=>n===1).length!==4||!persistedMatch.results?.includes('Recent match results'))failures.push(label+' match result or fish catch records did not survive reload: '+JSON.stringify(persistedMatch));
   await page.evaluate(f=>{for(const [k,v] of [[f.opsKey,f.originalOps],[f.stockKey,f.originalStock],[f.constructionKey,f.originalConstruction],[f.financeKey,f.originalFinance]]){if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}},matchFixture);
   await page.reload({waitUntil:'domcontentloaded'});await page.waitForSelector('.nav [data-go="map"]');
