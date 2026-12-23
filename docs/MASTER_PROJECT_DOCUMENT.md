@@ -1173,3 +1173,34 @@ The product remains a carp fishery ownership and management tycoon. Its core exp
 - Review the playable experience and then make evidence-based improvements.
 
 **Status:** agreed product direction; implementation reconciliation and next-slice planning required. No claim is made that the current build already conforms fully to this decision.
+
+
+---
+
+## Pre-designed lake quality standard — 23 December 2026
+
+### Decision: pre-designed lakes are a core product-quality requirement
+
+With the game defined as an out-and-out fishery management tycoon, its pre-designed lakes must be exceptionally well designed. They are not disposable scenery or a minor starting screen: the lakes establish the player's attachment to the fishery, provide the physical context for management decisions, and are a major part of the game's perceived quality.
+
+“Perfect” means deliberately composed, internally believable, visually polished and free of obvious layout or placement defects. It does **not** mean every lake should be easy, symmetrical, uniformly attractive or without realistic imperfections. Distinctive challenges and character are desirable when they are intentional.
+
+### Acceptance principles
+
+1. **Hand-designed identity:** each pre-designed lake must have a recognisable identity and coherent overall composition. Avoid procedurally assembled layouts that look generic or accidental.
+2. **Distinct management challenge:** lakes should differ in meaningful ways, such as size, depth profile, habitat, access, capacity, maintenance demands or operational opportunity. Do not create superficial variants of one template.
+3. **Believable underwater structure:** shelves, drop-offs, deeper areas, channels, bars, gravel, silt and weed should form plausible underwater terrain and habitat. Features must make sense together rather than being scattered decoration.
+4. **Natural shoreline and access:** banks, swims, paths, pegs, facilities and service access must fit the lake's shape and one another. No visibly awkward peg placement, broken shoreline transitions or construction artefacts.
+5. **Visual coherence:** shorelines, water, terrain, vegetation, swims and facilities should read as one convincing place. The lake should remain attractive from the actual mobile gameplay camera and viewport, not only in an editor.
+6. **Gameplay relevance:** physical characteristics should support management decisions and consequences, including stocking capacity, oxygen demand, habitat condition, weed/silt control, maintenance and fish welfare.
+7. **Reliable implementation:** each supplied lake must load, display and behave consistently across supported mobile layouts, with no clipping, misplaced objects, broken boundaries or save/load discrepancies.
+
+### Production rule
+
+Treat each starting/pre-designed lake as a designed level that needs its own review and acceptance, not as a quick example generated to fill a menu. Do not add more lakes until the existing set meets the standard. Prioritise a small number of excellent, distinct lakes over a large catalogue of mediocre ones.
+
+The player may eventually reshape or develop a lake through management/building systems, but that does not lower the quality bar for the authored starting waters. Any editable construction tools must preserve believable results and must not force the player to repair basic defects in the supplied design.
+
+### Status
+
+**Agreed product-quality requirement.** The current pre-designed lake set has not yet been independently audited against these criteria. This entry records the standard; it does not claim the existing lakes already pass.
