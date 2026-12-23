@@ -1499,3 +1499,31 @@ PR #2 remains open and draft, with `mergeable=false` at the audit checkpoint. No
 4. Author the Day-Ticket Lake blueprint before building its detailed terrain and management profile.
 
 No merge, deployment, publication or spending occurred.
+
+
+## Shared lake-bed spatial grid — 23 December 2026
+
+### Implemented on the working branch
+
+- Lake-bed material editing now uses the same 80 × 64 grid dimensions as depth painting, with matching 1000 × 810 world-coordinate cell sizing.
+- Legacy 40 × 32 material maps are migrated by nearest-cell expansion: each old material cell fills its corresponding 2 × 2 cells in the canonical grid. Existing 80 × 64 maps are retained unchanged.
+- Migration is performed in the lake-bed editor load path and persisted under the active lake's existing material storage key. The original per-lake key and legacy fallback behaviour are retained.
+- Finished-lake rendering now reads and draws the canonical 80 × 64 material grid, keeping the material and depth layers aligned on the same world grid.
+- The Operations lake-bed summary resamples legacy 40 × 32 material maps into the canonical dimensions before calculating mapped-cell coverage and foraging contribution.
+- Updated browser smoke coverage for legacy migration, exact 2 × 2 material preservation, canonical-grid painting, whole-lake coverage and multi-day ecology fixtures.
+
+### Validation status
+
+- Source commit: `45b7a9937d6ea617750976ffca2c50a932403435` (followed by validation hardening in `5edc1635e9ccfd1d917f22456ec01de475bd68a1`).
+- Regression test commits: `9f7f3baf64f81eea8631dbb74430c1741a961a91`, `8ee2892cf7e167844c4eefc7fafef310fbcee3e3` and `90c216cfbb5e442732531f937a4fab2b753c2820`.
+- Exact-head CI for the final code/test commit must complete successfully before this work is considered validated. No physical iPhone/iPad Safari acceptance is claimed.
+- Existing bank-access grids remain 40 × 32; they are a separate bank-side layer and were intentionally not changed as part of the underwater lake-bed/depth contract.
+
+### Remaining checks
+
+1. Confirm legacy material migration, painting, undo/redo, clear, renderer and ecology tests pass on the exact latest commit.
+2. Add explicit lake-switch and reload checks that demonstrate material grids remain isolated between lakes.
+3. Confirm depth and material cell centres share the same world-coordinate mapping in editor and finished-lake renderer.
+4. Proceed to the authored Day-Ticket Lake blueprint only after these spatial and persistence checks pass.
+
+No merge, deployment, publication or spending occurred.
