@@ -55,6 +55,8 @@ const server=http.createServer((req,res)=>{
    await page.locator('.nav [data-go="map"]').click({force:true});
    await page.waitForFunction(()=>document.querySelector('#map')?.classList.contains('active'));
    await page.locator('#islandTool').click({force:true});
+   await page.locator('#mapSvg').scrollIntoViewIfNeeded();
+   await page.waitForFunction(()=>{const r=document.querySelector('#mapSvg')?.getBoundingClientRect();return !!r&&r.width>0&&r.height>0&&r.top>=0&&r.bottom<=innerHeight});
    const mapBox=await page.locator('#mapSvg').boundingBox();
    if(!mapBox)failures.push(label+' construction map is not visible for island placement');
    else{
