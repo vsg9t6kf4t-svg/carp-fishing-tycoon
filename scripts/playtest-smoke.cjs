@@ -945,7 +945,7 @@ const server=http.createServer((req,res)=>{
     const svg=document.querySelector('#mapSvg'),vertices=window.CFTGetConstructionState?.().vertices||[];
     if(!svg||vertices.length<3)return null;
     const inside=(x,y)=>window.CFTLakeGeometry?.contains(x,y)??false;
-    for(let y=0;y<32;y++)for(let x=0;x<40;x++){const px=(x+.5)*25,py=(y+.5)*(810/32);if(inside(px,py)){const r=svg.getBoundingClientRect();return{x:r.left+px/1000*r.width,y:r.top+py/810*r.height}}}
+    for(let y=0;y<64;y++)for(let x=0;x<80;x++){const px=(x+.5)*12.5,py=(y+.5)*(810/64);if(inside(px,py)){const r=svg.getBoundingClientRect();return{x:r.left+px/1000*r.width,y:r.top+py/810*r.height}}}
     return null;
    });
    if(perLakeMaterialTarget)await page.mouse.click(perLakeMaterialTarget.x,perLakeMaterialTarget.y);
