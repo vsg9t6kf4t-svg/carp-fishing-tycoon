@@ -20,15 +20,11 @@ lakeMat.onBeforeCompile=(shader)=>{
  shader.vertexShader=shader.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvLakeWorld=(modelMatrix*vec4(transformed,1.0)).xyz;');
  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vLakeWorld;\nuniform float uTime;');
  shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
- float swellA=sin(vLakeWorld.x*0.43+vLakeWorld.z*0.27+uTime*0.18);
- float swellB=sin(vLakeWorld.z*0.31-vLakeWorld.x*0.22-uTime*0.13);
- float crossWave=sin(vLakeWorld.x*0.91-vLakeWorld.z*0.63+uTime*0.24);
- float longWave=0.5+0.5*sin(vLakeWorld.x*0.21+vLakeWorld.z*0.16+uTime*0.10);
- float brokenGlint=sin(vLakeWorld.x*1.7+sin(vLakeWorld.z*0.55)*1.8+uTime*0.22);
- float softGlint=smoothstep(0.88,0.99,0.5+0.5*brokenGlint);
- diffuseColor.rgb*=0.992+0.009*swellA+0.007*swellB+0.004*crossWave;
- diffuseColor.rgb+=vec3(0.010,0.020,0.016)*longWave;
- diffuseColor.rgb+=vec3(0.10,0.13,0.10)*softGlint*0.045;`);
+ // Restrained broad water movement: avoid repetitive stripes and hard glint spots.
+ float broadDrift=sin(vLakeWorld.x*0.19+vLakeWorld.z*0.13+uTime*0.12);
+ float crossDrift=sin(vLakeWorld.z*0.11-vLakeWorld.x*0.08-uTime*0.09);
+ diffuseColor.rgb*=1.0+0.0025*broadDrift+0.0015*crossDrift;
+ diffuseColor.rgb+=vec3(0.0015,0.003,0.002)*broadDrift;`);
  shader.uniforms.uTime={value:0};
  lakeMat.userData.shader=shader;
 };
@@ -51,18 +47,7 @@ for(let i=0;i<310;i++){
  const g=new THREE.Mesh(new THREE.ConeGeometry(width,h,5),reedMats[Math.floor(Math.random()*reedMats.length)]);
  g.position.set(x,-.04+h/2,z);g.rotation.z=shoreRand(-.28,.28);g.rotation.x=shoreRand(-.12,.12);scene.add(g);
 }
-// Underwater weed and gravel patches are constrained to the lake polygon.
-let patchCount=0,attempts=0;
-while(patchCount<24&&attempts<500){
- attempts++;
- const x=shoreRand(-12.5,12.5),z=shoreRand(-10.5,9.5);
- if(!pointInShore(x,z))continue;
- const radius=shoreRand(.35,.95);
- const patch=new THREE.Mesh(new THREE.CircleGeometry(radius,24),new THREE.MeshStandardMaterial({color:patchCount%3?'#536343':'#7c7950',transparent:true,opacity:shoreRand(.18,.3),roughness:1,depthWrite:false}));
- patch.rotation.x=-Math.PI/2;patch.position.set(x,.012+patchCount*.0002,z);scene.add(patch);
- patchCount++;
-}
-// timber swim and decking
+// Underwater detail will be added as soft, irregular submerged forms; avoid hard circular placeholder patches.\n// timber swim and decking
 const deckMat=new THREE.MeshStandardMaterial({color:'#66503a',roughness:.82});const darkWood=new THREE.MeshStandardMaterial({color:'#3d3025',roughness:.9});
 function box(w,h,d,mat,x,y,z,rz=0){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.rotation.y=rz;scene.add(m);return m}
 box(4.5,.22,3.25,deckMat,-8,.22,1.2,-.08);
@@ -129,7 +114,7 @@ const rods=[rod([-8.05,1.25,-.05],[-7.0,1.55,-2.7],1),rod([-7.2,1.22,.1],[-4.9,1
 let activeRod=0;const status=document.querySelector('#status');
 // Read-only state hook for automated interaction checks; gameplay remains driven by real pointer input.
 window.__BIG_CATCH_TEST__={snapshot:()=>rods.map(r=>({x:r.float.position.x,y:r.float.position.y,z:r.float.position.z,casting:r.casting})),activeRod:()=>activeRod};
-function chooseRod(index){activeRod=index;document.querySelector('#rodA').classList.toggle('active',index===0);document.querySelector('#rodB').classList.toggle('active',index===1);status.textContent=`ROD ${index?'B':'A'} READY · TAP THE WATER TO CAST`}
+function chooseRod(index){activeRod=index;document.querySelector('#rodA').classList.toggle('active',index===0);document.querySelector('#rodB').classList.toggle('active',index===1);status.textContent=`ROD ${index?'B':'A'} READY · TAP THE WATER TO CAST`;}
 document.querySelector('#rodA').addEventListener('click',()=>chooseRod(0));document.querySelector('#rodB').addEventListener('click',()=>chooseRod(1));
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),waterPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hit=new THREE.Vector3();
 function updateLine(r,now){
