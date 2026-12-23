@@ -1441,3 +1441,33 @@ PR #2 remains open and draft, with `mergeable=false` at the audit checkpoint. No
 **Do not start by polishing the four existing terrain presets.** Retain the useful geometry, touch, persistence and management foundations, but first resolve the spatial-data and stock-state contracts and remove the prohibited catch/weigh loop. Then build the Day-Ticket Lake as the first fully authored, data-driven fishery. This is a targeted rework, not a recommendation to throw away the whole prototype.
 
 **Status:** source-level audit completed. No source code was changed in this audit. No physical iPhone/iPad Safari validation or current-head passing CI result is claimed.
+
+
+---
+
+## Management-first implementation — 23 December 2026
+
+### Workstream 1 — Remove player-controlled catch/weigh loop
+
+**Implemented on branch** `work/management-first-day-ticket-2026-12-23`.
+
+- Removed player-facing Casting, Landing a fish and Weighing a catch activity controls from Walk the fishery.
+- Replaced the instruction with a management-only description: NPC/customer activity is simulated independently; the player manages the venue, stock and conditions.
+- Removed the player `land()` and `weigh()` methods and pending-catch state.
+- Renamed the match-only stock interface from `CFTStockFishing` to `CFTStockOperations`; scheduled match resolution remains a simulated venue event.
+- Renamed the fish counter from generic `caught` to `matchAppearances`, preserving simulated match participation without presenting it as player catch gameplay.
+- Added a load-time compatibility migration: legacy per-fish `caught`, `lastCaughtDay`, `lastCaughtWeight`, `lastWeighedAt` and `pendingWeigh` properties are removed; historical count is retained as `matchAppearances`.
+- Replaced catch/weigh smoke assertions with checks that Walk the fishery has no player fishing controls/API and that migrated fish records contain no obsolete catch/weigh fields. Match tests now assert simulated match appearances and persistence.
+
+### Validation state
+
+- Updated both Playtest smoke and Playtest validation workflow push filters to include this branch.
+- Exact-head CI is **pending** at this document update; no passing result is claimed.
+- Physical iPhone/iPad Safari acceptance remains outstanding.
+- No merge, deployment, publication or spending occurred.
+
+### Next work
+
+1. Establish a canonical per-lake spatial contract and migrate the 80 × 64 depth data and 40 × 32 lake-bed material data into a consistent world-coordinate system with explicit resampling and save compatibility.
+2. Define stock as the authoritative individual-fish collection; derive operations count, average and biomass from it, or document and test the reconciliation contract where legacy aggregate operations state must remain.
+3. Produce the original Day-Ticket Lake blueprint before implementing its terrain and management profile.
