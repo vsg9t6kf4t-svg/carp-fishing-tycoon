@@ -108,15 +108,53 @@ hullShape.moveTo(-.52,-1.65);hullShape.quadraticCurveTo(-.62,-1.3,-.58,-.85);hul
 const hullGeo=new THREE.ExtrudeGeometry(hullShape,{depth:.24,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.07,bevelThickness:.06,curveSegments:12});
 const hull=new THREE.Mesh(hullGeo,boatMat);hull.rotation.x=-Math.PI/2;hull.rotation.y=.55;hull.position.set(7.2,.08,4.2);scene.add(hull);
 box(1.1,.12,2.1,boatDark,7.2,.43,4.2,.55);box(.32,.55,.32,boatDark,7.2,.4,5.55,.55);box(.8,.12,.24,deckMat,7.2,.58,4.2,.55);
-// Rods are independent, with distinct guides, line runs and floats. Rod A is the foreground setup.
-const rodMat=new THREE.MeshStandardMaterial({color:'#292c28',roughness:.38,metalness:.28}),lineMat=new THREE.LineBasicMaterial({color:'#c9d3c0',transparent:true,opacity:.8}),floatMat=new THREE.MeshStandardMaterial({color:'#e5a94d',roughness:.4});
-function rod(start,end,side){const curve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(...start),new THREE.Vector3(start[0]+side*.4,start[1]+.9,start[2]-1.6),new THREE.Vector3(...end));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,28,.035,7,false),rodMat);scene.add(mesh);const linePts=[new THREE.Vector3(...end),new THREE.Vector3(end[0]+side*.25,-.01,end[2]-1.8),new THREE.Vector3(end[0]+side*.75,-.01,end[2]-3.4)];const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(linePts),lineMat);scene.add(line);const float=new THREE.Group();const stem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.35,8),new THREE.MeshStandardMaterial({color:'#eee4c8'}));stem.position.y=.18;float.add(stem);const tip=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),floatMat);tip.position.y=.37;float.add(tip);float.position.copy(linePts[2]);scene.add(float);for(let i=0;i<5;i++){const t=i/5;const p=curve.getPoint(t);sphere(.045,rodMat,p.x,p.y,p.z,.7,.7,.7)}return {end:new THREE.Vector3(...end),line,float,side}}
+// Two independent rod rigs. Each line is a sampled, deforming curve from the actual rod tip to its float.
+const rodMat=new THREE.MeshStandardMaterial({color:'#292c28',roughness:.38,metalness:.28});
+const lineMat=new THREE.LineBasicMaterial({color:'#d8e1d1',transparent:true,opacity:.88});
+const floatMat=new THREE.MeshStandardMaterial({color:'#e5a94d',roughness:.4});
+function rod(start,end,side){
+ const curve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(...start),new THREE.Vector3(start[0]+side*.4,start[1]+.9,start[2]-1.6),new THREE.Vector3(...end));
+ const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,28,.035,7,false),rodMat);scene.add(mesh);
+ const lineGeometry=new THREE.BufferGeometry();const linePositions=new Float32Array(25*3);lineGeometry.setAttribute('position',new THREE.BufferAttribute(linePositions,3));lineGeometry.setDrawRange(0,25);
+ const line=new THREE.Line(lineGeometry,lineMat);scene.add(line);
+ const float=new THREE.Group();const stem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.35,8),new THREE.MeshStandardMaterial({color:'#eee4c8'}));stem.position.y=.18;float.add(stem);
+ const tip=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),floatMat);tip.position.y=.37;float.add(tip);scene.add(float);
+ for(let i=0;i<5;i++){const t=i/5,p=curve.getPoint(t);sphere(.045,rodMat,p.x,p.y,p.z,.7,.7,.7)}
+ const rodTip=new THREE.Vector3(...end);
+ const initialTarget=new THREE.Vector3(end[0]+side*.75,.015,end[2]-3.4);
+ return {rodTip,line,linePositions,float,side,target:initialTarget.clone(),castFrom:initialTarget.clone(),castStart:0,casting:false,castDuration:1.05,settled:false};
+}
 const rods=[rod([-8.05,1.25,-.05],[-7.0,1.55,-2.7],1),rod([-7.2,1.22,.1],[-4.9,1.45,-3.3],-1)];
 let activeRod=0;const status=document.querySelector('#status');
 function chooseRod(index){activeRod=index;document.querySelector('#rodA').classList.toggle('active',index===0);document.querySelector('#rodB').classList.toggle('active',index===1);status.textContent=`ROD ${index?'B':'A'} READY · TAP THE WATER TO CAST`}
 document.querySelector('#rodA').addEventListener('click',()=>chooseRod(0));document.querySelector('#rodB').addEventListener('click',()=>chooseRod(1));
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),waterPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hit=new THREE.Vector3();
-renderer.domElement.addEventListener('pointerdown',event=>{const rect=renderer.domElement.getBoundingClientRect();pointer.x=((event.clientX-rect.left)/rect.width)*2-1;pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);if(!raycaster.ray.intersectPlane(waterPlane,hit))return;if(!pointInShore(hit.x,hit.z))return;const r=rods[activeRod],target=new THREE.Vector3(hit.x,.015,hit.z),mid=new THREE.Vector3().addVectors(r.end,target).multiplyScalar(.5);mid.y=.28;const points=[r.end.clone(),mid,target];r.line.geometry.setFromPoints(points);r.float.position.copy(target);status.textContent=`ROD ${activeRod?'B':'A'} CAST · FLOAT PLACED`});
+function updateLine(r,now){
+ const start=r.rodTip,end=r.float.position;
+ const distance=start.distanceTo(end);
+ const elapsed=r.casting?(now-r.castStart)/r.castDuration:1;
+ const u=THREE.MathUtils.clamp(elapsed,0,1);
+ // During flight the line follows a raised casting loop; once the float lands, slack settles into a gravity-driven catenary-like sag.
+ const flightLift=r.casting?Math.sin(Math.PI*u)*Math.min(2.2,distance*.28):0;
+ const slackSag=r.casting?0:Math.min(1.15,.10+distance*.055);
+ for(let i=0;i<25;i++){
+  const t=i/24;
+  const x=THREE.MathUtils.lerp(start.x,end.x,t),z=THREE.MathUtils.lerp(start.z,end.z,t);
+  const baseY=THREE.MathUtils.lerp(start.y,end.y,t);
+  const castArc=flightLift*Math.sin(Math.PI*t);
+  const sag=slackSag*4*t*(1-t);
+  const idx=i*3;r.linePositions[idx]=x;r.linePositions[idx+1]=baseY+castArc-sag;r.linePositions[idx+2]=z;
+ }
+ r.line.geometry.attributes.position.needsUpdate=true;r.line.geometry.computeBoundingSphere();
+}
+renderer.domElement.addEventListener('pointerdown',event=>{
+ const rect=renderer.domElement.getBoundingClientRect();pointer.x=((event.clientX-rect.left)/rect.width)*2-1;pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
+ raycaster.setFromCamera(pointer,camera);if(!raycaster.ray.intersectPlane(waterPlane,hit)||!pointInShore(hit.x,hit.z))return;
+ const r=rods[activeRod],target=new THREE.Vector3(hit.x,.015,hit.z);
+ if(target.distanceTo(r.rodTip)<1.2)return;
+ r.castFrom.copy(r.float.position);r.target.copy(target);r.castStart=performance.now();r.casting=true;r.settled=false;
+ status.textContent=`ROD ${activeRod?'B':'A'} CASTING · LINE IN FLIGHT`;
+});
 // A pair of small ripple rings at float positions gives the lines a visible destination.
 for(const [x,z] of [[-6.25,-3.45],[-4.15,-4.05]])for(let i=0;i<3;i++){const ring=new THREE.Mesh(new THREE.RingGeometry(.22+i*.17,.24+i*.17,40),new THREE.MeshBasicMaterial({color:'#9fc0aa',transparent:true,opacity:.25-i*.05,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(x,.025+i*.002,z);scene.add(ring)}
 // Rounded stones sit along the same sampled shoreline, with varied scale and spacing.
@@ -128,6 +166,6 @@ for(let i=0;i<105;i++){
  const stone=sphere(shoreRand(.07,.16),stoneMats[i%stoneMats.length],p.x+outward.x*offset+tangent.x*along,-.015,p.y+outward.y*offset+tangent.y*along,shoreRand(.8,1.5),.55,shoreRand(.8,1.4));
  stone.rotation.y=shoreRand(0,Math.PI);
 }
-const clock=new THREE.Clock();renderer.setAnimationLoop(()=>{const t=clock.getElapsedTime();if(lakeMat.userData.shader)lakeMat.userData.shader.uniforms.uTime.value=t;lake.material.roughness=.2+.012*Math.sin(t*.4);camera.position.x=Math.sin(t*.09)*.13;camera.lookAt(0,0,0);renderer.render(scene,camera)});
+const clock=new THREE.Clock();renderer.setAnimationLoop(()=>{const t=clock.getElapsedTime(),now=performance.now();if(lakeMat.userData.shader)lakeMat.userData.shader.uniforms.uTime.value=t;lake.material.roughness=.2+.012*Math.sin(t*.4);for(let i=0;i<rods.length;i++){const r=rods[i];if(r.casting){const u=THREE.MathUtils.clamp((now-r.castStart)/r.castDuration,0,1),ease=1-Math.pow(1-u,2);r.float.position.lerpVectors(r.castFrom,r.target,ease);r.float.position.y=.015+Math.sin(Math.PI*u)*Math.min(1.6,r.castFrom.distanceTo(r.target)*.20);if(u>=1){r.casting=false;r.settled=true;r.float.position.copy(r.target);status.textContent=\`ROD ${i?'B':'A'} CAST · FLOAT SETTLED\`;}}updateLine(r,now);}camera.position.x=Math.sin(t*.09)*.13;camera.lookAt(0,0,0);renderer.render(scene,camera)});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.35))});
 </script></body></html>
