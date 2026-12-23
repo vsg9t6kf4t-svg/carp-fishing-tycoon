@@ -49,6 +49,24 @@ fin([[L*.1,-type.depth*.36,0],[L*.34,-type.depth*.5,0],[L*.23,-type.depth*.22,0]
 const tail=new THREE.Group();tail.position.x=-L*.47;group.add(tail);
 const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,-L*.2,type.depth*.27,0,-L*.2,-type.depth*.27,0],3));tg.setIndex([0,1,2]);tg.computeVertexNormals();tail.add(new THREE.Mesh(tg,finMat));
 const pectoralFins=[];for(const side of [-1,1]){const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute([L*.12,-type.depth*.16,side*type.width*.22,L*.02,-type.depth*.36,side*type.width*.62,-L*.04,-type.depth*.2,side*type.width*.2],3));pg.setIndex([0,1,2]);pg.computeVertexNormals();const pf=new THREE.Mesh(pg,finMat);group.add(pf);pectoralFins.push(pf)}
+// Subtle operculum arcs, small mouth and paired pelvic fins give the head and underside clearer anatomy.
+const gillMat=new THREE.MeshStandardMaterial({color:new THREE.Color(type.color).multiplyScalar(.48),roughness:.72});
+for(const side of [-1,1]){
+ const gillPoints=[
+  new THREE.Vector3(L*.285,type.depth*.19,side*type.width*.205),
+  new THREE.Vector3(L*.265,type.depth*.08,side*type.width*.245),
+  new THREE.Vector3(L*.255,-type.depth*.08,side*type.width*.245),
+  new THREE.Vector3(L*.285,-type.depth*.20,side*type.width*.19)
+ ];
+ const gillCurve=new THREE.CatmullRomCurve3(gillPoints);
+ const gill=new THREE.Mesh(new THREE.TubeGeometry(gillCurve,12,.012,5,false),gillMat);group.add(gill);
+}
+const mouth=new THREE.Mesh(new THREE.SphereGeometry(.055,10,7),new THREE.MeshStandardMaterial({color:'#30251c',roughness:.8}));
+mouth.scale.set(1,.55,.85);mouth.position.set(L*.475,-.025,0);group.add(mouth);
+for(const side of [-1,1]){
+ const pelvic=fin([[L*.02,-type.depth*.25,side*type.width*.12],[-L*.07,-type.depth*.43,side*type.width*.2],[-L*.12,-type.depth*.24,side*type.width*.12]]);
+ pelvic.material=finMat;
+}
 const eyeMat=new THREE.MeshStandardMaterial({color:'#080b08',roughness:.12,metalness:.1});
 for(const side of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.045,10,8),eyeMat);eye.position.set(L*.39,type.depth*.06,side*type.width*.19);group.add(eye)}
 if(type.name==='Catfish'){for(const side of [-1,1]){const barb=new THREE.Mesh(new THREE.CylinderGeometry(.009,.018,.55,5),finMat);barb.position.set(L*.49,-.04,side*.08);barb.rotation.z=-1.15;group.add(barb)}}
