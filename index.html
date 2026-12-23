@@ -763,7 +763,7 @@ load();$('#stockRegion').value=region;syncFromOps();render();updateStockPreview(
 })();</script><script id="lakeTerrainPreset125">(()=>{'use strict';
  const apply=document.getElementById('applyLakeLayout');if(!apply||!window.CFTApplyLakeLayout)return;
  const status=document.getElementById('lakeLayoutStatus');let chosen='woodland';
- const labels={parkland:'Parkland horseshoe',woodland:'Woodland ribbon',quarry:'Old quarry bowl',twin:'Twin basins'};
+ const labels={parkland:'Parkland horseshoe',woodland:'Woodland ribbon',quarry:'Old quarry bowl',twin:'Twin basins','day-ticket':'Day-ticket venue'};
  document.querySelectorAll('[data-lake-style]').forEach(b=>b.addEventListener('click',()=>{chosen=b.dataset.lakeStyle;status.textContent=labels[chosen]+' selected. Preview only; construction unchanged.';}));
  apply.addEventListener('click',()=>{
   const label=labels[chosen]||labels.woodland;
