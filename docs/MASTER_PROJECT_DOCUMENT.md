@@ -1204,3 +1204,44 @@ The player may eventually reshape or develop a lake through management/building 
 ### Status
 
 **Agreed product-quality requirement.** The current pre-designed lake set has not yet been independently audited against these criteria. This entry records the standard; it does not claim the existing lakes already pass.
+
+
+---
+
+## Competitor lake catalogue and content strategy — 23 December 2026
+
+### Market observation
+
+The user reports that the competing Carp Tycoon app offers approximately **50 lakes**. Treat this as a user-supplied competitor observation, not an independently verified current store count. It indicates a meaningful breadth/content advantage and potentially substantial progression and replayability.
+
+### Decision: quality-first catalogue, designed for later scale
+
+Do not attempt to match 50 lakes immediately. The project is not currently in a position to produce and validate that volume to the agreed lake-quality standard. Rushing to match the count risks multiplying repetitive or weak environments.
+
+The initial target remains three genuinely distinct starting fisheries:
+1. **Match Lake** — competition-oriented layout, fair swim spacing, suitable access, varied productive features and match operations.
+2. **Specimen Lake** — lower swim density, secluded areas, distinctive underwater structure, carefully managed stock and specimen-fish development.
+3. **Day-Ticket Lake** — accessible and welcoming venue, varied fishing areas, balanced facilities, customer experience and sustainable regular income.
+
+These are design identities, not cosmetic skins. Each must have its own original shoreline, scale, depth profile, lake-bed composition, habitat, swim/access plan, stocking profile and management challenges.
+
+### Expansion strategy
+
+- Build and validate the three starting lakes first.
+- Establish a repeatable lake-design dossier and production pipeline covering aerial layout, bathymetry, lake-bed materials, habitat, swims/access, stock assumptions, management implications and visual/mobile acceptance.
+- Use that pipeline to add unlockable lakes with genuinely different geography and operational challenges.
+- Expand progressively. A larger long-term catalogue is desirable, but no fixed 50-lake launch commitment is made.
+- Reusable technical systems and art assets are acceptable; repeating the same lake layout with superficial changes is not.
+
+### Competitive positioning
+
+The competitor's reported 50-lake catalogue is a content-volume benchmark. It is not evidence that our game must launch with 50 lakes, nor that three lakes alone will be sufficient for long-term retention. Our initial quality advantage is a hypothesis to test, not a proven market advantage.
+
+### Next execution
+
+1. Build reference dossiers from real match, specimen and day-ticket fisheries, separating documented facts from design estimates.
+2. Write the three original lake briefs and establish their distinct physical and operational identities.
+3. Audit the current four schematic terrain presets and three named new-game waters against those briefs; do not assume the current presets are finished authored lakes.
+4. Prototype and review the Day-Ticket Lake to establish the production and acceptance process, then apply the same standard independently to the other two.
+
+**Status:** agreed content strategy. The approximate 50-lake competitor count is user-reported; no claim is made that the current project has completed or validated its three target lakes.
