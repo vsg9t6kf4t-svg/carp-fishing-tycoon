@@ -1646,3 +1646,35 @@ No merge, deployment, publication or spending occurred. PR #2 remains draft.
 - The feature continues to use the existing per-lake island coordinates, scale and rotation; no save-schema migration was required.
 - This is implementation only. Exact-head CI and new visual evidence have not yet been returned for this commit, so it is not marked validated or screenshot-ready. Do not reuse screenshots from earlier commits as evidence for this visual pass.
 - Next: obtain fresh CI and screenshot evidence from this exact commit, inspect the actual phone/tablet captures, then add island-specific undo/redo and lake-switch coverage if not already covered by the existing suite.
+
+## Island / shoreline clipping consistency — 23 December 2026
+
+### Problem found
+
+- The finished-lake renderer had begun treating islands as holes in the lake bed, but the construction editor's lake-bed layer still clipped only to the outer shoreline.
+- Lake-bed painting also checked only the outer lake boundary. This meant material could be painted and saved underneath an island even where the finished renderer later hid it.
+- The regression test incorrectly required the depth and material clip paths to equal the shoreline path byte-for-byte. That assumption became invalid once island cut-outs were correctly represented as additional subpaths.
+
+### Root cause
+
+- The lake-bed editor's clip path and paint hit-test had not been updated when island geometry was added to the construction state.
+- The test was checking for an exact single-path match instead of checking that each compound clip retained the canonical shoreline and also excluded each valid island.
+
+### Changes made
+
+- Lake-bed editor clipping now appends a cut-out subpath for each valid saved island and uses the even-odd clip rule.
+- Lake-bed painting now checks the rotated island footprint before accepting a cell, preventing new material from being painted inside an island.
+- The regression assertion now checks that both depth and lake-bed clips begin with the current canonical shoreline and contain the required island cut-outs, while retaining the exact shoreline-outline equality check.
+
+### Verification status
+
+- Source and regression-test changes committed on the working branch:
+  - `eb5c5830f820bd3be325b25bd137cdbfbb816857` — editor clipping and paint exclusion.
+  - `564382d14ddc34a66f8a910f5049fa9cbe173ac5` — compound-clip regression assertions.
+- **Not yet verified by CI.** The next required gate is a fresh exact-head run of both Playtest smoke tests and Playtest validation. Do not mark this issue resolved until both pass.
+- Chromium desktop/tablet/iPhone-sized checks are automated viewport profiles, not physical Safari acceptance.
+
+### Next action
+
+- Run both workflows on the latest branch head. If the assertions fail, inspect the exact clip geometry and correct the implementation/test rather than weakening the checks.
+- Once they pass, move on from this foundational clipping issue; defer further island art polish unless the actual visual evidence shows a blocking defect.
