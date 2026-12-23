@@ -1270,3 +1270,47 @@ If the project demonstrates that it can consistently design, build and validate 
 Do not lock the release catalogue at three. After the three-lake proof, make an evidence-based pre-release expansion plan, choosing a realistic number and variety of additional lakes based on production capacity, quality and available time. No fixed release count is approved yet.
 
 **Status:** agreed release strategy. Three is the initial quality proof; catalogue expansion is expected to be considered and pursued before release if that proof succeeds.
+
+
+---
+
+## Starter lake reference research — 23 December 2026
+
+### Evidence standard
+
+The following are real-world reference points, not templates to copy. Published venue facts are separated from our proposed game-design interpretation. Public venue pages do not provide complete surveyed bathymetry for every lake; where a reliable depth map is unavailable, the game's depth plan must be labelled an original design estimate rather than presented as a real-world fact.
+
+### 1. Match Lake — Willows Match Lake (Albans Lakes)
+
+**Published reference facts:** Drennan's fishery profile describes the Match Lake as approximately 6 acres, with depths of 3–20ft, around 40 swims, margins, bars, plateaus and shelves, and more than 8,000 carp in the 2–6lb range plus a good head of silverfish. Source: https://www.drennantackle.com/fisheries/willows-lakes/ . This is a secondary fishery profile and should be treated as a reference snapshot, not a current stock audit.
+
+**Design interpretation for our original Match Lake:** Build a competition venue where peg fairness, swim spacing, access and repeatable match operations matter. Use a mix of open water, shelves, bars and margin features, but avoid making every peg equally productive by flattening the lake into a uniform bowl. Match pressure should create operational trade-offs: higher activity and stock density increase oxygen demand, feeding pressure and maintenance requirements. A clear, safe route around the water and sensible match-day capacity are gameplay features, not decoration.
+
+**Not established by the source:** exact contour positions, detailed substrate map, current fish count and seasonal oxygen profile. These must be authored as game design, not claimed as real Willows survey data.
+
+### 2. Specimen Lake — ADH Fisheries Specimen Lake
+
+**Published reference facts:** The official venue page describes a mature 3-acre lake with three bays, five islands, two gravel bars, a clay bed with imported gravel features, weed, eight swims and depths from 4–10ft. It also describes a history of changing the swim count and modifying the lake over time. Source: https://www.adhfisheries.uk/specimen-lake/ .
+
+**Design interpretation for our original Specimen Lake:** Prioritise low swim density, secluded banks, meaningful underwater features and a carefully managed stock profile. Islands and bays should create distinct habitat and access conditions rather than simply decorate the water. A clay-dominant bed interrupted by selected gravel bars gives the player a clear substrate-management and habitat story. Stocking and growth should reward patience and disciplined biomass/welfare management.
+
+**Not established by the source:** a full bathymetric survey, exact gravel-bar coordinates, detailed silt thickness or weed coverage. Our lake map must be original and any depth contours beyond the published 4–10ft range are design choices.
+
+### 3. Day-Ticket Lake — St Johns Lake, Linear Fisheries
+
+**Published reference facts:** Linear Fisheries describes St Johns as an 18-acre gravel pit and a long-established day-ticket water. Its published page emphasises a substantial carp stock and a strong reputation as a destination water. Source: https://www.linear-fisheries.co.uk/index.cfm?fuseaction=waters.waterinfo&watername=St+Johns+Lake . Linear's day-ticket information also describes a wider venue operation with bailiff patrols and shared facilities serving several waters: https://www.linear-fisheries.co.uk/index.cfm?fuseaction=main.dayticketwaters .
+
+**Design interpretation for our original Day-Ticket Lake:** Make this the most accessible and commercially balanced starter venue. It should feel larger and more open than the specimen water, with varied but legible fishing areas, dependable customer access, practical facilities and a sustainable booking/ticket loop. Its management challenge is balancing customer volume, venue upkeep, stock health and reputation—not simply maximising the number of swims.
+
+**Not established by the sources reviewed:** a complete St Johns depth map, exact lake-bed material distribution or verified current swim layout. Do not copy or invent these details; create an original depth/substrate plan and label it as our design.
+
+### Initial design guardrails
+
+- These references inform design principles; all three in-game lakes must have original shorelines, contours, substrate layouts, habitat and swim positions.
+- Do not infer exact bathymetry from acreage, photographs or marketing descriptions.
+- Treat published figures as dated snapshots and re-check before using them as hard balance inputs.
+- The aerial silhouette and underwater map must each communicate the lake's identity without relying on labels.
+- Management consequences must be designed alongside the physical lake: stocking capacity, oxygen demand, maintenance, access, customer capacity and revenue model.
+- A reference dossier is research input, not a substitute for a complete authored lake blueprint or in-game validation.
+
+**Research status:** Initial three-reference pass completed. Next production step is to audit the current starter-water implementation against these requirements and produce the first complete original lake blueprint before building further catalogue content.
