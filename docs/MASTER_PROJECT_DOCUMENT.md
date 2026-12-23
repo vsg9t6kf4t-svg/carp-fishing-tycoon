@@ -1527,3 +1527,29 @@ No merge, deployment, publication or spending occurred.
 4. Proceed to the authored Day-Ticket Lake blueprint only after these spatial and persistence checks pass.
 
 No merge, deployment, publication or spending occurred.
+
+## Spatial-grid completion and legacy isolation — 23 December 2026
+
+### Implemented and validated
+
+- Canonical depth and lake-bed material maps now both use an 80 × 64 grid over the same 1000 × 810 world area.
+- Legacy 40 × 32 lake-bed saves expand each old cell into the corresponding 2 × 2 canonical cells, preserving material identity.
+- Finished-lake material rendering and Operations coverage/foraging calculations use the canonical grid; Operations also safely resamples valid legacy maps.
+- Legacy material fallback is now restricted to the primary legacy lake (the original Willow Meadow or new-game water). Selecting a newly created lake no longer seeds its per-lake material key from the shared legacy key.
+- Bank-access data intentionally remains on its separate 40 × 32 grid.
+- Existing browser smoke coverage checks legacy material migration, per-lake material isolation and restoration, editor painting/undo/redo, finished-scene rendering and ecology calculations.
+
+### Exact-head CI evidence
+
+- Final source/test head: `0cb945dcaabafd859456a44ac9d23f8e6453ebe8`.
+- Playtest smoke run `51301636505`: **success** (desktop, tablet and iPhone-sized Chromium profiles; isolated playtest build and visual evidence packaged).
+- Playtest validation run `51301636623`: **success** (HTML/inline JavaScript validation and desktop, tablet and iPhone-sized Chromium layout tests).
+- These are automated Chromium device-profile checks, not physical iPhone/iPad Safari acceptance. Physical Safari and visual review on the actual device remain outstanding.
+
+### Next work
+
+1. Author the Day-Ticket Lake as a distinct fishery dossier: original shoreline, spatial scale, bathymetry, substrate, habitat, swims/access, facilities, stock profile and operating/economic challenge.
+2. Keep surveyed facts from real venues separate from original design estimates; do not imply that our proposed contours or stock are real-world survey data.
+3. Implement the authored lake through the existing construction/data pipeline, then validate visual quality and management consequences before using it as the template for the Match and Specimen waters.
+
+No merge, deployment, publication or spending occurred. PR #2 remains draft.
