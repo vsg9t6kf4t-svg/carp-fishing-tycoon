@@ -17,16 +17,24 @@ scene.add(new THREE.HemisphereLight('#b9d9d0','#17342c',2.0));const sun=new THRE
 const water=new THREE.Mesh(new THREE.PlaneGeometry(60,60,1,1),new THREE.MeshStandardMaterial({color:'#174e49',roughness:.22,metalness:.18,transparent:true,opacity:.84}));water.rotation.x=-Math.PI/2;water.position.y=-1.8;scene.add(water);
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshStandardMaterial({color:'#304a35',roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-3.2;scene.add(floor);
 for(let i=0;i<22;i++){const weed=new THREE.Group();const x=(Math.random()-.5)*22,z=(Math.random()-.5)*18;for(let j=0;j<4;j++){const m=new THREE.Mesh(new THREE.ConeGeometry(.07,1.1+Math.random()*.8,5),new THREE.MeshStandardMaterial({color:j%2?'#567746':'#82904d',roughness:1}));m.position.set((Math.random()-.5)*.35,-2.7+(m.geometry.parameters.height/2), (Math.random()-.5)*.35);m.rotation.z=(Math.random()-.5)*.35;weed.add(m)}weed.position.set(x,0,z);scene.add(weed)}
+// Species-specific longitudinal body profiles: depth, shoulder, head taper and caudal peduncle are not shared.
+function bodyProfile(u,type){
+ const taper=Math.pow(Math.max(0,Math.sin(Math.PI*u)),type.bodyExponent??.68);
+ const shoulder=1-(type.shoulder??.38)*Math.pow((u-.38)/.62,2);
+ const head=1-(type.headTaper??.18)*Math.pow(Math.max(0,1-u)*1.7,2);
+ const peduncle=1-(type.peduncle??.24)*Math.pow(Math.max(0,(.5-u)*2),5);
+ return taper*Math.max(.2,shoulder)*Math.max(.3,head)*Math.max(.35,peduncle);
+}
 // Longitudinal rings create a deformable fish body. Vertex shader applies a travelling tail wave.
 const fishTypes=[
-{name:'Mirror carp',len:2.15,depth:.68,width:.48,color:'#a98245',speed:.72,tail:.31,bodyWave:1.0,tailBeat:1.0,turnRate:2.0,school:0.35},
-{name:'Common carp',len:2.25,depth:.62,width:.46,color:'#b18b4c',speed:.78,tail:.3,bodyWave:.92,tailBeat:1.05,turnRate:1.8,school:0.42},
+{name:'Mirror carp',len:2.15,depth:.72,width:.54,bodyExponent:.62,shoulder:.48,headTaper:.13,peduncle:.30,finScale:1.2,tailFork:.42,color:'#a98245',speed:.72,tail:.31,bodyWave:1.0,tailBeat:1.0,turnRate:2.0,school:0.35},
+{name:'Common carp',len:2.25,depth:.68,width:.52,bodyExponent:.65,shoulder:.44,headTaper:.10,peduncle:.28,finScale:1.16,tailFork:.38,color:'#b18b4c',speed:.78,tail:.3,bodyWave:.92,tailBeat:1.05,turnRate:1.8,school:0.42},
 {name:'Tench',len:1.75,depth:.58,width:.43,color:'#697442',speed:.48,tail:.2,bodyWave:.72,tailBeat:.78,turnRate:1.25,school:0.18},
-{name:'Pike',len:2.8,depth:.34,width:.3,color:'#68784d',speed:1.15,tail:.42,bodyWave:.55,tailBeat:1.35,turnRate:1.1,school:.04},
-{name:'Perch',len:1.45,depth:.48,width:.35,color:'#a97837',speed:.92,tail:.27,bodyWave:1.15,tailBeat:1.25,turnRate:2.8,school:.82},
-{name:'Bream',len:1.8,depth:.82,width:.48,color:'#9c8c68',speed:.56,tail:.2,bodyWave:.78,tailBeat:.82,turnRate:1.45,school:.72},
-{name:'Roach',len:1.5,depth:.42,width:.32,color:'#9b9d8a',speed:.85,tail:.25,bodyWave:1.12,tailBeat:1.18,turnRate:2.5,school:.88},
-{name:'Catfish',len:2.65,depth:.48,width:.42,color:'#66695b',speed:.43,tail:.18,bodyWave:1.35,tailBeat:.7,turnRate:.85,school:.02}
+{name:'Pike',len:2.8,depth:.34,width:.3,bodyExponent:1.05,shoulder:.16,headTaper:.72,peduncle:.42,finScale:1.25,tailFork:.62,color:'#68784d',speed:1.15,tail:.42,bodyWave:.55,tailBeat:1.35,turnRate:1.1,school:.04},
+{name:'Perch',len:1.45,depth:.58,width:.39,bodyExponent:.48,shoulder:.22,headTaper:.28,peduncle:.30,finScale:1.38,tailFork:.48,color:'#a97837',speed:.92,tail:.27,bodyWave:1.15,tailBeat:1.25,turnRate:2.8,school:.82},
+{name:'Bream',len:1.8,depth:.91,width:.43,bodyExponent:.42,shoulder:.12,headTaper:.34,peduncle:.44,finScale:1.12,tailFork:.52,color:'#9c8c68',speed:.56,tail:.2,bodyWave:.78,tailBeat:.82,turnRate:1.45,school:.72},
+{name:'Roach',len:1.5,depth:.47,width:.35,bodyExponent:.55,shoulder:.25,headTaper:.30,peduncle:.36,finScale:1.12,tailFork:.40,color:'#9b9d8a',speed:.85,tail:.25,bodyWave:1.12,tailBeat:1.18,turnRate:2.5,school:.88},
+{name:'Catfish',len:2.65,depth:.53,width:.48,bodyExponent:.70,shoulder:.58,headTaper:.04,peduncle:.52,finScale:1.28,tailFork:.12,color:'#66695b',speed:.43,tail:.18,bodyWave:1.35,tailBeat:.7,turnRate:.85,school:.02}
 ];
 const fishActors=[];
 const baitPoint=new THREE.Vector3(1.8,-2.05,-1.4);
@@ -52,7 +60,7 @@ const behaviourNames=['cruise','investigate','feed','spook','recover'];
 
 function makeFish(type,index){
 const group=new THREE.Group();const L=type.len, rings=30, sides=16, positions=[],uv=[],indices=[];
-for(let i=0;i<=rings;i++){const u=i/rings,x=(u-.5)*L;const taper=Math.pow(Math.sin(Math.PI*u),.68);const shoulder=0.62+0.38*Math.sin(Math.PI*u);const headMass=0.88+0.24*u;const peduncle=1-0.24*Math.pow(1-u,5);const profile=taper*shoulder*headMass*peduncle;for(let j=0;j<=sides;j++){const a=j/sides*Math.PI*2;positions.push(x,Math.cos(a)*type.depth*.5*profile,Math.sin(a)*type.width*.5*profile);uv.push(u,j/sides)}}
+for(let i=0;i<=rings;i++){const u=i/rings,x=(u-.5)*L;const profile=bodyProfile(u,type);for(let j=0;j<=sides;j++){const a=j/sides*Math.PI*2;positions.push(x,Math.cos(a)*type.depth*.5*profile,Math.sin(a)*type.width*.5*profile);uv.push(u,j/sides)}}
 for(let i=0;i<rings;i++)for(let j=0;j<sides;j++){const a=i*(sides+1)+j,b=a+sides+1;indices.push(a,b,a+1,b,b+1,a+1)}
 const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();
 const mat=new THREE.MeshStandardMaterial({color:type.color,roughness:.39,metalness:.12,side:THREE.DoubleSide});
@@ -88,17 +96,17 @@ function fin(points,material=finMat){
  const m=new THREE.Mesh(g,material);group.add(m);return m
 }
  // Dorsal and anal fins sit on the body centreline, with their roots embedded slightly into the body surface.
- fin([[-L*.27,type.depth*.16,0],[-L*.38,type.depth*.52,0],[-L*.12,type.depth*.24,0]]);
+ fin([[-L*.27,type.depth*.16,0],[-L*.38,type.depth*.52*type.finScale,0],[-L*.12,type.depth*.24,0]]);
  fin([[-L*.24,-type.depth*.17,0],[-L*.34,-type.depth*.43,0],[-L*.02,-type.depth*.25,0]]);
  // Tail fork is built in the fish's vertical plane and begins inside the caudal peduncle.
  const tail=new THREE.Group();tail.name='tail-fin-group';tail.position.x=-L*.465;group.add(tail);
- const upperTail=fin([[0,0,0],[-L*.235,type.depth*.35,0],[-L*.16,type.depth*.055,0]]);group.remove(upperTail);tail.add(upperTail);upperTail.position.x+=L*.465;const lowerTail=fin([[0,0,0],[-L*.16,-type.depth*.055,0],[-L*.235,-type.depth*.35,0]]);group.remove(lowerTail);tail.add(lowerTail);lowerTail.position.x+=L*.465;
+ const upperTail=fin([[0,0,0],[-L*.235,type.depth*.35*type.finScale,0],[-L*.16,type.depth*.055,0]]);group.remove(upperTail);tail.add(upperTail);upperTail.position.x+=L*.465;const lowerTail=fin([[0,0,0],[-L*.16,-type.depth*.055,0],[-L*.235*type.tailFork,-type.depth*.35*type.finScale,0]]);group.remove(lowerTail);tail.add(lowerTail);lowerTail.position.x+=L*.465;
  const pectoralFins=[];for(const side of [-1,1]){const pf=fin([[L*.17,-type.depth*.015,side*type.width*.43],[L*.015,-type.depth*.36,side*type.width*.92],[-L*.07,-type.depth*.18,side*type.width*.72]]);pf.name='pectoral-fin';pf.material=finMat;pectoralFins.push(pf)}
 // A fine lateral line gives the body a recognisable carp-like flank and helps break up the smooth procedural silhouette.
 const lateralMat=new THREE.MeshStandardMaterial({color:new THREE.Color(type.color).multiplyScalar(1.24),roughness:.62,transparent:true,opacity:.48});
 for(const side of [-1,1]){
  const linePoints=[];
- for(let k=0;k<=18;k++){const u=.12+k/18*.75;const x=(u-.5)*L;const profile=Math.pow(Math.sin(Math.PI*u),.68)*(0.62+0.38*Math.sin(Math.PI*u))*(0.88+0.24*u)*(1-0.24*Math.pow(1-u,5));linePoints.push(new THREE.Vector3(x,type.depth*.025,side*(type.width*.5*profile+.008)))}
+ for(let k=0;k<=18;k++){const u=.12+k/18*.75;const x=(u-.5)*L;const profile=bodyProfile(u,type);linePoints.push(new THREE.Vector3(x,type.depth*.025,side*(type.width*.5*profile+.008)))}
  const lineCurve=new THREE.CatmullRomCurve3(linePoints);
  group.add(new THREE.Mesh(new THREE.TubeGeometry(lineCurve,30,.009,4,false),lateralMat));
 }
@@ -107,7 +115,7 @@ const gillMat=new THREE.MeshStandardMaterial({color:new THREE.Color(type.color).
 for(const side of [-1,1]){
  const gillPoints=[];
  const gx=L*.255,u=gx/L+.5;
- const profile=Math.pow(Math.sin(Math.PI*u),.68)*(0.62+0.38*Math.sin(Math.PI*u))*(0.88+0.24*u)*(1-0.24*Math.pow(1-u,5));
+ const profile=bodyProfile(u,type);
  for(let k=0;k<=12;k++){
   const a=.58+(k/12)*1.92;
   gillPoints.push(new THREE.Vector3(gx+Math.sin((k/12)*Math.PI)*L*.018,Math.cos(a)*type.depth*.5*profile,side*(Math.sin(a)*type.width*.5*profile+.009)));
@@ -130,7 +138,7 @@ const irisMat=new THREE.MeshStandardMaterial({color:'#c49a55',roughness:.28,meta
 const eyeMat=new THREE.MeshStandardMaterial({color:'#090b09',roughness:.12,metalness:.12});
 for(const side of [-1,1]){
  const eyeX=L*.365,u=eyeX/L+.5;
- const profile=Math.pow(Math.sin(Math.PI*u),.68)*(0.62+0.38*Math.sin(Math.PI*u))*(0.88+0.24*u)*(1-0.24*Math.pow(1-u,5));
+ const profile=bodyProfile(u,type);
  const eyeZ=side*(type.width*.5*profile+.006),eyeY=type.depth*.075;
  const socket=new THREE.Mesh(new THREE.SphereGeometry(.078,14,10),socketMat);socket.scale.set(1,.82,.45);socket.position.set(eyeX,eyeY,eyeZ);group.add(socket);
  const iris=new THREE.Mesh(new THREE.SphereGeometry(.052,14,10),irisMat);iris.scale.set(1,.9,.5);iris.position.set(eyeX+.008,eyeY,eyeZ+side*.024);group.add(iris);
