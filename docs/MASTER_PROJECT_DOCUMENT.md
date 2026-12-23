@@ -49,6 +49,26 @@ A single lake is the starting point, not the long-term content ceiling. Multi-la
 
 The visual review file in the project Library records Direction C as selected. Concept artwork is a target reference, not proof that the current prototype has production-quality art.
 
+### 3.1 Confirmed visual benchmark — 23 December 2026
+
+The user has explicitly approved the first two generated lake-construction concepts and the subsequent realistic aerial fishery/editor concept as the intended visual target. This is a firmer production benchmark than the earlier broad Direction C description.
+
+The target is a **realistic, richly detailed aerial lake environment presented inside a restrained construction-game interface**. The lake and its surroundings must dominate the screen; the UI should be functional, dark green and visually quiet. Do not make the environment feel like a conventional cartoon tycoon game or a flat map editor.
+
+Required visual qualities:
+- A natural, irregular lake with believable banks, clear water, depth variation and layered underwater contours.
+- A genuine island/landmass integrated into the water geometry, with trees and marginal vegetation; it must create shallow margins and affect the water/depth boundary.
+- Underwater features visibly legible in the aerial view: gravel bars, silt/clay areas, weed beds and deeper channels/pockets. These must correspond to editable, saved spatial data rather than decorative texture alone.
+- Detailed British countryside surroundings, mature trees, shrubs, reeds, paths and believable fishery facilities.
+- Individually readable wooden swims/pegs, positioned naturally around the banks.
+- An aerial/isometric presentation with convincing water colour, reflections, shoreline transitions and natural vegetation density.
+- A compact, understated dark-green interface with clear construction layers and a simple status/save area. Avoid crowding the lake with excessive panels, labels or permanent HUD.
+- Realistic-but-stylised artwork that remains readable and performant on iPhone and iPad.
+
+The approved reference is a **quality and composition target**, not a literal instruction to copy every generated label, statistic, dimension, facility or layout. Generated concept details are not verified game data. Any visible feature must ultimately be backed by a working, persistent game system.
+
+Acceptance rule: a feature is not visually complete because a decorative approximation appears in a screenshot. Island geometry, substrate, habitat, swims, paths and facilities must be real editable lake elements and remain correct after save, reload, lake switching and undo/redo where applicable.
+
 ## 4. Core game loop
 
 1. Choose a starting plot.
