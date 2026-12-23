@@ -926,7 +926,7 @@ const server=http.createServer((req,res)=>{
     const bedClip=document.querySelector('#lakeBedClipPath')?.getAttribute('d')||'';
     const islands=window.CFTGetConstructionState?.()?.islands||[];
     const validIslands=islands.filter(o=>o&&[o.x,o.y,o.rx,o.ry].every(Number.isFinite)&&o.rx>=18&&o.ry>=14);
-    const hasIslandHoles=d=>validIslands.length===0||d.slice(shore.length).trim().split(/\\s+M/).length>=validIslands.length;
+    const hasIslandHoles=d=>validIslands.length===0||d.startsWith(shore)&&d.slice(shore.length).trim().split(/\s+M/).length>=validIslands.length;
     return{shore,depthOutline,depthClip,bedClip,islandCount:validIslands.length,depthHasIslandHoles:hasIslandHoles(depthClip),bedHasIslandHoles:hasIslandHoles(bedClip)};
    });
    if(!dependentClipAudit.shore||dependentClipAudit.depthOutline!==dependentClipAudit.shore||!dependentClipAudit.depthClip.startsWith(dependentClipAudit.shore)||!dependentClipAudit.bedClip.startsWith(dependentClipAudit.shore)||!dependentClipAudit.depthHasIslandHoles||!dependentClipAudit.bedHasIslandHoles)failures.push(label+' depth or lake-bed clipping did not follow the edited canonical shoreline and island cut-outs: '+JSON.stringify(dependentClipAudit));
