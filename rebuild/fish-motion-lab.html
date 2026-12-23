@@ -96,11 +96,11 @@ function fin(points,material=finMat){
  const m=new THREE.Mesh(g,material);group.add(m);return m
 }
  // Dorsal and anal fins sit on the body centreline, with their roots embedded slightly into the body surface.
- fin([[-L*.27,type.depth*.16,0],[-L*.38,type.depth*.52*type.finScale,0],[-L*.12,type.depth*.24,0]]);
+ fin([[-L*.27,type.depth*.16,0],[-L*.38,type.depth*.52*(type.finScale??1),0],[-L*.12,type.depth*.24,0]]);
  fin([[-L*.24,-type.depth*.17,0],[-L*.34,-type.depth*.43,0],[-L*.02,-type.depth*.25,0]]);
  // Tail fork is built in the fish's vertical plane and begins inside the caudal peduncle.
  const tail=new THREE.Group();tail.name='tail-fin-group';tail.position.x=-L*.465;group.add(tail);
- const upperTail=fin([[0,0,0],[-L*.235,type.depth*.35*type.finScale,0],[-L*.16,type.depth*.055,0]]);group.remove(upperTail);tail.add(upperTail);upperTail.position.x+=L*.465;const lowerTail=fin([[0,0,0],[-L*.16,-type.depth*.055,0],[-L*.235*type.tailFork,-type.depth*.35*type.finScale,0]]);group.remove(lowerTail);tail.add(lowerTail);lowerTail.position.x+=L*.465;
+ const upperTail=fin([[0,0,0],[-L*.235,type.depth*.35*(type.finScale??1),0],[-L*.16,type.depth*.055,0]]);group.remove(upperTail);tail.add(upperTail);upperTail.position.x+=L*.465;const lowerTail=fin([[0,0,0],[-L*.16,-type.depth*.055,0],[-L*.235*(type.tailFork??.35),-type.depth*.35*(type.finScale??1),0]]);group.remove(lowerTail);tail.add(lowerTail);lowerTail.position.x+=L*.465;
  const pectoralFins=[];for(const side of [-1,1]){const pf=fin([[L*.17,-type.depth*.015,side*type.width*.43],[L*.015,-type.depth*.36,side*type.width*.92],[-L*.07,-type.depth*.18,side*type.width*.72]]);pf.name='pectoral-fin';pf.material=finMat;pectoralFins.push(pf)}
 // A fine lateral line gives the body a recognisable carp-like flank and helps break up the smooth procedural silhouette.
 const lateralMat=new THREE.MeshStandardMaterial({color:new THREE.Color(type.color).multiplyScalar(1.24),roughness:.62,transparent:true,opacity:.48});
