@@ -1016,7 +1016,7 @@ const ns='http://www.w3.org/2000/svg';
 let scene=null;
 const node=(tag,attrs)=>{const el=document.createElementNS(ns,tag);Object.entries(attrs||{}).forEach(([k,v])=>el.setAttribute(k,String(v)));return el};
 function renderScene(){
- const state=window.CFTGetConstructionState?.(),points=state?.vertices||[],depthGrid=state?.depthGrid||[],pegs=state?.pegs||[];
+ const state=window.CFTGetConstructionState?.(),points=state?.vertices||[],depthGrid=state?.depthGrid||[],pegs=state?.pegs||[],islands=Array.isArray(state?.islands)?state.islands:[];
  if(scene){scene.remove();scene=null}
  if(!Array.isArray(points)||points.length<3)return false;
  const d=window.CFTGetShorelinePath?.(points);if(!d)return false;
@@ -1085,7 +1085,7 @@ function renderScene(){
    const raster=node('image',{x:0,y:0,width:1000,height:810,preserveAspectRatio:'none',href:canvas.toDataURL('image/png'),'clip-path':'url(#cftPlayerWaterClip)',opacity:'.92','data-render-layer':'depth-bathymetry'});scene.append(raster);
   }
  }
- scene.append(node('path',{d,fill:'url(#cftPlayerRipples)',stroke:'#e8e3c3','stroke-opacity':'.5','stroke-width':5,'stroke-linejoin':'round'}));
+ scene.append(node('path',{d,fill:'url(#cftPlayerRipples)',stroke:'#e8e3c3','stroke-opacity':'.5','stroke-width':5,'stroke-linejoin':'round'}));const islandLayer=node('g',{'data-render-layer':'planted-islands','aria-label':'Saved planted islands'});islands.forEach((o,index)=>{if(!o||![o.x,o.y,o.rx,o.ry].every(Number.isFinite)||o.rx<18||o.ry<14)return;const island=node('g',{transform:'translate('+o.x+' '+o.y+') rotate('+(Number(o.rotation)||0)+')','data-island-index':index});island.append(node('ellipse',{cx:0,cy:2,rx:o.rx+10,ry:o.ry+8,fill:'#173f49','fill-opacity':'.22'}));island.append(node('ellipse',{cx:0,cy:0,rx:o.rx+5,ry:o.ry+4,fill:'#d0c49a',stroke:'#8f9b76','stroke-width':3}));island.append(node('ellipse',{cx:0,cy:-1,rx:o.rx,ry:o.ry,fill:'url(#cftPlayerLand)',stroke:'#526e4d','stroke-width':2}));islandLayer.append(island)});if(islandLayer.childElementCount)scene.append(islandLayer);
  // Aquatic habitat is part of the player's finished fishery, not editor-only decoration.
  // Keep these light vector details above the water and bank edge while preserving the saved coordinates.
  const aquaticHabitat=node('g',{'data-render-layer':'aquatic-habitat','aria-label':'Saved aquatic habitat'});
