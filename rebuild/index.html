@@ -17,8 +17,27 @@ const species=[['Mirror carp','#b18b43',36,48],['Common carp','#a8874f',22,38],[
 const fish=Array.from({length:13},(_,i)=>{const kind=i===0?0:i===1?1:[2,3,4,5,6,7][i%6],s=species[kind];const weight=s[2]+Math.random()*(s[3]-s[2]);return {kind,weight,x:.28+Math.random()*.65,y:.18+Math.random()*.72,phase:Math.random()*6.28,speed:.00008+Math.random()*.00012,size:i===0?1.2:.55+Math.random()*.5,dir:Math.random()>.5?1:-1}});
 function resize(){D=Math.min(devicePixelRatio||1,2);W=c.clientWidth;H=c.clientHeight;c.width=W*D;c.height=H*D;ctx.setTransform(D,0,0,D,0,0)}addEventListener('resize',resize);resize();
 function path(points,fill){ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
-function fishShape(f,x,y){let s=(W/900)*f.size*(f.kind===0?1.0:.76),col=species[f.kind][1];ctx.save();ctx.translate(x,y);ctx.scale(f.dir,1);ctx.shadowColor='#07100d';ctx.shadowBlur=8;ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(0,0,25*s,10*s,0,0,Math.PI*2);ctx.fill();path([[-22*s,0],[-38*s,-9*s],[-35*s,0],[-38*s,9*s]],col);ctx.fillStyle='#d7c58a';ctx.globalAlpha=.38;ctx.beginPath();ctx.ellipse(2*s,4*s,17*s,4*s,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle='#101510';ctx.beginPath();ctx.arc(16*s,-2*s,1.7*s,0,7);ctx.fill();if(f.kind===0){ctx.fillStyle='#d9b85c';for(let i=-10;i<12;i+=6)for(let j=-5;j<6;j+=5){ctx.beginPath();ctx.arc(i*s,j*s,1.4*s,0,7);ctx.fill()}}ctx.restore()}
+function fishShape(f,x,y){
+let s=(W/900)*f.size*(f.kind===0?1.0:.76),base=species[f.kind][1];
+ctx.save();ctx.translate(x,y);ctx.scale(f.dir,1);
+ctx.shadowColor='#020907';ctx.shadowBlur=10;
+let body=ctx.createLinearGradient(0,-12*s,0,12*s);body.addColorStop(0,'#d5bd79');body.addColorStop(.25,base);body.addColorStop(.72,'#6e684b');body.addColorStop(1,'#273b31');
+ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(0,0,27*s,11*s,0,0,Math.PI*2);ctx.fill();
+ctx.shadowBlur=0;
+ctx.fillStyle=base;ctx.beginPath();ctx.moveTo(-20*s,-1*s);ctx.quadraticCurveTo(-34*s,-14*s,-39*s,-10*s);ctx.quadraticCurveTo(-35*s,0,-39*s,10*s);ctx.quadraticCurveTo(-28*s,8*s,-20*s,1*s);ctx.fill();
+ctx.fillStyle='#9a8750';ctx.globalAlpha=.72;ctx.beginPath();ctx.moveTo(-5*s,-8*s);ctx.quadraticCurveTo(2*s,-20*s,14*s,-13*s);ctx.lineTo(9*s,-6*s);ctx.fill();
+ctx.globalAlpha=.35;ctx.fillStyle='#e3d4a1';ctx.beginPath();ctx.ellipse(3*s,5*s,18*s,4*s,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+if(f.kind===0||f.kind===1){for(let i=-15;i<18;i+=4.5)for(let j=-6;j<=6;j+=4){let yy=j*s+(Math.abs(i)/18)*2*s;ctx.fillStyle=(i+j)%2?'#e2c779':'#5d573c';ctx.globalAlpha=.65;ctx.beginPath();ctx.ellipse(i*s,yy,1.35*s,1*s,0,0,7);ctx.fill()}ctx.globalAlpha=1}
+ctx.fillStyle='#0b120e';ctx.beginPath();ctx.arc(19*s,-2*s,1.8*s,0,7);ctx.fill();ctx.fillStyle='#fff2c7';ctx.beginPath();ctx.arc(19.5*s,-2.5*s,.55*s,0,7);ctx.fill();
+ctx.strokeStyle='#d5c58d';ctx.globalAlpha=.5;ctx.lineWidth=.7*s;ctx.beginPath();ctx.moveTo(25*s,1*s);ctx.quadraticCurveTo(28*s,3*s,30*s,1*s);ctx.stroke();
+ctx.restore()}
 function draw(){t+=1;ctx.clearRect(0,0,W,H);let g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#183e32');g.addColorStop(.35,'#175044');g.addColorStop(.72,'#0d3932');g.addColorStop(1,'#071f1c');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+
+// Layered underwater light shafts and soft surface caustics.
+ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=.10;
+for(let k=0;k<7;k++){let x=W*(.26+k*.115);ctx.fillStyle='#a6c8a1';ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+W*.035,0);ctx.lineTo(x+W*.12,H);ctx.lineTo(x+W*.055,H);ctx.closePath();ctx.fill()}
+ctx.restore();
+for(let k=0;k<34;k++){let x=(k*97+Math.sin(t*.008+k)*18)%W,y=(k*61+Math.cos(t*.006+k)*13)%H;ctx.strokeStyle='rgba(195,213,166,.08)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x,y,8+((k*7)%20),2,Math.sin(k),0,7);ctx.stroke()}
 for(let i=0;i<18;i++){let x=(i*137%W),y=(i*83%H);ctx.strokeStyle='rgba(210,218,176,.06)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x,y,30+Math.sin(t*.01+i)*10,4,0,0,7);ctx.stroke()}
 ctx.fillStyle='#193d2b';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(W*.19,0);ctx.lineTo(W*.25,H*.22);ctx.lineTo(W*.18,H*.45);ctx.lineTo(W*.12,H*.68);ctx.lineTo(0,H*.6);ctx.fill();
 for(let i=0;i<75;i++){let x=(i*43)% (W*.23),y=(i*79)%(H*.62);ctx.strokeStyle=i%3?'#597a3e':'#a0a35a';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+Math.sin(i)*8,y-12,x+Math.sin(i*2)*13,y-25);ctx.stroke()}
