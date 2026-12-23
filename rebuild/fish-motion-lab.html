@@ -125,6 +125,9 @@ mouth.scale.set(1,.55,1.12);mouth.position.set(L*.485,-.012,0);group.add(mouth);
 for(const side of [-1,1]){
  const pelvic=fin([[L*.015,-type.depth*.25,side*type.width*.28],[-L*.055,-type.depth*.43,side*type.width*.43],[-L*.16,-type.depth*.27,side*type.width*.32]]);
 }
+const socketMat=new THREE.MeshStandardMaterial({color:'#3d3325',roughness:.55});
+const irisMat=new THREE.MeshStandardMaterial({color:'#c49a55',roughness:.28,metalness:.18});
+const eyeMat=new THREE.MeshStandardMaterial({color:'#090b09',roughness:.12,metalness:.12});
 for(const side of [-1,1]){
  const eyeX=L*.365,u=eyeX/L+.5;
  const profile=Math.pow(Math.sin(Math.PI*u),.68)*(0.62+0.38*Math.sin(Math.PI*u))*(0.88+0.24*u)*(1-0.24*Math.pow(1-u,5));
