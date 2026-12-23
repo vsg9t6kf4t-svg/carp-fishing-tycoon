@@ -135,12 +135,8 @@ const server=http.createServer((req,res)=>{
     return{applied,valid:state?.shorelineValid,rows:grid.length,cols:grid[0]?.length||0,painted:grid.flat().filter(v=>v!==null).length};
    });
    if(!depthFixture?.applied?.fit||depthFixture.valid!==true||depthFixture.rows!==64||depthFixture.cols!==80||depthFixture.painted!==0)failures.push(label+' could not prepare clean depth-editor fixture: '+JSON.stringify(depthFixture));
-  const walkTab=page.locator('.nav [data-go="walk"]');
-  if(await walkTab.count()!==1)failures.push(label+' persistent Walk navigation entry is missing');
-  else{
-   if(!await walkTab.isVisible()||await walkTab.isDisabled())failures.push(label+' Walk navigation entry is not visible and usable');
-   if(!((await walkTab.textContent())||'').includes('Walk'))failures.push(label+' Walk navigation entry has no clear player-facing label');
-  }
+   const managementOnlyAudit=await page.evaluate(()=>({walkPane:!!document.querySelector('#walk'),walkNavigation:!!document.querySelector('.nav [data-go="walk"]'),playerFishingApi:!!window.CFTStockFishing,managementApi:!!window.CFTStockOperations}));
+   if(managementOnlyAudit.walkPane||managementOnlyAudit.walkNavigation||managementOnlyAudit.playerFishingApi||!managementOnlyAudit.managementApi)failures.push(label+' management-only build exposes player fishing or is missing operations: '+JSON.stringify(managementOnlyAudit));
   if(await page.locator('.nav [data-go="swims"]').count()!==0)failures.push(label+' obsolete decorative swims tab remains in navigation');
   if(await page.locator('#groundOverlay').count()!==0)failures.push(label+' obsolete artificial flooring overlay is still present');
   // The Build shortcut must be exercised from the Build pane, not while its controls are hidden.
