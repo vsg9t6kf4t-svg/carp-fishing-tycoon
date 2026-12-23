@@ -924,9 +924,12 @@ const server=http.createServer((req,res)=>{
     const depthOutline=document.querySelector('#depthShoreline')?.getAttribute('d')||'';
     const depthClip=document.querySelector('#depthWaterClip path')?.getAttribute('d')||'';
     const bedClip=document.querySelector('#lakeBedClipPath')?.getAttribute('d')||'';
-    return{shore,depthOutline,depthClip,bedClip};
+    const islands=window.CFTGetConstructionState?.()?.islands||[];
+    const validIslands=islands.filter(o=>o&&[o.x,o.y,o.rx,o.ry].every(Number.isFinite)&&o.rx>=18&&o.ry>=14);
+    const hasIslandHoles=d=>validIslands.length===0||d.slice(shore.length).trim().split(/\\s+M/).length>=validIslands.length;
+    return{shore,depthOutline,depthClip,bedClip,islandCount:validIslands.length,depthHasIslandHoles:hasIslandHoles(depthClip),bedHasIslandHoles:hasIslandHoles(bedClip)};
    });
-   if(!dependentClipAudit.shore||dependentClipAudit.depthOutline!==dependentClipAudit.shore||dependentClipAudit.depthClip!==dependentClipAudit.shore||dependentClipAudit.bedClip!==dependentClipAudit.shore)failures.push(label+' depth or lake-bed clipping did not follow the edited canonical shoreline: '+JSON.stringify(dependentClipAudit));
+   if(!dependentClipAudit.shore||dependentClipAudit.depthOutline!==dependentClipAudit.shore||!dependentClipAudit.depthClip.startsWith(dependentClipAudit.shore)||!dependentClipAudit.bedClip.startsWith(dependentClipAudit.shore)||!dependentClipAudit.depthHasIslandHoles||!dependentClipAudit.bedHasIslandHoles)failures.push(label+' depth or lake-bed clipping did not follow the edited canonical shoreline and island cut-outs: '+JSON.stringify(dependentClipAudit));
    const depthAfterShoreEdit=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,d=JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}'),grid=d.depthGrid||[];return{cells:grid.flat().filter(v=>v!==null).length,values:grid.flat().filter(v=>v!==null)}});
    if(depthAfterShoreEdit.cells!==depthBeforeShoreEdit.cells||JSON.stringify(depthAfterShoreEdit.values)!==JSON.stringify(depthBeforeShoreEdit.values))failures.push(label+' shoreline edit changed or discarded player-painted depth values: '+JSON.stringify({before:depthBeforeShoreEdit,after:depthAfterShoreEdit}));
    // Re-audit bank-finish cells against the edited shoreline, not only the original one.
