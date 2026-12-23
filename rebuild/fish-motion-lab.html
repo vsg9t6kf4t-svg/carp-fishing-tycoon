@@ -71,7 +71,7 @@ transformed.z += wave;
 transformed.y += sin(uTime*5.0-position.x*2.6)*uTail*.12*pow(max(0.0,-position.x/ ${(L/2).toFixed(3)}),1.4);`);// Three.js supplies vUv for UV-enabled materials.
 shader.vertexShader='varying vec2 vScaleUv;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvScaleUv=uv;');shader.fragmentShader='varying vec2 vScaleUv;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>\nfloat scaleRow=floor(vScaleUv.y*42.0);float scaleCell=length(fract(vec2(vScaleUv.x*70.0+mod(scaleRow,2.0)*.5,vScaleUv.y*42.0))-.5);float scaleMark=smoothstep(.39,.31,scaleCell);diffuseColor.rgb*=mix(.88,1.08,scaleMark);`);mat.userData.shader=shader};
 const body=new THREE.Mesh(geo,mat);group.add(body);
-const finMat=new THREE.MeshStandardMaterial({color:new THREE.Color(type.color).multiplyScalar(.82),roughness:.58,side:THREE.DoubleSide});
+const finTone=type.name==='Perch'?'#b64b32':type.name==='Roach'?'#a94b37':type.name==='Bream'?'#786b55':type.color;\nconst finMat=new THREE.MeshStandardMaterial({color:finTone,roughness:.58,side:THREE.DoubleSide});
 const rayMat=new THREE.MeshStandardMaterial({color:new THREE.Color(type.color).multiplyScalar(1.18),roughness:.66,transparent:true,opacity:.46});
 function finRays(points,count=6){
  const raysGroup=new THREE.Group();
@@ -107,9 +107,34 @@ function fin(points,material=finMat){
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.setIndex(ids);g.computeVertexNormals();
  const m=new THREE.Mesh(g,material);group.add(m);return m
 }
- // Dorsal and anal fins sit on the body centreline, with their roots embedded slightly into the body surface.
- const dorsalPts=[[-L*.27,type.depth*.16,0],[-L*.38,type.depth*.52*(type.finScale??1),0],[-L*.12,type.depth*.24,0]];fin(dorsalPts);finRays(dorsalPts,type.name==='Perch'?9:6);
- const analPts=[[-L*.24,-type.depth*.17,0],[-L*.34,-type.depth*.43,0],[-L*.02,-type.depth*.25,0]];fin(analPts);finRays(analPts,5);
+ // Species-specific dorsal and anal layouts: perch has two dorsal sections, pike fins sit rearward,
+ // and bream carries a longer anal fin. Root edges are buried into the body to avoid detached-card silhouettes.
+ if(type.name==='Perch'){
+  const spiny=[[-L*.12,type.depth*.31,0],[-L*.20,type.depth*.78,0],[L*.10,type.depth*.34,0]];
+  const soft=[[L*.15,type.depth*.29,0],[L*.055,type.depth*.53,0],[L*.34,type.depth*.19,0]];
+  fin(spiny);finRays(spiny,11);fin(soft);finRays(soft,7);
+ }else{
+  const dorsalStart=type.name==='Pike'?-L*.39:-L*.27;
+  const dorsalEnd=type.name==='Pike'?-L*.23:-L*.12;
+  const dorsalPts=[[dorsalStart,type.depth*.15,0],[dorsalStart-L*(type.name==='Pike'?.07:.11),type.depth*(type.name==='Pike'?.43:.52)*(type.finScale??1),0],[dorsalEnd,type.depth*.22,0]];
+  fin(dorsalPts);finRays(dorsalPts,type.name==='Pike'?5:6);
+ }
+ const analPts=type.name==='Bream'
+  ?[[-L*.30,-type.depth*.20,0],[-L*.40,-type.depth*.52,0],[L*.18,-type.depth*.27,0]]
+  :[[-L*.24,-type.depth*.17,0],[-L*.34,-type.depth*.43,0],[-L*.02,-type.depth*.25,0]];
+ fin(analPts);finRays(analPts,type.name==='Bream'?9:5);
+ // Perch bars are curved flank markings that follow the compressed body surface.
+ if(type.name==='Perch'){
+  const barMat=new THREE.MeshStandardMaterial({color:'#403b27',roughness:.8,transparent:true,opacity:.68});
+  for(const side of [-1,1])for(let n=0;n<6;n++){
+   const u=.25+n*.085,barPoints=[];
+   for(let k=0;k<=8;k++){
+    const v=k/8,uu=u+(v-.5)*.018,profile=bodyProfile(uu,type),angle=.62+v*1.92;
+    barPoints.push(new THREE.Vector3((uu-.5)*L,Math.cos(angle)*type.depth*.5*profile,side*(Math.sin(angle)*type.width*.5*profile+.012)));
+   }
+   group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(barPoints),12,.018,4,false),barMat));
+  }
+ }
  // Tail fork is built in the fish's vertical plane and begins inside the caudal peduncle.
  const tail=new THREE.Group();tail.name='tail-fin-group';tail.position.x=-L*.465;group.add(tail);
  const upperPts=[[0,0,0],[-L*.235,type.depth*.35*(type.finScale??1),0],[-L*.16,type.depth*.055,0]];const upperTail=fin(upperPts);group.remove(upperTail);tail.add(upperTail);upperTail.position.x+=L*.465;const upperRays=finRays(upperPts,7);group.remove(upperRays);tail.add(upperRays);upperRays.position.x+=L*.465;const lowerPts=[[0,0,0],[-L*.16,-type.depth*.055,0],[-L*.235*(type.tailFork??.35),-type.depth*.35*(type.finScale??1),0]];const lowerTail=fin(lowerPts);group.remove(lowerTail);tail.add(lowerTail);lowerTail.position.x+=L*.465;const lowerRays=finRays(lowerPts,7);group.remove(lowerRays);tail.add(lowerRays);lowerRays.position.x+=L*.465;
