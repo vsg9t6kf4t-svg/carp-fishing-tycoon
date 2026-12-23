@@ -20,13 +20,14 @@ lakeMat.onBeforeCompile=(shader)=>{
  shader.vertexShader=shader.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvLakeWorld=(modelMatrix*vec4(transformed,1.0)).xyz;');
  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vLakeWorld;\nuniform float uTime;');
  shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
- float rippleA=sin(vLakeWorld.x*2.7+vLakeWorld.z*1.4+uTime*0.42);
- float rippleB=sin(vLakeWorld.z*3.8-vLakeWorld.x*1.1-uTime*0.31);
- float fineRipple=sin(vLakeWorld.x*8.0+vLakeWorld.z*6.0+uTime*0.7);
- float rippleMask=smoothstep(0.18,0.9,abs(rippleA*rippleB));
- diffuseColor.rgb*=0.91+0.055*rippleA+0.035*rippleB;
- diffuseColor.rgb+=vec3(0.075,0.105,0.083)*rippleMask*0.42;
- diffuseColor.rgb+=vec3(0.035,0.05,0.04)*fineRipple*0.08;`);
+ float swellA=sin(vLakeWorld.x*0.72+vLakeWorld.z*0.31+uTime*0.22);
+ float swellB=sin(vLakeWorld.z*0.48-vLakeWorld.x*0.37-uTime*0.16);
+ float crossWave=sin(vLakeWorld.x*1.55-vLakeWorld.z*0.92+uTime*0.31);
+ float longWave=0.5+0.5*sin(vLakeWorld.x*0.34+vLakeWorld.z*0.19+uTime*0.12);
+ float softGlint=smoothstep(0.78,0.98,0.5+0.5*sin(vLakeWorld.x*2.1+vLakeWorld.z*1.4+uTime*0.28));
+ diffuseColor.rgb*=0.975+0.018*swellA+0.014*swellB+0.009*crossWave;
+ diffuseColor.rgb+=vec3(0.018,0.035,0.028)*longWave;
+ diffuseColor.rgb+=vec3(0.10,0.13,0.10)*softGlint*0.10;`);
  shader.uniforms.uTime={value:0};
  lakeMat.userData.shader=shader;
 };
