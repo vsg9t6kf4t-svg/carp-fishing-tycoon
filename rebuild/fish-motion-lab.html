@@ -52,7 +52,7 @@ const behaviourNames=['cruise','investigate','feed','spook','recover'];
 
 function makeFish(type,index){
 const group=new THREE.Group();const L=type.len, rings=30, sides=16, positions=[],uv=[],indices=[];
-for(let i=0;i<=rings;i++){const u=i/rings,x=(u-.5)*L;const profile=Math.pow(Math.sin(Math.PI*u),.72)*(0.68+.32*Math.sin(Math.PI*u));for(let j=0;j<=sides;j++){const a=j/sides*Math.PI*2;positions.push(x,Math.cos(a)*type.depth*.5*profile,Math.sin(a)*type.width*.5*profile);uv.push(u,j/sides)}}
+for(let i=0;i<=rings;i++){const u=i/rings,x=(u-.5)*L;const taper=Math.pow(Math.sin(Math.PI*u),.68);const shoulder=0.62+0.38*Math.sin(Math.PI*u);const headMass=0.88+0.24*u;const peduncle=1-0.24*Math.pow(1-u,5);const profile=taper*shoulder*headMass*peduncle;for(let j=0;j<=sides;j++){const a=j/sides*Math.PI*2;positions.push(x,Math.cos(a)*type.depth*.5*profile,Math.sin(a)*type.width*.5*profile);uv.push(u,j/sides)}}
 for(let i=0;i<rings;i++)for(let j=0;j<sides;j++){const a=i*(sides+1)+j,b=a+sides+1;indices.push(a,b,a+1,b,b+1,a+1)}
 const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();
 const mat=new THREE.MeshStandardMaterial({color:type.color,roughness:.39,metalness:.12,side:THREE.DoubleSide});
@@ -70,6 +70,14 @@ fin([[L*.1,-type.depth*.36,0],[L*.34,-type.depth*.5,0],[L*.23,-type.depth*.22,0]
 const tail=new THREE.Group();tail.name='tail-fin-group';tail.position.x=-L*.47;group.add(tail);
 const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,-L*.2,type.depth*.27,0,-L*.2,-type.depth*.27,0],3));tg.setIndex([0,1,2]);tg.computeVertexNormals();tail.add(new THREE.Mesh(tg,finMat));
 const pectoralFins=[];for(const side of [-1,1]){const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute([L*.12,-type.depth*.16,side*type.width*.22,L*.02,-type.depth*.36,side*type.width*.62,-L*.04,-type.depth*.2,side*type.width*.2],3));pg.setIndex([0,1,2]);pg.computeVertexNormals();const pf=new THREE.Mesh(pg,finMat);pf.name='pectoral-fin';group.add(pf);pectoralFins.push(pf)}
+// A fine lateral line gives the body a recognisable carp-like flank and helps break up the smooth procedural silhouette.
+const lateralMat=new THREE.MeshStandardMaterial({color:new THREE.Color(type.color).multiplyScalar(1.24),roughness:.62,transparent:true,opacity:.48});
+for(const side of [-1,1]){
+ const linePoints=[];
+ for(let k=0;k<=18;k++){const u=.12+k/18*.75;const x=(u-.5)*L;const profile=Math.pow(Math.sin(Math.PI*u),.68)*(0.62+0.38*Math.sin(Math.PI*u))*(0.88+0.24*u)*(1-0.24*Math.pow(1-u,5));linePoints.push(new THREE.Vector3(x,type.depth*.025,side*(type.width*.5*profile+.008)))}
+ const lineCurve=new THREE.CatmullRomCurve3(linePoints);
+ group.add(new THREE.Mesh(new THREE.TubeGeometry(lineCurve,30,.009,4,false),lateralMat));
+}
 // Subtle operculum arcs, small mouth and paired pelvic fins give the head and underside clearer anatomy.
 const gillMat=new THREE.MeshStandardMaterial({color:new THREE.Color(type.color).multiplyScalar(.48),roughness:.72});
 for(const side of [-1,1]){
