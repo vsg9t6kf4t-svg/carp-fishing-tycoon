@@ -146,13 +146,13 @@ if(type.name==='Tench'){snoutLength=.055;snoutHeight=.075;snoutWidth=.12;snoutX=
 if(type.name==='Bream'||type.name==='Roach'){snoutLength=.045;snoutHeight=.065;snoutWidth=.105;snoutX=.45;mouthX=.488;mouthY=-.018;}
 snout.scale.set(L*snoutLength,type.depth*snoutHeight,type.width*snoutWidth);
 snout.position.set(L*snoutX,mouthY*.55,0);group.add(snout);
-const mouth=new THREE.Mesh(new THREE.SphereGeometry(type.name==='Pike'?.052:.043,14,10),mouthMat);
+const mouth=new THREE.Mesh(new THREE.SphereGeometry(type.name==='Pike' ? 0.052 : 0.043,14,10),mouthMat);
 mouth.scale.set(type.name==='Pike'?1.5:1,.48,type.name==='Catfish'?1.55:1.12);
 mouth.position.set(L*mouthX,mouthY,0);group.add(mouth);
 // Carp have paired barbels at the corners of their fleshy, downward-facing mouths.
 if(type.name==='Common carp'||type.name==='Mirror carp'){
  for(const side of [-1,1])for(const row of [0,1]){
-  const root=new THREE.Vector3(L*.438,-.065,side*type.width*(row?.13:.085));
+  const root=new THREE.Vector3(L*.438,-.065,side*type.width*(row ? 0.13 : 0.085));
   const mid=root.clone().add(new THREE.Vector3(L*.035,-.035,side*.055));
   const tip=root.clone().add(new THREE.Vector3(L*.055,-.105-row*.025,side*.105));
   const curve=new THREE.QuadraticBezierCurve3(root,mid,tip);
@@ -170,10 +170,10 @@ if(type.name==='Catfish'){
  }
 }
 for(const side of [-1,1]){
- const eyeX=L*(type.name==='Pike'?.315:type.name==='Catfish'?.365:type.name==='Tench'?.385:.365),u=eyeX/L+.5;
+ const eyeX=L*(type.name==='Pike' ? 0.315 : type.name==='Catfish' ? 0.365 : type.name==='Tench' ? 0.385 : 0.365),u=eyeX/L+.5;
  const profile=bodyProfile(u,type);
  const eyeZ=side*(type.width*.5*profile+.006),eyeY=type.depth*.075;
- const eyeScale=type.name==='Perch'?1.12:type.name==='Tench'?.78:type.name==='Catfish'?.92:1;const socket=new THREE.Mesh(new THREE.SphereGeometry(.078*eyeScale,14,10),socketMat);socket.scale.set(1,.82,.45);socket.position.set(eyeX,eyeY,eyeZ);group.add(socket);
+ const eyeScale=type.name==='Perch' ? 1.12 : type.name==='Tench' ? 0.78 : type.name==='Catfish' ? 0.92 : 1;const socket=new THREE.Mesh(new THREE.SphereGeometry(.078*eyeScale,14,10),socketMat);socket.scale.set(1,.82,.45);socket.position.set(eyeX,eyeY,eyeZ);group.add(socket);
  const iris=new THREE.Mesh(new THREE.SphereGeometry(.052*eyeScale,14,10),irisMat);iris.scale.set(1,.9,.5);iris.position.set(eyeX+.008,eyeY,eyeZ+side*.024);group.add(iris);
  const eye=new THREE.Mesh(new THREE.SphereGeometry(.034*eyeScale,12,10),eyeMat);eye.scale.set(1,.9,.55);eye.position.set(eyeX+.012,eyeY,eyeZ+side*.044);group.add(eye);
 }
