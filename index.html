@@ -324,7 +324,7 @@ button:disabled{opacity:.42;cursor:not-allowed}
 <button aria-pressed="false" class="lake-style-option" data-lake-style="parkland" type="button">Parkland horseshoe</button>
 <button aria-pressed="true" class="lake-style-option" data-lake-style="woodland" type="button">Woodland ribbon</button>
 <button aria-pressed="false" class="lake-style-option" data-lake-style="quarry" type="button">Old quarry bowl</button>
-<button aria-pressed="false" class="lake-style-option" data-lake-style="twin" type="button">Twin basins</button>
+<button aria-pressed="false" class="lake-style-option" data-lake-style="twin" type="button">Twin basins</button>\n<button aria-pressed="false" class="lake-style-option" data-lake-style="day-ticket" type="button">Day-ticket venue</button>
 </div>
 <div class="lake-style-apply-row" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 14px"><button class="btn primary" id="applyLakeLayout" type="button">Apply selected layout to construction</button><span aria-live="polite" class="muted" id="lakeLayoutStatus">Preview only until you apply a layout.</span></div>
 <svg aria-label="Woodland ribbon lake concept with narrow winding water, wooded banks, a central island and secluded swims" class="lake-style-visual" id="lakeStyleWoodland" role="img" viewbox="0 0 960 540">
@@ -521,7 +521,8 @@ window.CFTApplyLakeLayout=function(style){
   parkland:{vertices:[[95,260],[145,145],[285,105],[430,125],[555,100],[710,115],[850,190],[910,320],[865,485],[760,620],[600,690],[420,705],[250,650],[125,535],[70,390]],pegs:[[150,310],[300,135],[510,145],[760,175],[865,340],[770,585],[500,675],[170,555]]},
   woodland:{vertices:[[90,270],[140,190],[245,185],[310,240],[365,290],[430,300],[490,250],[560,190],[650,185],[690,250],[730,315],[675,365],[610,350],[535,330],[485,370],[420,400],[340,440],[260,400],[240,345],[215,285],[150,320],[110,345]],pegs:[[125,300],[260,205],[450,285],[620,215],[690,330],[430,420]]},
   quarry:{vertices:[[170,175],[310,115],[470,125],[620,95],[790,165],[875,300],[830,455],[740,570],[585,635],[405,620],[250,570],[125,455],[95,310],[125,225]],pegs:[[180,290],[330,145],[560,130],[785,235],[785,470],[575,600],[340,585],[145,430]]},
-  twin:{vertices:[[95,330],[125,235],[220,180],[335,195],[405,265],[475,280],[535,205],[640,155],[760,185],[865,265],[900,365],[845,465],[735,505],[625,475],[545,405],[470,410],[390,505],[270,555],[155,505],[90,420]],pegs:[[150,330],[260,205],[390,300],[535,270],[690,180],[830,330],[735,470],[285,520]]}
+  twin:{vertices:[[95,330],[125,235],[220,180],[335,195],[405,265],[475,280],[535,205],[640,155],[760,185],[865,265],[900,365],[845,465],[735,505],[625,475],[545,405],[470,410],[390,505],[270,555],[155,505],[90,420]],pegs:[[150,330],[260,205],[390,300],[535,270],[690,180],[830,330],[735,470],[285,520]]},
+  'day-ticket':{vertices:[[145,255],[205,170],[330,135],[440,150],[535,115],[665,145],[770,205],[845,300],[855,405],[805,505],[735,585],[625,635],[505,650],[390,625],[295,585],[215,520],[155,430],[125,335]],pegs:[[170,300],[235,190],[365,150],[520,135],[690,170],[825,285],[830,430],[740,565],[565,625],[335,575]]}
  };
  const layout=layouts[style]||layouts.woodland;
  let chosenVertices=layout.vertices.map(p=>p.slice()),chosenPegs=layout.pegs.map(p=>p.slice());
@@ -538,6 +539,20 @@ window.CFTApplyLakeLayout=function(style){
  window.CFTRecordEditorHistory?.();
  vertices=chosenVertices;pegs=chosenPegs.map((p,i)=>({id:i+1,x:p[0],y:p[1]}));
  normalisePegsToBank();selected=1;depthMarks=[];depthGrid=Array.from({length:64},()=>Array(80).fill(null));
+ if(style==='day-ticket'){
+  const inside=(x,y)=>{let hit=false;for(let i=0,j=vertices.length-1;i<vertices.length;j=i++){const a=vertices[i],b=vertices[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])hit=!hit}return hit};
+  const gaussian=(x,y,cx,cy,sx,sy)=>Math.exp(-(((x-cx)/sx)**2+((y-cy)/sy)**2)*.5);
+  for(let gy=0;gy<64;gy++)for(let gx=0;gx<80;gx++){
+   const x=(gx+.5)*12.5,y=(gy+.5)*(810/64);if(!inside(x,y))continue;
+   const shelf=Math.min(1,Math.max(0,Math.min(x-145,855-x,y-115,650-y)/115));
+   let d=1.05+2.35*shelf;
+   d+=1.25*gaussian(x,y,700,520,150,115);
+   d+=.55*gaussian(x,y,555,420,190,120);
+   d-=.65*gaussian(x,y,360,365,190,65);
+   d-=.45*gaussian(x,y,220,280,125,95);
+   depthGrid[gy][gx]=+Math.max(.6,Math.min(4.8,d)).toFixed(1);
+  }
+ }
  tool='select';document.querySelectorAll('#mapTools .tool').forEach(x=>x.classList.toggle('active',x.dataset.tool==='select'));
  $('#toolHint').textContent='Layout applied. Select a swim, reshape the shoreline or paint the lake depths.';
  updatePegs();drawVertices();drawDepth();save();
