@@ -24,6 +24,21 @@ const server=http.createServer((req,res)=>{
   page.on('console',m=>{if(m.type()==='error')failures.push(label+' console: '+m.text())});
   await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
   await page.waitForTimeout(700);
+  // Legacy 40 x 32 lake-bed saves must migrate once to the shared 80 x 64 grid without losing painted cells.
+  const materialMigration=await page.evaluate(()=>{
+   const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;if(!id)return null;
+   const key='cft_materials_lake_'+id,previous=localStorage.getItem(key),legacy=Array.from({length:32},()=>Array(40).fill(null));
+   legacy[10][10]='weed';legacy[11][12]='gravel';localStorage.setItem(key,JSON.stringify(legacy));
+   return{key,previous};
+  });
+  if(!materialMigration)failures.push(label+' could not prepare legacy lake-bed migration fixture');
+  else{
+   await page.reload({waitUntil:'domcontentloaded'});await page.waitForTimeout(350);
+   const migrated=await page.evaluate(key=>{const g=JSON.parse(localStorage.getItem(key)||'null');return{rows:g?.length||0,cols:g?.[0]?.length||0,weed:[g?.[20]?.[20],g?.[20]?.[21],g?.[21]?.[20],g?.[21]?.[21]],gravel:[g?.[22]?.[24],g?.[22]?.[25],g?.[23]?.[24],g?.[23]?.[25]]}},materialMigration.key);
+   if(migrated.rows!==64||migrated.cols!==80||migrated.weed.some(v=>v!=='weed')||migrated.gravel.some(v=>v!=='gravel'))failures.push(label+' legacy lake-bed migration did not preserve each source cell across its four destination cells: '+JSON.stringify(migrated));
+   await page.evaluate(({key,previous})=>{if(previous===null)localStorage.removeItem(key);else localStorage.setItem(key,previous)},materialMigration);
+   await page.reload({waitUntil:'domcontentloaded'});await page.waitForTimeout(350);
+  }
   const shorelineFixtures=await page.evaluate(()=>{
    const fixtures={
     narrowCove:[[180,180],[820,180],[820,620],[600,620],[600,360],[400,360],[400,620],[180,620]],
@@ -221,15 +236,15 @@ const server=http.createServer((req,res)=>{
    if(!id||!geometry?.contains||!geometry?.distance)return null;
    const bankKey='cft_bankaccess_lake_'+id,bedKey='cft_materials_lake_'+id,landscapeKey='cft_landscape_lake_'+id;
    const previousBank=localStorage.getItem(bankKey),previousBed=localStorage.getItem(bedKey),previousLandscape=localStorage.getItem(landscapeKey);
-   const bank=Array.from({length:32},()=>Array(40).fill(null)),bed=Array.from({length:32},()=>Array(40).fill(null));
+   const bank=Array.from({length:32},()=>Array(40).fill(null)),bed=Array.from({length:64},()=>Array(80).fill(null));
    let bankCell=null,bedCell=null,lilyPoint=null,reedPoint=null;
    for(let y=0;y<32;y++)for(let x=0;x<40;x++){
     const px=(x+.5)*25,py=(y+.5)*(810/32);
     if(!bankCell&&!geometry.contains(px,py)&&geometry.distance(px,py)<=48)bankCell={x,y};
-    if(!bedCell&&geometry.contains(px,py))bedCell={x,y};
     if(!lilyPoint&&geometry.contains(px,py))lilyPoint={x:px,y:py};
     if(!reedPoint&&!geometry.contains(px,py)&&geometry.distance(px,py)<=48)reedPoint={x:px,y:py};
    }
+   for(let y=0;y<64&&!bedCell;y++)for(let x=0;x<80;x++){const px=(x+.5)*12.5,py=(y+.5)*(810/64);if(geometry.contains(px,py)){bedCell={x,y};break}}
    if(!bankCell||!bedCell||!lilyPoint||!reedPoint||typeof window.CFTSetLandscapeObjects!=='function')return null;
    bank[bankCell.y][bankCell.x]='grass';bed[bedCell.y][bedCell.x]='weed';
    const habitat=[{type:'lilies',x:lilyPoint.x,y:lilyPoint.y,rotation:0},{type:'reeds',x:reedPoint.x,y:reedPoint.y,rotation:0}];
@@ -320,8 +335,8 @@ const server=http.createServer((req,res)=>{
   const materialStrokeTargets=await page.evaluate(()=>{
    const svg=document.querySelector('#mapSvg'),r=svg?.getBoundingClientRect();if(!svg||!r)return null;
    const inside=(x,y)=>window.CFTLakeGeometry?.contains(x,y)??false;let best=null;
-   for(let y=2;y<30;y++){let run=[];for(let x=0;x<40;x++){if(inside((x+.5)*25,(y+.5)*(810/32)))run.push(x);else{if(run.length>(best?.xs.length||0))best={y,xs:run.slice()};run=[]}}if(run.length>(best?.xs.length||0))best={y,xs:run.slice()}}
-   if(!best||best.xs.length<6)return null;const screen=x=>({x:r.left+((x+.5)*25)/1000*r.width,y:r.top+((best.y+.5)*(810/32))/810*r.height});
+   for(let y=4;y<60;y++){let run=[];for(let x=0;x<80;x++){if(inside((x+.5)*12.5,(y+.5)*(810/64)))run.push(x);else{if(run.length>(best?.xs.length||0))best={y,xs:run.slice()};run=[]}}if(run.length>(best?.xs.length||0))best={y,xs:run.slice()}}
+   if(!best||best.xs.length<12)return null;const screen=x=>({x:r.left+((x+.5)*12.5)/1000*r.width,y:r.top+((best.y+.5)*(810/64))/810*r.height});
    return{start:screen(best.xs[1]),end:screen(best.xs[best.xs.length-2]),row:best.y,first:best.xs[1],last:best.xs[best.xs.length-2]};
   });
   if(!materialStrokeTargets)failures.push(label+' could not find a long interior lake-bed brush path');
@@ -336,11 +351,11 @@ const server=http.createServer((req,res)=>{
   if(!materialClipAudit.clip||materialClipAudit.clip!==materialClipAudit.shore||materialClipAudit.units!=='userSpaceOnUse')failures.push(label+' lake-bed material clip does not match the curved shoreline: '+JSON.stringify(materialClipAudit));
   // Material influence must be measured against the whole in-water grid, not only painted cells.
   const lakeBedAreaAudit=await page.evaluate(()=>{
-    const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,key='cft_materials_lake_'+id,original=localStorage.getItem(key),rows=32,cols=40,inside=(x,y)=>window.CFTLakeGeometry?.contains(x,y)??false,valid=[];
-    for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)if(inside((x+.5)*25,(y+.5)*(810/32)))valid.push([x,y]);
+    const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,key='cft_materials_lake_'+id,original=localStorage.getItem(key),rows=64,cols=80,inside=(x,y)=>window.CFTLakeGeometry?.contains(x,y)??false,valid=[];
+    for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)if(inside((x+.5)*12.5,(y+.5)*(810/64)))valid.push([x,y]);
     const sparse=Array.from({length:rows},()=>Array(cols).fill(null));if(valid[0])sparse[valid[0][1]][valid[0][0]]='weed';
     localStorage.setItem(key,JSON.stringify(sparse));const sparseStats=window.CFTGetLakeBedSummary?.();
-    const full=Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x)=>inside((x+.5)*25,(y+.5)*(810/32))?'weed':null));
+    const full=Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x)=>inside((x+.5)*12.5,(y+.5)*(810/64))?'weed':null));
     localStorage.setItem(key,JSON.stringify(full));const fullStats=window.CFTGetLakeBedSummary?.();
     if(original===null)localStorage.removeItem(key);else localStorage.setItem(key,original);
     return{interiorCells:valid.length,sparseStats,fullStats};
@@ -353,14 +368,14 @@ const server=http.createServer((req,res)=>{
   const ecologyFixture=await page.evaluate(()=>{
     const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;
     if(!id)return null;
-    const cols=40,rows=32,inside=(x,y)=>window.CFTLakeGeometry?.contains(x,y)??false;
+    const cols=80,rows=64,inside=(x,y)=>window.CFTLakeGeometry?.contains(x,y)??false;
     return{id,opsKey:'cft_ops_lake_'+id,materialKey:'cft_materials_lake_'+id,stockKey:'cft_stock_lake_'+id,
       empty: Array.from({length:rows},()=>Array(cols).fill(null)),
       weed: Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x)=>inside((x+.5)*25,(y+.5)*(810/32))?'weed':null)),
-      gravel: Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x)=>inside((x+.5)*25,(y+.5)*(810/32))?'gravel':null)),
-      silt: Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x)=>inside((x+.5)*25,(y+.5)*(810/32))?'silt':null)),
-      clay: Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x)=>inside((x+.5)*25,(y+.5)*(810/32))?'clay':null)),
-      mixed: (()=>{let n=0;return Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x)=>inside((x+.5)*25,(y+.5)*(810/32))?['gravel','silt','clay','weed'][n++%4]:null))})(),
+      gravel: Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x)=>inside((x+.5)*12.5,(y+.5)*(810/64))?'gravel':null)),
+      silt: Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x)=>inside((x+.5)*12.5,(y+.5)*(810/64))?'silt':null)),
+      clay: Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x)=>inside((x+.5)*12.5,(y+.5)*(810/64))?'clay':null)),
+      mixed: (()=>{let n=0;return Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x)=>inside((x+.5)*12.5,(y+.5)*(810/64))?['gravel','silt','clay','weed'][n++%4]:null))})(),
       initial:{day:1,cash:8500,carp:180,avg:8,oxygen:8.2,waterQuality:82,nutrientLoad:18,temp:10.5,reputation:55,feedToday:false,tested:false,aerated:false,stocked:false,last:'Controlled ecology fixture',lastNet:0},
       originalOps:localStorage.getItem('cft_ops_lake_'+id),
       originalMaterials:localStorage.getItem('cft_materials_lake_'+id),
