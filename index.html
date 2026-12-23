@@ -551,7 +551,7 @@ window.CFTApplyLakeLayout=function(style){
    d+=.55*gaussian(x,y,555,420,190,120);
    d-=.65*gaussian(x,y,360,365,190,65);
    d-=.45*gaussian(x,y,220,280,125,95);
-   depthGrid[gy][gx]=insideIslands(x,y)?null:+Math.max(.6,Math.min(4.8,d)).toFixed(1);
+   const islandShelf=islands.reduce((best,o)=>{const a=-(o.rotation||0)*Math.PI/180,dx=x-o.x,dy=y-o.y,rx=(dx*Math.cos(a)-dy*Math.sin(a))/o.rx,ry=(dx*Math.sin(a)+dy*Math.cos(a))/o.ry;return Math.min(best,Math.hypot(rx,ry))},Infinity);if(islandShelf>=1&&islandShelf<=1.48)d=Math.min(d,.85+(islandShelf-1)*1.25);depthGrid[gy][gx]=insideIslands(x,y)?null:+Math.max(.6,Math.min(4.8,d)).toFixed(1);
   }
  }
  tool='select';document.querySelectorAll('#mapTools .tool').forEach(x=>x.classList.toggle('active',x.dataset.tool==='select'));
