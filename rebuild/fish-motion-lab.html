@@ -11,9 +11,9 @@ const host=document.querySelector('#scene'),err=document.querySelector('#err'),f
 try{
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;host.appendChild(renderer.domElement);
-const scene=new THREE.Scene();scene.background=new THREE.Color('#123b37');scene.fog=new THREE.FogExp2('#123b37',.055);
-const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,100);camera.position.set(0,8,14);camera.lookAt(0,0,0);
-scene.add(new THREE.HemisphereLight('#b9d9d0','#17342c',2.0));const sun=new THREE.DirectionalLight('#ffe4ae',2.8);sun.position.set(-5,9,7);scene.add(sun);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#123b37');scene.fog=new THREE.FogExp2('#123b37',.038);
+const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,100);camera.position.set(0,6.7,11.2);camera.lookAt(0,0,0);
+scene.add(new THREE.HemisphereLight('#d4e7d7','#263b2b',2.35));const sun=new THREE.DirectionalLight('#ffe4ae',3.1);sun.position.set(-5,9,7);scene.add(sun);
 const water=new THREE.Mesh(new THREE.PlaneGeometry(60,60,1,1),new THREE.MeshStandardMaterial({color:'#174e49',roughness:.22,metalness:.18,transparent:true,opacity:.84}));water.rotation.x=-Math.PI/2;water.position.y=-1.8;scene.add(water);
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshStandardMaterial({color:'#304a35',roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-3.2;scene.add(floor);
 for(let i=0;i<22;i++){const weed=new THREE.Group();const x=(Math.random()-.5)*22,z=(Math.random()-.5)*18;for(let j=0;j<4;j++){const m=new THREE.Mesh(new THREE.ConeGeometry(.07,1.1+Math.random()*.8,5),new THREE.MeshStandardMaterial({color:j%2?'#567746':'#82904d',roughness:1}));m.position.set((Math.random()-.5)*.35,-2.7+(m.geometry.parameters.height/2), (Math.random()-.5)*.35);m.rotation.z=(Math.random()-.5)*.35;weed.add(m)}weed.position.set(x,0,z);scene.add(weed)}
@@ -63,14 +63,14 @@ const group=new THREE.Group();const L=type.len, rings=30, sides=16, positions=[]
 for(let i=0;i<=rings;i++){const u=i/rings,x=(u-.5)*L;const profile=bodyProfile(u,type);for(let j=0;j<=sides;j++){const a=j/sides*Math.PI*2;positions.push(x,Math.cos(a)*type.depth*.5*profile,Math.sin(a)*type.width*.5*profile);uv.push(u,j/sides)}}
 for(let i=0;i<rings;i++)for(let j=0;j<sides;j++){const a=i*(sides+1)+j,b=a+sides+1;indices.push(a,b,a+1,b,b+1,a+1)}
 const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();
-const mat=new THREE.MeshStandardMaterial({color:type.color,roughness:.39,metalness:.12,side:THREE.DoubleSide});
+const mat=new THREE.MeshStandardMaterial({color:type.color,roughness:.48,metalness:.04,side:THREE.DoubleSide});
 mat.onBeforeCompile=shader=>{shader.uniforms.uTime={value:0};shader.uniforms.uTail={value:type.tail*type.bodyWave};shader.vertexShader='uniform float uTime; uniform float uTail;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
 float wave = sin(uTime*5.0 - position.x*2.6) * uTail * pow(max(0.0, -position.x/( ${(L/2).toFixed(3)} )), 1.45);
 transformed.z += wave;
 transformed.y += sin(uTime*5.0-position.x*2.6)*uTail*.12*pow(max(0.0,-position.x/ ${(L/2).toFixed(3)}),1.4);`);// Three.js supplies vUv for UV-enabled materials.
 shader.vertexShader='varying vec2 vScaleUv;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvScaleUv=uv;');shader.fragmentShader='varying vec2 vScaleUv;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>\nfloat scaleRow=floor(vScaleUv.y*42.0);float scaleCell=length(fract(vec2(vScaleUv.x*70.0+mod(scaleRow,2.0)*.5,vScaleUv.y*42.0))-.5);float scaleMark=smoothstep(.39,.31,scaleCell);diffuseColor.rgb*=mix(.88,1.08,scaleMark);`);mat.userData.shader=shader};
 const body=new THREE.Mesh(geo,mat);group.add(body);
-const finMat=new THREE.MeshStandardMaterial({color:new THREE.Color(type.color).multiplyScalar(.72),roughness:.55,side:THREE.DoubleSide});
+const finMat=new THREE.MeshStandardMaterial({color:new THREE.Color(type.color).multiplyScalar(.82),roughness:.58,side:THREE.DoubleSide});
 function fin(points,material=finMat){
  // Subdivide the fin from its embedded root to a gently bowed outer edge; this avoids the flat triangular-card look.
  const [rootA,tip,rootB]=points.map(p=>new THREE.Vector3(...p));
@@ -87,7 +87,7 @@ function fin(points,material=finMat){
   for(let j=0;j<=steps;j++){
    const u=j/steps;
    const p=edge.clone().lerp(outer,u);
-   p.addScaledVector(normal,Math.sin(u*Math.PI)*Math.sin(t*Math.PI)*.018);
+   p.addScaledVector(normal,Math.sin(u*Math.PI)*Math.sin(t*Math.PI)*.028);
    verts.push(p.x,p.y,p.z);
    if(i<steps&&j<steps){const a=i*(steps+1)+j,b=a+steps+1;ids.push(a,b,a+1,b,b+1,a+1)}
   }
