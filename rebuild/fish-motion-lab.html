@@ -86,6 +86,7 @@ if(now>f.stateUntil){
  const roll=Math.random();
  if(f.state==='spook'){f.state='recover';f.stateUntil=now+2600+Math.random()*1800}
  else if(f.state==='recover'){f.state='cruise';f.stateUntil=now+3500+Math.random()*5000}
+ else if(f.type.name!=='Pike'&&Math.hypot(baitPoint.x-f.group.position.x,baitPoint.z-f.group.position.z)<1.5&&roll<.32){f.state='spook';f.stateUntil=now+900+Math.random()*650}
  else if(roll<.28&&f.type.name!=='Pike'){f.state='investigate';f.stateUntil=now+2400+Math.random()*1800}
  else if(roll<.43&&f.type.name!=='Pike'){f.state='feed';f.stateUntil=now+1800+Math.random()*2200}
  else{f.state='cruise';f.stateUntil=now+3500+Math.random()*6000}
