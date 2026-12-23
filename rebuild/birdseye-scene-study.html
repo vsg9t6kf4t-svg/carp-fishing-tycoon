@@ -53,7 +53,7 @@ let patchCount=0,attempts=0;
 while(patchCount<24&&attempts<500){
  attempts++;
  const x=shoreRand(-12.5,12.5),z=shoreRand(-10.5,9.5);
- if(!lakeShape.containsPoint(new THREE.Vector2(x,z)))continue;
+ if(!THREE.ShapeUtils.isPointInsidePolygon(new THREE.Vector2(x,z),shorePoints))continue;
  const radius=shoreRand(.35,.95);
  const patch=new THREE.Mesh(new THREE.CircleGeometry(radius,24),new THREE.MeshStandardMaterial({color:patchCount%3?'#536343':'#7c7950',transparent:true,opacity:shoreRand(.18,.3),roughness:1,depthWrite:false}));
  patch.rotation.x=-Math.PI/2;patch.position.set(x,.012+patchCount*.0002,z);scene.add(patch);
@@ -114,7 +114,7 @@ let activeRod=0;const status=document.querySelector('#status');
 function chooseRod(index){activeRod=index;document.querySelector('#rodA').classList.toggle('active',index===0);document.querySelector('#rodB').classList.toggle('active',index===1);status.textContent=`ROD ${index?'B':'A'} READY · TAP THE WATER TO CAST`}
 document.querySelector('#rodA').addEventListener('click',()=>chooseRod(0));document.querySelector('#rodB').addEventListener('click',()=>chooseRod(1));
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),waterPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hit=new THREE.Vector3();
-renderer.domElement.addEventListener('pointerdown',event=>{const rect=renderer.domElement.getBoundingClientRect();pointer.x=((event.clientX-rect.left)/rect.width)*2-1;pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);if(!raycaster.ray.intersectPlane(waterPlane,hit))return;if(!lakeShape.containsPoint(new THREE.Vector2(hit.x,hit.z)))return;const r=rods[activeRod],target=new THREE.Vector3(hit.x,.015,hit.z),mid=new THREE.Vector3().addVectors(r.end,target).multiplyScalar(.5);mid.y=.28;const points=[r.end.clone(),mid,target];r.line.geometry.setFromPoints(points);r.float.position.copy(target);status.textContent=`ROD ${activeRod?'B':'A'} CAST · FLOAT PLACED`});
+renderer.domElement.addEventListener('pointerdown',event=>{const rect=renderer.domElement.getBoundingClientRect();pointer.x=((event.clientX-rect.left)/rect.width)*2-1;pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);if(!raycaster.ray.intersectPlane(waterPlane,hit))return;if(!THREE.ShapeUtils.isPointInsidePolygon(new THREE.Vector2(hit.x,hit.z),shorePoints))return;const r=rods[activeRod],target=new THREE.Vector3(hit.x,.015,hit.z),mid=new THREE.Vector3().addVectors(r.end,target).multiplyScalar(.5);mid.y=.28;const points=[r.end.clone(),mid,target];r.line.geometry.setFromPoints(points);r.float.position.copy(target);status.textContent=`ROD ${activeRod?'B':'A'} CAST · FLOAT PLACED`});
 // A pair of small ripple rings at float positions gives the lines a visible destination.
 for(const [x,z] of [[-6.25,-3.45],[-4.15,-4.05]])for(let i=0;i<3;i++){const ring=new THREE.Mesh(new THREE.RingGeometry(.22+i*.17,.24+i*.17,40),new THREE.MeshBasicMaterial({color:'#9fc0aa',transparent:true,opacity:.25-i*.05,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(x,.025+i*.002,z);scene.add(ring)}
 // Rounded stones sit along the same sampled shoreline, with varied scale and spacing.
