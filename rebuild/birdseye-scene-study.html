@@ -45,8 +45,37 @@ for(const x of [-9.95,-8.1,-6.25])box(.11,.18,3.35,darkWood,x,.24,1.2,-.08);
 // Angler silhouette, positioned behind rods. Body and limbs are simple readable 3D blockout forms.
 const cloth=new THREE.MeshStandardMaterial({color:'#34433b',roughness:.85}),skin=new THREE.MeshStandardMaterial({color:'#b88c68',roughness:.8}),trousers=new THREE.MeshStandardMaterial({color:'#242d29',roughness:.9}),boot=new THREE.MeshStandardMaterial({color:'#171d19',roughness:.9});
 function sphere(r,mat,x,y,z,sx=1,sy=1,sz=1){const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);scene.add(m);return m}
-sphere(.32,cloth,-8.1,.76,1.05,.82,1.1,.65);sphere(.23,skin,-8.1,1.48,.99,.9,1,.9);sphere(.24,cloth,-8.1,1.7,.96,1.08,.38,1.02);
-for(const side of [-1,1]){const leg=box(.19,.58,.2,trousers,-8.1+side*.16,.53,1.25);leg.rotation.z=side*.08;box(.22,.13,.34,boot,-8.1+side*.17,.22,1.04);}
+// Seated angler silhouette with chair, bent legs, arms and a brimmed cap.
+const chairMat=new THREE.MeshStandardMaterial({color:'#242b25',roughness:.85});
+box(.72,.09,.72,chairMat,-8.1,.72,1.28);
+for(const dx of [-.29,.29])for(const dz of [-.27,.27]){
+ const leg=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,.72,8),chairMat);
+ leg.position.set(-8.1+dx,.38,1.28+dz);leg.rotation.z=dx*.18;scene.add(leg);
+}
+const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.27,.48,6,12),cloth);
+torso.position.set(-8.1,1.12,1.12);torso.rotation.x=-.23;torso.rotation.z=.08;scene.add(torso);
+sphere(.205,skin,-8.1,1.58,.88,.94,1,.94);
+const cap=new THREE.Mesh(new THREE.SphereGeometry(.23,18,12,0,Math.PI*2,0,Math.PI*.58),cloth);
+cap.position.set(-8.1,1.76,.88);scene.add(cap);
+box(.32,.045,.19,cloth,-8.1,1.69,.68);
+for(const side of [-1,1]){
+ const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.43,5,10),trousers);
+ thigh.position.set(-8.1+side*.18,.62,1.02);thigh.rotation.x=Math.PI/2.45;thigh.rotation.z=side*.18;scene.add(thigh);
+ const shin=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.34,5,10),trousers);
+ shin.position.set(-8.1+side*.18,.35,.72);shin.rotation.x=-.48;scene.add(shin);
+ box(.22,.13,.34,boot,-8.1+side*.18,.22,.54);
+}
+const armMat=cloth;
+function limb(a,b,r,mat){
+ const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),delta=new THREE.Vector3().subVectors(B,A);
+ const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r*.78,r,delta.length(),10),mat);
+ mesh.position.copy(A).add(B).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());scene.add(mesh);
+}
+for(const side of [-1,1]){
+ limb([-8.1+side*.23,1.28,.99],[-8.1+side*.38,1.08,.52],.105,armMat);
+ limb([-8.1+side*.38,1.08,.52],[-8.1+side*.34,1.18,.18],.075,skin);
+ sphere(.085,skin,-8.1+side*.34,1.18,.18);
+}
 // Boat on the right-hand margin: hull, gunwales, seat and small outboard.
 const boatMat=new THREE.MeshStandardMaterial({color:'#a9aaa0',roughness:.48,metalness:.12}),boatDark=new THREE.MeshStandardMaterial({color:'#303a35',roughness:.7});
 const hullShape=new THREE.Shape();
