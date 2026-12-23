@@ -13,7 +13,24 @@ scene.add(new THREE.HemisphereLight('#c8d9c2','#18291c',2.1));const sun=new THRE
 const groundMat=new THREE.MeshStandardMaterial({color:'#263c27',roughness:1});
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(38,30),groundMat);ground.rotation.x=-Math.PI/2;ground.position.y=-.28;scene.add(ground);
 const lakeShape=new THREE.Shape();lakeShape.moveTo(-12,-5);lakeShape.bezierCurveTo(-12,-10,-8,-12,-3,-11);lakeShape.bezierCurveTo(2,-12,8,-10,11,-7);lakeShape.bezierCurveTo(14,-4,12,1,10,4);lakeShape.bezierCurveTo(8,8,3,10,-2,9);lakeShape.bezierCurveTo(-7,10,-12,7,-13,3);lakeShape.bezierCurveTo(-14,0,-13,-3,-12,-5);
-const lakeGeo=new THREE.ShapeGeometry(lakeShape,48);const lakeMat=new THREE.MeshPhysicalMaterial({color:'#164b45',roughness:.23,metalness:.08,clearcoat:.8,clearcoatRoughness:.18});const lake=new THREE.Mesh(lakeGeo,lakeMat);lake.rotation.x=-Math.PI/2;lake.position.y=-.05;scene.add(lake);
+const lakeGeo=new THREE.ShapeGeometry(lakeShape,72);
+const lakeMat=new THREE.MeshPhysicalMaterial({color:'#164b45',roughness:.2,metalness:.04,clearcoat:1,clearcoatRoughness:.12});
+lakeMat.onBeforeCompile=(shader)=>{
+ shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\\nvarying vec3 vLakeWorld;');
+ shader.vertexShader=shader.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\\nvLakeWorld=(modelMatrix*vec4(transformed,1.0)).xyz;');
+ shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\\nvarying vec3 vLakeWorld;');
+ shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ float rippleA=sin(vLakeWorld.x*2.7+vLakeWorld.z*1.4+uTime*0.42);
+ float rippleB=sin(vLakeWorld.z*3.8-vLakeWorld.x*1.1-uTime*0.31);
+ float fineRipple=sin(vLakeWorld.x*8.0+vLakeWorld.z*6.0+uTime*0.7);
+ float rippleMask=smoothstep(0.18,0.9,abs(rippleA*rippleB));
+ diffuseColor.rgb*=0.91+0.055*rippleA+0.035*rippleB;
+ diffuseColor.rgb+=vec3(0.075,0.105,0.083)*rippleMask*0.42;
+ diffuseColor.rgb+=vec3(0.035,0.05,0.04)*fineRipple*0.08;`);
+ shader.uniforms.uTime={value:0};
+ lakeMat.userData.shader=shader;
+};
+const lake=new THREE.Mesh(lakeGeo,lakeMat);lake.rotation.x=-Math.PI/2;lake.position.y=-.05;scene.add(lake);
 // Natural irregular reed and grass margin, with layered tones rather than a hard rectangular border.
 for(let i=0;i<240;i++){const a=Math.random()*Math.PI*2,r=10.7+Math.random()*2.1,x=Math.cos(a)*r*1.03,z=Math.sin(a)*r*.72;const h=.18+Math.random()*.5;const g=new THREE.ConeGeometry(.045+Math.random()*.045,h,4);const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:['#51613a','#78834b','#344c30','#a09258'][i%4],roughness:1}));m.position.set(x,-.04+h/2,z);m.rotation.z=(Math.random()-.5)*.35;scene.add(m)}
 // Low underwater weed patches and gravel bars visible through the clear, dark water.
@@ -42,6 +59,6 @@ rod([-7.2,1.22,.1],[-4.9,1.45,-3.3],-1);
 for(const [x,z] of [[-6.25,-3.45],[-4.15,-4.05]])for(let i=0;i<3;i++){const ring=new THREE.Mesh(new THREE.RingGeometry(.22+i*.17,.24+i*.17,40),new THREE.MeshBasicMaterial({color:'#9fc0aa',transparent:true,opacity:.25-i*.05,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(x,.025+i*.002,z);scene.add(ring)}
 // Subtle shoreline stones and marginal plants
 for(let i=0;i<80;i++){const a=Math.random()*Math.PI*2,r=11.2+Math.random()*1.1;const s=sphere(.08+Math.random()*.1,new THREE.MeshStandardMaterial({color:['#56604a','#77715a','#3d4a3a'][i%3],roughness:1}),Math.cos(a)*r,-.015,Math.sin(a)*r*.72,1,.55,1.1)}
-const clock=new THREE.Clock();renderer.setAnimationLoop(()=>{const t=clock.getElapsedTime();lake.material.roughness=.22+.018*Math.sin(t*.4);camera.position.x=Math.sin(t*.09)*.13;camera.lookAt(0,0,0);renderer.render(scene,camera)});
+const clock=new THREE.Clock();renderer.setAnimationLoop(()=>{const t=clock.getElapsedTime();if(lakeMat.userData.shader)lakeMat.userData.shader.uniforms.uTime.value=t;lake.material.roughness=.2+.012*Math.sin(t*.4);camera.position.x=Math.sin(t*.09)*.13;camera.lookAt(0,0,0);renderer.render(scene,camera)});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7))});
 </script></body></html>
