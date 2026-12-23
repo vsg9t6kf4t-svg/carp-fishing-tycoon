@@ -126,6 +126,8 @@ function rod(start,end,side){
 }
 const rods=[rod([-8.05,1.25,-.05],[-7.0,1.55,-2.7],1),rod([-7.2,1.22,.1],[-4.9,1.45,-3.3],-1)];
 let activeRod=0;const status=document.querySelector('#status');
+// Read-only state hook for automated interaction checks; gameplay remains driven by real pointer input.
+window.__BIG_CATCH_TEST__={snapshot:()=>rods.map(r=>({x:r.float.position.x,y:r.float.position.y,z:r.float.position.z,casting:r.casting})),activeRod:()=>activeRod};
 function chooseRod(index){activeRod=index;document.querySelector('#rodA').classList.toggle('active',index===0);document.querySelector('#rodB').classList.toggle('active',index===1);status.textContent=`ROD ${index?'B':'A'} READY · TAP THE WATER TO CAST`}
 document.querySelector('#rodA').addEventListener('click',()=>chooseRod(0));document.querySelector('#rodB').addEventListener('click',()=>chooseRod(1));
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),waterPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hit=new THREE.Vector3();
