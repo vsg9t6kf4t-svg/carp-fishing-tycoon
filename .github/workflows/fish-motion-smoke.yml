@@ -71,7 +71,7 @@ jobs:
           const afterB = await scenePage.evaluate(() => window.__BIG_CATCH_TEST__.snapshot());
           const moved = (a,b) => Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z) > 0.5;
           const rodChecks = {
-            rodASelected: await scenePage.evaluate(() => window.__BIG_CATCH_TEST__.activeRod() === 0) === false ? false : true,
+            rodBSelected: await scenePage.evaluate(() => window.__BIG_CATCH_TEST__.activeRod() === 1),
             rodAMoved: moved(beforeA[0],afterA[0]),
             rodBUnchangedDuringA: !moved(beforeA[1],afterA[1]),
             rodBMoved: moved(beforeB[1],afterB[1]),
