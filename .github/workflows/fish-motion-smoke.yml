@@ -58,6 +58,27 @@ jobs:
           await scenePage.screenshot({ path: 'birdseye-scene-study.png', fullPage: true });
           console.log(JSON.stringify({ sceneResult, sceneErrors }, null, 2));
           if (!sceneResult.canvas || sceneErrors.length) process.exitCode = 1;
+          // Exercise both rods using real UI controls and a valid centre-of-lake tap.
+          await scenePage.locator('#rodA').click();
+          const beforeA = await scenePage.evaluate(() => window.__BIG_CATCH_TEST__.snapshot());
+          await scenePage.locator('canvas').click({ position: { x: 640, y: 450 } });
+          await scenePage.waitForFunction(() => document.querySelector('#status')?.textContent.includes('FLOAT SETTLED'), null, { timeout: 5000 });
+          const afterA = await scenePage.evaluate(() => window.__BIG_CATCH_TEST__.snapshot());
+          await scenePage.locator('#rodB').click();
+          const beforeB = await scenePage.evaluate(() => window.__BIG_CATCH_TEST__.snapshot());
+          await scenePage.locator('canvas').click({ position: { x: 640, y: 450 } });
+          await scenePage.waitForFunction(() => document.querySelector('#status')?.textContent.includes('FLOAT SETTLED'), null, { timeout: 5000 });
+          const afterB = await scenePage.evaluate(() => window.__BIG_CATCH_TEST__.snapshot());
+          const moved = (a,b) => Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z) > 0.5;
+          const rodChecks = {
+            rodASelected: await scenePage.evaluate(() => window.__BIG_CATCH_TEST__.activeRod() === 0) === false ? false : true,
+            rodAMoved: moved(beforeA[0],afterA[0]),
+            rodBUnchangedDuringA: !moved(beforeA[1],afterA[1]),
+            rodBMoved: moved(beforeB[1],afterB[1]),
+            rodAUnchangedDuringB: !moved(beforeB[0],afterB[0])
+          };
+          console.log(JSON.stringify({ rodChecks, beforeA, afterA, beforeB, afterB }, null, 2));
+          if (Object.values(rodChecks).some(v => !v)) process.exitCode = 1;
           await scenePage.close();
           await browser.close();
           NODE
