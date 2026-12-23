@@ -49,7 +49,10 @@ sphere(.32,cloth,-8.1,.76,1.05,.82,1.1,.65);sphere(.23,skin,-8.1,1.48,.99,.9,1,.
 for(const side of [-1,1]){const leg=box(.19,.58,.2,trousers,-8.1+side*.16,.53,1.25);leg.rotation.z=side*.08;box(.22,.13,.34,boot,-8.1+side*.17,.22,1.04);}
 // Boat on the right-hand margin: hull, gunwales, seat and small outboard.
 const boatMat=new THREE.MeshStandardMaterial({color:'#a9aaa0',roughness:.48,metalness:.12}),boatDark=new THREE.MeshStandardMaterial({color:'#303a35',roughness:.7});
-const hull=new THREE.Mesh(new THREE.CapsuleGeometry(.55,2.5,6,12),boatMat);hull.scale.set(.78,.32,1);hull.rotation.y=.55;hull.position.set(7.2,.16,4.2);scene.add(hull);
+const hullShape=new THREE.Shape();
+hullShape.moveTo(-.52,-1.65);hullShape.quadraticCurveTo(-.62,-1.3,-.58,-.85);hullShape.lineTo(-.55,.95);hullShape.quadraticCurveTo(-.52,1.55,0,1.8);hullShape.quadraticCurveTo(.52,1.55,.55,.95);hullShape.lineTo(.58,-.85);hullShape.quadraticCurveTo(.62,-1.3,.52,-1.65);hullShape.quadraticCurveTo(0,-1.82,-.52,-1.65);
+const hullGeo=new THREE.ExtrudeGeometry(hullShape,{depth:.24,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.07,bevelThickness:.06,curveSegments:12});
+const hull=new THREE.Mesh(hullGeo,boatMat);hull.rotation.x=-Math.PI/2;hull.rotation.y=.55;hull.position.set(7.2,.08,4.2);scene.add(hull);
 box(1.1,.12,2.1,boatDark,7.2,.43,4.2,.55);box(.32,.55,.32,boatDark,7.2,.4,5.55,.55);box(.8,.12,.24,deckMat,7.2,.58,4.2,.55);
 // Rods are independent, with distinct guides, line runs and floats. Rod A is the foreground setup.
 const rodMat=new THREE.MeshStandardMaterial({color:'#292c28',roughness:.38,metalness:.28}),lineMat=new THREE.LineBasicMaterial({color:'#c9d3c0',transparent:true,opacity:.8}),floatMat=new THREE.MeshStandardMaterial({color:'#e5a94d',roughness:.4});
