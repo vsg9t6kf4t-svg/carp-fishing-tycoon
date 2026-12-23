@@ -4,7 +4,7 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#061b19;color:#f4f0df;font-family:system-ui,-apple-system,sans-serif}#scene{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:pan-y}.hud{position:fixed;z-index:2;left:12px;right:12px;top:max(12px,env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}.chip{background:#061411c9;border:1px solid #c7b47b66;border-radius:14px;padding:9px 12px;box-shadow:0 5px 18px #0006;font-size:11px}.chip b{display:block;font-size:13px;letter-spacing:.04em}.note{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:12px;right:12px;background:#061411c9;border:1px solid #c7b47b55;border-radius:14px;padding:10px 12px;font-size:11px;line-height:1.45}.note strong{color:#f0d38b}.error{position:fixed;inset:35% 10% auto;text-align:center;color:#fff;background:#401d18e8;padding:16px;border-radius:14px;display:none}
 </style></head><body><div id="scene"></div>
 <div class="hud"><div class="chip"><b>THE BIG CATCH</b>3D fish movement lab</div><div class="chip" id="fps">Starting WebGL…</div></div>
-<div class="note"><strong>Motion test:</strong> body wave travels from head to tail · tail propulsion · banking turns · depth changes · species-specific proportions. This is a technical animation test, not the finished lake scene.</div><div class="error" id="err"></div>
+<div class="note"><strong>Motion test:</strong> body wave travels from head to tail · steering toward changing waypoints · turns follow velocity · depth changes · species-specific proportions. This is a technical animation test, not the finished lake scene.</div><div class="error" id="err"></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 const host=document.querySelector('#scene'),err=document.querySelector('#err'),fps=document.querySelector('#fps');
@@ -50,16 +50,27 @@ const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.Float32
 const eyeMat=new THREE.MeshStandardMaterial({color:'#080b08',roughness:.12,metalness:.1});
 for(const side of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.045,10,8),eyeMat);eye.position.set(L*.39,type.depth*.06,side*type.width*.19);group.add(eye)}
 if(type.name==='Catfish'){for(const side of [-1,1]){const barb=new THREE.Mesh(new THREE.CylinderGeometry(.009,.018,.55,5),finMat);barb.position.set(L*.49,-.04,side*.08);barb.rotation.z=-1.15;group.add(barb)}}
-scene.add(group);const actor={group,mat,tail,type,phase:index*1.73,turn:Math.random()*Math.PI*2,turnTarget:Math.random()*Math.PI*2,turnAt:performance.now()+1500+Math.random()*3000,depth:.3+Math.random()*1.7,baseY:-.45-Math.random()*1.0,orbit:index*.9};fishActors.push(actor)
+scene.add(group);const actor={group,mat,tail,type,phase:index*1.73,turn:Math.random()*Math.PI*2,turnTarget:Math.random()*Math.PI*2,turnAt:performance.now()+1500+Math.random()*3000,depth:.3+Math.random()*1.7,baseY:-.45-Math.random()*1.0,orbit:index*.9,vx:0,vz:0,targetX:(Math.random()-.5)*9,targetZ:(Math.random()-.5)*7,cruise:type.speed};group.position.set((Math.random()-.5)*10,actor.baseY,(Math.random()-.5)*8);fishActors.push(actor)
 }
 for(let i=0;i<8;i++)makeFish(fishTypes[i],i);
-for(let i=0;i<5;i++){const type=fishTypes[i%8];const actor=fishActors[i%8];const clone=actor.group.clone(true);clone.scale.setScalar(.55+Math.random()*.18);clone.position.set((Math.random()-.5)*12,-1+Math.random()*.4,(Math.random()-.5)*8);scene.add(clone);fishActors.push({group:clone,mat:null,tail:null,type,phase:i*2.4+8,turn:Math.random()*6,turnTarget:Math.random()*6,turnAt:performance.now()+2000+i*500,depth:Math.random()*1.5,baseY:-.7-Math.random()*.8,orbit:i*1.4,clone:true})}
+for(let i=0;i<5;i++){const type=fishTypes[i%8];const actor=fishActors[i%8];const clone=actor.group.clone(true);clone.scale.setScalar(.55+Math.random()*.18);clone.position.set((Math.random()-.5)*12,-1+Math.random()*.4,(Math.random()-.5)*8);scene.add(clone);fishActors.push({group:clone,mat:null,tail:null,type,phase:i*2.4+8,turn:Math.random()*6,turnTarget:Math.random()*6,turnAt:performance.now()+2000+i*500,depth:Math.random()*1.5,baseY:-.7-Math.random()*.8,orbit:i*1.4,vx:0,vz:0,targetX:(Math.random()-.5)*9,targetZ:(Math.random()-.5)*7,cruise:type.speed*.8,clone:true})}
 const clock=new THREE.Clock();let frames=0,last=performance.now(),fpsCount=0;
 renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.04),now=performance.now(),time=clock.elapsedTime;
-for(const f of fishActors){if(now>f.turnAt){f.turnTarget+=(Math.random()-.5)*1.9;f.turnAt=now+2300+Math.random()*4800}
-let delta=Math.atan2(Math.sin(f.turnTarget-f.turn),Math.cos(f.turnTarget-f.turn));f.turn+=delta*Math.min(1,dt*.42);
-const speed=f.type.speed*(.85+.15*Math.sin(time*.7+f.phase));f.group.position.x=Math.sin(time*.22+f.orbit)*3.8+Math.sin(time*.51+f.phase)*.65;f.group.position.z=Math.cos(time*.19+f.orbit)*2.7+Math.cos(time*.39+f.phase)*.55;f.group.position.y=f.baseY+Math.sin(time*.5+f.phase)*.35+Math.sin(time*.17+f.orbit)*.22;
-f.group.rotation.y=f.turn+Math.PI*.5;f.group.rotation.z=Math.sin(time*1.8+f.phase)*.045;f.group.rotation.x=Math.sin(time*.8+f.phase)*.035;
+for(const f of fishActors){
+if(now>f.turnAt){f.targetX=(Math.random()-.5)*13;f.targetZ=(Math.random()-.5)*10;f.turnAt=now+3200+Math.random()*5200}
+const dx=f.targetX-f.group.position.x,dz=f.targetZ-f.group.position.z,dist=Math.hypot(dx,dz);
+if(dist<1.1){f.targetX=(Math.random()-.5)*13;f.targetZ=(Math.random()-.5)*10}
+const pace=f.cruise*(.78+.22*Math.sin(time*.55+f.phase));
+const desiredX=(dx/(dist||1))*pace,desiredZ=(dz/(dist||1))*pace;
+const steer=Math.min(1,dt*(dist<2?1.2:.48));f.vx+=(desiredX-f.vx)*steer;f.vz+=(desiredZ-f.vz)*steer;
+f.group.position.x+=f.vx*dt;f.group.position.z+=f.vz*dt;
+const velocity=Math.hypot(f.vx,f.vz);const desiredYaw=Math.atan2(-f.vz,f.vx);
+let yawDelta=Math.atan2(Math.sin(desiredYaw-f.turn),Math.cos(desiredYaw-f.turn));f.turn+=yawDelta*Math.min(1,dt*2.4);
+const bob=Math.sin(time*.62+f.phase)*.12+Math.sin(time*.19+f.orbit)*.08;
+f.group.position.y=f.baseY+bob+Math.sin(time*.31+f.phase)*.1;
+f.group.rotation.y=f.turn;f.group.rotation.z=THREE.MathUtils.clamp(-yawDelta*.22,-.18,.18)+Math.sin(time*1.3+f.phase)*.018;
+f.group.rotation.x=Math.sin(time*.72+f.phase)*.025;
+f.group.scale.z=1+Math.min(.1,velocity*.035);
 if(f.mat?.userData.shader)f.mat.userData.shader.uniforms.uTime.value=time+f.phase;
 }
 water.material.color.setHSL(.49,.42,.22+.025*Math.sin(time*.2));camera.position.x=Math.sin(time*.08)*.25;camera.lookAt(0,-.5,0);renderer.render(scene,camera);
