@@ -18,7 +18,7 @@ const lakeMat=new THREE.MeshPhysicalMaterial({color:'#164b45',roughness:.2,metal
 lakeMat.onBeforeCompile=(shader)=>{
  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\\nvarying vec3 vLakeWorld;');
  shader.vertexShader=shader.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\\nvLakeWorld=(modelMatrix*vec4(transformed,1.0)).xyz;');
- shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\\nvarying vec3 vLakeWorld;');
+ shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\\nvarying vec3 vLakeWorld;\\nuniform float uTime;');
  shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  float rippleA=sin(vLakeWorld.x*2.7+vLakeWorld.z*1.4+uTime*0.42);
  float rippleB=sin(vLakeWorld.z*3.8-vLakeWorld.x*1.1-uTime*0.31);
