@@ -23,6 +23,18 @@ for(let i=0;i<18;i++){let x=(i*137%W),y=(i*83%H);ctx.strokeStyle='rgba(210,218,1
 ctx.fillStyle='#193d2b';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(W*.19,0);ctx.lineTo(W*.25,H*.22);ctx.lineTo(W*.18,H*.45);ctx.lineTo(W*.12,H*.68);ctx.lineTo(0,H*.6);ctx.fill();
 for(let i=0;i<75;i++){let x=(i*43)% (W*.23),y=(i*79)%(H*.62);ctx.strokeStyle=i%3?'#597a3e':'#a0a35a';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+Math.sin(i)*8,y-12,x+Math.sin(i*2)*13,y-25);ctx.stroke()}
 for(let i=0;i<10;i++){let x=W*(.04+(i%5)*.037),y=H*(.04+Math.floor(i/5)*.05);ctx.fillStyle='#6c9a4c';ctx.beginPath();ctx.ellipse(x,y,13,7,.4,0,7);ctx.fill()}
+
+// Fishing platform, seated angler and two separate rod blanks.
+const px=W*.015,py=H*.62,pw=W*.245,ph=H*.19;
+ctx.save();ctx.translate(px,py);ctx.fillStyle='#60472d';ctx.beginPath();ctx.moveTo(0,ph*.28);ctx.lineTo(pw*.82,0);ctx.lineTo(pw,ph*.72);ctx.lineTo(pw*.16,ph);ctx.closePath();ctx.fill();
+ctx.strokeStyle='#92704a';ctx.lineWidth=2;for(let k=0;k<6;k++){ctx.beginPath();ctx.moveTo(pw*.08,ph*.22+k*ph*.115);ctx.lineTo(pw*.88,ph*.04+k*ph*.115);ctx.stroke()}ctx.restore();
+const ax=W*.105,ay=H*.57;
+ctx.save();ctx.fillStyle='#17251e';ctx.beginPath();ctx.ellipse(ax,ay+H*.035,W*.025,H*.035,-.2,0,7);ctx.fill();
+ctx.fillStyle='#283b32';ctx.beginPath();ctx.ellipse(ax+W*.008,ay,W*.018,H*.027,-.25,0,7);ctx.fill();
+ctx.fillStyle='#b38b61';ctx.beginPath();ctx.arc(ax+W*.009,ay-H*.026,W*.011,0,7);ctx.fill();
+ctx.fillStyle='#17221c';ctx.fillRect(ax-W*.013,ay+H*.025,W*.035,H*.012);
+ctx.restore();
+[[W*.235,H*.69,W*.56,H*.34],[W*.295,H*.73,W*.72,H*.47]].forEach((r,i)=>{ctx.save();ctx.strokeStyle=i===activeRod?'#30251a':'#57432b';ctx.lineWidth=i===activeRod?4:3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(r[0],r[1]);ctx.quadraticCurveTo(r[0]+W*.06,r[1]-H*.17,r[2],r[3]);ctx.stroke();ctx.restore()});
 fish.forEach((f,i)=>{f.x+=Math.sin(t*.008+f.phase)*f.speed*W;f.y+=Math.cos(t*.006+f.phase)*f.speed*H*.7;if(f.x>.94)f.x=.3;if(f.x<.24)f.x=.9;let x=f.x*W,y=f.y*H;fishShape(f,x,y);if(selected===i){ctx.strokeStyle='#f4d276';ctx.lineWidth=2;ctx.setLineDash([8,6]);ctx.strokeRect(x-37,y-24,74,48);ctx.setLineDash([])}})
 const floats=[{x:W*.56,y:H*.34},{x:W*.72,y:H*.47}];floats.forEach((p,i)=>{if(!casted[i]&&i!==0)return;const sx=i===0?W*.235:W*.295,sy=i===0?H*.69:H*.73;ctx.strokeStyle=i===activeRod?'#e7d5a7':'#9da99a';ctx.globalAlpha=i===activeRod?1:.55;ctx.lineWidth=i===activeRod?1.7:1.1;ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo((sx+p.x)/2,p.y-H*.07,p.x,p.y);ctx.stroke();ctx.globalAlpha=1;ctx.fillStyle='#f0dfb0';ctx.fillRect(p.x-2,p.y-17,4,18);ctx.fillStyle=i===0?'#e34b26':'#f0a52c';ctx.fillRect(p.x-2,p.y-23,4,8);ctx.fillStyle='#e2bd50';ctx.beginPath();ctx.arc(p.x,p.y,5,0,7);ctx.fill();ctx.strokeStyle='#c7d7c5';ctx.lineWidth=1;for(let j=0;j<2;j++){ctx.beginPath();ctx.ellipse(p.x,p.y,13+j*11,5+j*4,0,0,7);ctx.stroke()}});
 
