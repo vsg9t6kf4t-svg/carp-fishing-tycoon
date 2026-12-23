@@ -1688,3 +1688,12 @@ No merge, deployment, publication or spending occurred. PR #2 remains draft.
 - Current verification gate remains: run both browser smoke and validation workflows on the latest exact branch head, inspect any failures, then record passing evidence before closing the issue.
 
 - A further geometry review caught that the finished-scene compound clip paths were using unrotated ellipse holes, while saved islands and paint hit-testing support rotation. Updated both finished-scene bed and bathymetry clip paths to apply each island's saved rotation (`e19ef7060fa9602d14eada179ab980972fced209`). This closes a geometry mismatch found by inspection; exact-head browser verification is still outstanding.
+
+### Regression-test audit — 23 December 2026
+
+- Commit: `e2337f77b64d837b1d49afe383e46b074ca3d58a`.
+- A review of the compound island-clip assertion found its regular expression was over-escaped in the JavaScript test source. As a result, the one-island case could pass without the assertion actually counting the island subpath.
+- Corrected the expression to split on real whitespace before SVG move commands and explicitly require the clip path to retain the canonical shoreline prefix.
+- The expected count is the number of island subpaths in the suffix (one per valid island); the leading first `M` is not preceded by whitespace after trimming.
+- This is a test-quality correction, not evidence that the renderer passed. Exact-head Playwright CI is still outstanding; do not close the clipping issue until both workflows pass.
+- No merge or deployment.
