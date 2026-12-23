@@ -1,9 +1,9 @@
 # Carp Fishing Tycoon — Master Project Document
 
 **Document status:** Reconstituted master reference  
-**Last updated:** 18 December 2026  
+**Last updated:** 23 December 2026  
 **Repository:** `vsg9t6kf4t-svg/carp-fishing-tycoon`  
-**Working branch:** `fix/mobile-editor-feedback-2026-12-17`  
+**Working branch:** `work/management-first-day-ticket-2026-12-23`  
 **Purpose:** Single source of truth for the game's vision, decisions, implementation history, current validation state and next priorities.
 
 > This document consolidates decisions and project state recovered from previous work. It distinguishes confirmed decisions from implemented prototypes and planned features. Where a detail has not been verified against the current code, it is explicitly marked as unverified.
@@ -1580,3 +1580,30 @@ No merge, deployment, publication or spending occurred. PR #2 remains draft.
 - It defines the proposed 4.5-acre-style scale, shoreline character, island, bathymetry, substrate, habitat, ten-swim access plan, facilities, starting stock assumptions, management pressure and mobile visual acceptance.
 - Proposed dimensions, depths and stock are explicitly marked as original game-design assumptions, not real-world survey facts. Linear Fisheries' St Johns Lake remains a reference for day-ticket venue identity only; its layout is not copied.
 - This is a design deliverable, not a claim that the lake is implemented or validated. Next: translate the approved design into a data-driven authored lake definition, render it, and review the actual aerial and underwater screens before balancing stock/economy.
+
+
+## Bank-access regression and current CI baseline — 23 December 2026
+
+### Exact-head validation
+
+- Tested commit: `212196297b5cd0a6fa6488bba64e29b46136ecb5`.
+- Playtest validation run `51351621820`: **success**. HTML and inline JavaScript validation passed, followed by desktop, tablet and iPhone-sized Chromium profile tests.
+- Playtest smoke run `51351621903`: **success**. The desktop, tablet and iPhone-sized smoke suite passed; the run also packaged the isolated playtest build and visual evidence.
+- The smoke suite includes bank access path completion/persistence, reload restoration, bank-finish erase behaviour, undo/redo and per-lake isolation assertions. The run completed successfully.
+- Isolated playtest build artifact: [carp-fishing-tycoon-playtest-build](https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/actions/runs/51351621903/artifacts/17670634491).
+- Visual evidence artifact: [carp-tycoon-visual-playtest](https://github.com/vsg9t6kf4t-svg/carp-fishing-tycoon/actions/runs/51351621903/artifacts/17671487276).
+- These are automated Chromium device-profile tests, not physical iPhone/iPad Safari acceptance. Physical-device review remains outstanding.
+
+### Current implementation boundary
+
+- The Day-Ticket preset now creates its authored irregular shoreline, ten swims and 80 × 64 depth surface.
+- The island remains a blueprint requirement, not implemented lake geometry. It must be represented as a per-lake saved spatial feature, influence the valid-water/depth boundary, render in the aerial and underwater views, and participate in undo/redo and lake switching.
+- Bank access remains a separate bank-side layer on its 40 × 32 grid; it is not part of the canonical underwater depth/material grid.
+
+### Next work
+
+1. Implement island geometry and persistence through the construction pipeline, with explicit inside-water exclusion and a shallow shelf/depth transition.
+2. Add automated checks for island placement, lake switching, save/reload and undo/redo before visual polish.
+3. Review the finished Day-Ticket aerial view at phone scale and only then expand its authored habitat and facility details.
+
+No merge, deployment, publication or spending occurred. PR #2 remains draft.
