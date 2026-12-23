@@ -1637,3 +1637,12 @@ No merge, deployment, publication or spending occurred. PR #2 remains draft.
 4. Complete physical-device Safari review before treating the mobile experience as accepted.
 
 No merge, deployment, publication or spending occurred. PR #2 remains draft.
+
+
+## Planted island visual pass — 23 December 2026
+
+- Commit: `9d67194c4b3e81c7104f6aad5a3009cd7855c2e6`.
+- Replaced the flat ellipse island marker with a layered SVG landform: soft water-side shadow, irregular pale shoreline/sand rim, organic green land silhouette, shrub clusters and two small tree forms.
+- The feature continues to use the existing per-lake island coordinates, scale and rotation; no save-schema migration was required.
+- This is implementation only. Exact-head CI and new visual evidence have not yet been returned for this commit, so it is not marked validated or screenshot-ready. Do not reuse screenshots from earlier commits as evidence for this visual pass.
+- Next: obtain fresh CI and screenshot evidence from this exact commit, inspect the actual phone/tablet captures, then add island-specific undo/redo and lake-switch coverage if not already covered by the existing suite.
