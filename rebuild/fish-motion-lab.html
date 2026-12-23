@@ -71,7 +71,8 @@ transformed.z += wave;
 transformed.y += sin(uTime*5.0-position.x*2.6)*uTail*.12*pow(max(0.0,-position.x/ ${(L/2).toFixed(3)}),1.4);`);// Three.js supplies vUv for UV-enabled materials.
 shader.vertexShader='varying vec2 vScaleUv;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvScaleUv=uv;');shader.fragmentShader='varying vec2 vScaleUv;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>\nfloat scaleRow=floor(vScaleUv.y*42.0);float scaleCell=length(fract(vec2(vScaleUv.x*70.0+mod(scaleRow,2.0)*.5,vScaleUv.y*42.0))-.5);float scaleMark=smoothstep(.39,.31,scaleCell);diffuseColor.rgb*=mix(.88,1.08,scaleMark);`);mat.userData.shader=shader};
 const body=new THREE.Mesh(geo,mat);group.add(body);
-const finTone=type.name==='Perch'?'#b64b32':type.name==='Roach'?'#a94b37':type.name==='Bream'?'#786b55':type.color;\nconst finMat=new THREE.MeshStandardMaterial({color:finTone,roughness:.58,side:THREE.DoubleSide});
+const finTone=type.name==='Perch'?'#b64b32':type.name==='Roach'?'#a94b37':type.name==='Bream'?'#786b55':type.color;
+const finMat=new THREE.MeshStandardMaterial({color:finTone,roughness:.58,side:THREE.DoubleSide});
 const rayMat=new THREE.MeshStandardMaterial({color:new THREE.Color(type.color).multiplyScalar(1.18),roughness:.66,transparent:true,opacity:.46});
 function finRays(points,count=6){
  const raysGroup=new THREE.Group();
