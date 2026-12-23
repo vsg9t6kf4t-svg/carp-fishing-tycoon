@@ -66,6 +66,11 @@ const finMat=new THREE.MeshStandardMaterial({color:new THREE.Color(type.color).m
 function fin(points,material=finMat){
  // Subdivide the fin from its embedded root to a gently bowed outer edge; this avoids the flat triangular-card look.
  const [rootA,tip,rootB]=points.map(p=>new THREE.Vector3(...p));
+ // Bow each fin along its own outward-facing surface normal, not always toward +Z.
+ const normal=tip.clone().sub(rootA).cross(rootB.clone().sub(rootA)).normalize();
+ const centre=rootA.clone().add(tip).add(rootB).multiplyScalar(1/3);
+ if(centre.lengthSq()>.0001&&normal.dot(centre)<0)normal.negate();
+ if(Math.abs(normal.dot(centre))<.0001&&normal.z<0)normal.negate();
  const verts=[],ids=[],steps=8;
  for(let i=0;i<=steps;i++){
   const t=i/steps;
@@ -74,7 +79,7 @@ function fin(points,material=finMat){
   for(let j=0;j<=steps;j++){
    const u=j/steps;
    const p=edge.clone().lerp(outer,u);
-   p.z+=Math.sin(u*Math.PI)*Math.sin(t*Math.PI)*.018;
+   p.addScaledVector(normal,Math.sin(u*Math.PI)*Math.sin(t*Math.PI)*.018);
    verts.push(p.x,p.y,p.z);
    if(i<steps&&j<steps){const a=i*(steps+1)+j,b=a+steps+1;ids.push(a,b,a+1,b,b+1,a+1)}
   }
