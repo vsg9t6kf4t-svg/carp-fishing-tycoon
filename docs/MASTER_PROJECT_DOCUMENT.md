@@ -1607,3 +1607,33 @@ No merge, deployment, publication or spending occurred. PR #2 remains draft.
 3. Review the finished Day-Ticket aerial view at phone scale and only then expand its authored habitat and facility details.
 
 No merge, deployment, publication or spending occurred. PR #2 remains draft.
+
+
+## Day-Ticket island geometry and placement validation — 23 December 2026
+
+### Implemented
+
+- Island geometry is stored per lake in the construction save, restored on load, cleared with the construction reset/lake switch, and included in the existing editor undo snapshot.
+- The Day-Ticket preset seeds its authored island. The rendered map includes a dedicated island layer; the island footprint is excluded from valid water and from depth cells.
+- A shallow bathymetric shelf is generated around the island, connecting dry land to the surrounding lake bed.
+- The mobile-facing **Place island** tool allows additional islands to be placed, subject to the eight-island cap and a water-margin check.
+- Tightened that margin check from four cardinal samples to 32 perimeter samples transformed by the island rotation, reducing the risk of accepting an island that clips the shoreline between sample points.
+
+### Exact-head automated validation
+
+- Baseline preset/save/geometry test commit: `6268b9c585113e256e29b7d796381c4ae6cc48dc`.
+- Playtest smoke run `51354606111`: **success**.
+- Playtest validation run `51354606121`: **success**.
+- Rotated island-perimeter validation commit: `a4aa224a227b5662e2c91ef0b0aa1e1a4cb88706`.
+- Playtest smoke run `51356979376`: **success**.
+- Playtest validation run `51356979364`: **success**.
+- These runs cover the desktop, tablet and iPhone-sized Chromium profiles. They do not constitute physical iPhone/iPad Safari acceptance.
+
+### Remaining acceptance work
+
+1. Add a browser interaction test that places a second island through the visible tool, confirms save/reload, and verifies undo/redo restores the prior island count.
+2. Explicitly test island isolation when switching between lakes with different island states.
+3. Review island rendering in the finished lake view and improve the current simple ellipse treatment into a more natural shoreline/vegetation silhouette if visual evidence warrants it.
+4. Complete physical-device Safari review before treating the mobile experience as accepted.
+
+No merge, deployment, publication or spending occurred. PR #2 remains draft.
