@@ -1678,3 +1678,11 @@ No merge, deployment, publication or spending occurred. PR #2 remains draft.
 
 - Run both workflows on the latest branch head. If the assertions fail, inspect the exact clip geometry and correct the implementation/test rather than weakening the checks.
 - Once they pass, move on from this foundational clipping issue; defer further island art polish unless the actual visual evidence shows a blocking defect.
+
+### Follow-up audit: finished bathymetry island clipping — 23 December 2026
+
+- A wider cross-layer review found one additional gap before closing the clipping issue: the finished-scene lake-bed material layer had island cut-outs, but the finished-scene depth/bathymetry raster was still clipped only to the outer shoreline.
+- Cause: the finished bathymetry renderer built its own water clip path independently from the construction editor and material renderer. It had not been updated to use the saved island geometry.
+- Fix committed in `c0afaa2b412b8287cb051e913c9a544444989c4a`: the finished-scene bathymetry clip now appends the valid saved island footprints and applies the even-odd clip rule, matching the material layer's water/island boundary.
+- This was caught by source inspection before CI verification; it is a confirmed code change, **not yet a verified passing fix**.
+- Current verification gate remains: run both browser smoke and validation workflows on the latest exact branch head, inspect any failures, then record passing evidence before closing the issue.
