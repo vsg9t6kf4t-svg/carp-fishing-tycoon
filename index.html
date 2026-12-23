@@ -1054,10 +1054,11 @@ function renderScene(){
   scene.append(paths);
  }
  // Render saved vegetation as lightweight hand-painted vector trees.
- const habitat=window.CFTGetLandscapeObjects?.()||[],treePalette={oak:['#355b3d','#63804c'],tree:['#355b3d','#63804c'],willow:['#426a48','#78915a'],birch:['#486c50','#9aaa70'],pine:['#294d3d','#55745a'],shrub:['#4a7048','#78945b']};
+ const habitat=window.CFTGetLandscapeObjects?.()||[],treePalette={oak:['#355b3d','#63804c'],tree:['#355b3d','#63804c'],willow:['#426a48','#78915a'],birch:['#486c50','#9aaa70'],pine:['#294d3d','#55745a'],shrub:['#4a7048','#78945b']},islandTrees=[];
+ const islandFor=(x,y)=>islands.find(o=>{if(!o||![o.x,o.y,o.rx,o.ry].every(Number.isFinite)||o.rx<18||o.ry<14)return false;const a=-(Number(o.rotation)||0)*Math.PI/180,dx=x-o.x,dy=y-o.y,lx=dx*Math.cos(a)-dy*Math.sin(a),ly=dx*Math.sin(a)+dy*Math.cos(a);return(lx*lx)/(o.rx*o.rx*.72)+(ly*ly)/(o.ry*o.ry*.72)<=1});
  habitat.slice(0,180).forEach(o=>{
   if(!o||!Number.isFinite(o.x)||!Number.isFinite(o.y)||['reeds','lilies','path'].includes(o.type))return;
-  if(window.CFTLakeGeometry?.contains?.(o.x,o.y))return;
+  if(window.CFTLakeGeometry?.contains?.(o.x,o.y)){if(islandFor(o.x,o.y))islandTrees.push(o);return;}
   const palette=treePalette[o.type]||treePalette.shrub,scale=o.type==='shrub'?.62:o.type==='pine'?.88:1,angle=Number(o.rotation)||0;
   const g=node('g',{transform:'translate('+o.x+' '+o.y+') rotate('+angle+') scale('+scale+')','aria-label':o.type||'tree'});
   g.append(node('ellipse',{cx:3,cy:8,rx:17,ry:9,fill:'#263e2b','fill-opacity':'.28'}));
@@ -1086,6 +1087,8 @@ function renderScene(){
   }
  }
  scene.append(node('path',{d,fill:'url(#cftPlayerRipples)',stroke:'#e8e3c3','stroke-opacity':'.5','stroke-width':5,'stroke-linejoin':'round'}));const islandLayer=node('g',{'data-render-layer':'planted-islands','aria-label':'Saved planted islands'});islands.forEach((o,index)=>{if(!o||![o.x,o.y,o.rx,o.ry].every(Number.isFinite)||o.rx<18||o.ry<14)return;const island=node('g',{transform:'translate('+o.x+' '+o.y+') rotate('+(Number(o.rotation)||0)+')','data-island-index':index});island.append(node('ellipse',{cx:0,cy:2,rx:o.rx+10,ry:o.ry+8,fill:'#173f49','fill-opacity':'.22'}));island.append(node('ellipse',{cx:0,cy:0,rx:o.rx+5,ry:o.ry+4,fill:'#d0c49a',stroke:'#8f9b76','stroke-width':3}));island.append(node('ellipse',{cx:0,cy:-1,rx:o.rx,ry:o.ry,fill:'url(#cftPlayerLand)',stroke:'#526e4d','stroke-width':2}));islandLayer.append(island)});if(islandLayer.childElementCount)scene.append(islandLayer);
+ // Trees are painted after island land so their trunks and canopies sit on the saved island surface.
+ islandTrees.forEach(o=>{const palette=treePalette[o.type]||treePalette.shrub,scale=o.type==='shrub'?.62:o.type==='pine'?.88:1,angle=Number(o.rotation)||0;const g=node('g',{transform:'translate('+o.x+' '+o.y+') rotate('+angle+') scale('+scale+')','data-island-vegetation':'true','aria-label':o.type||'tree'});g.append(node('ellipse',{cx:3,cy:8,rx:17,ry:9,fill:'#263e2b','fill-opacity':'.28'}));g.append(node('path',{d:'M-3 5 L-2 -13 L3 -13 L5 6 Z',fill:'#66543a'}));g.append(node('circle',{cx:-7,cy:-12,r:12,fill:palette[0]}),node('circle',{cx:7,cy:-16,r:13,fill:palette[1]}),node('circle',{cx:0,cy:-25,r:11,fill:palette[0]}));g.append(node('circle',{cx:-5,cy:-19,r:3,fill:'#b1bd7b','fill-opacity':'.28'}));scene.append(g)});
  // Aquatic habitat is part of the player's finished fishery, not editor-only decoration.
  // Keep these light vector details above the water and bank edge while preserving the saved coordinates.
  const aquaticHabitat=node('g',{'data-render-layer':'aquatic-habitat','aria-label':'Saved aquatic habitat'});
