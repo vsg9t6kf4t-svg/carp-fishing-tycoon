@@ -101,7 +101,7 @@ const server=http.createServer((req,res)=>{
   if(shorelineFixtures.validity.selfCrossing!==false)failures.push(label+' self-crossing shoreline fixture was not rejected: '+JSON.stringify(shorelineFixtures));
   for(const [name,crossing] of Object.entries(shorelineFixtures.curveCrossings||{}))if(crossing)failures.push(label+' generated smoothed shoreline self-intersects for '+name+': '+JSON.stringify(shorelineFixtures));
   const buildLabels=await page.evaluate(()=>({brand:document.querySelector('.brand')?.textContent||'',footer:document.querySelector('.footer-note')?.textContent||'',body:document.body.innerText.slice(0,100),bodyStart:document.body.innerText.trimStart().slice(0,24)}));
-  if(/CFT build 1\.7\.5|live swim materials/i.test(buildLabels.body)||!buildLabels.bodyStart.startsWith('✣ CARP FISHING TYCOON')||!buildLabels.brand.includes('1.8.5')||!buildLabels.footer.includes('1.8.5'))failures.push(label+' visible build labels are stale or inconsistent: '+JSON.stringify(buildLabels));
+  if(/CFT build 1\.7\.5|live swim materials/i.test(buildLabels.body)||!buildLabels.bodyStart.startsWith('✣ CARP FISHING TYCOON')||!buildLabels.brand.includes('1.8.6')||!buildLabels.footer.includes('1.8.6'))failures.push(label+' visible build labels are stale or inconsistent: '+JSON.stringify(buildLabels));
   fs.mkdirSync(path.join(root,'playtest-artifacts'),{recursive:true});
   await page.screenshot({path:path.join(root,'playtest-artifacts',label+'-initial.png'),fullPage:true});
   await page.waitForFunction(()=>[...document.images].every(img=>img.complete),null,{timeout:15000});
