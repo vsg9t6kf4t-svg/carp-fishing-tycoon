@@ -1245,3 +1245,28 @@ The competitor's reported 50-lake catalogue is a content-volume benchmark. It is
 4. Prototype and review the Day-Ticket Lake to establish the production and acceptance process, then apply the same standard independently to the other two.
 
 **Status:** agreed content strategy. The approximate 50-lake competitor count is user-reported; no claim is made that the current project has completed or validated its three target lakes.
+
+
+---
+
+## Pre-release catalogue expansion gate — 23 December 2026
+
+### Decision: three lakes prove the production capability; they are not the assumed release catalogue
+
+The first three authored fisheries (Match, Specimen and Day-Ticket) are the initial proof of quality and repeatability. They are not a commitment to release with only three lakes.
+
+If the project demonstrates that it can consistently design, build and validate three excellent, genuinely distinct lakes, the catalogue should be expanded **before release**. The competitor's user-reported catalogue of approximately 50 lakes remains a breadth benchmark, not an automatic target or a fixed release requirement.
+
+### Evidence required before expansion
+
+- All three lakes independently pass the agreed design and implementation acceptance standard.
+- Their differences are meaningful across shoreline, scale, bathymetry, lake-bed materials, habitat, swim/access layout, stocking and management challenge.
+- The design/build process is repeatable, documented and produces consistent quality rather than one exceptional result and two weaker ones.
+- Mobile presentation, loading, save behaviour and gameplay consequences are validated for each lake.
+- Actual effort and production bottlenecks are understood well enough to estimate the cost of further catalogue expansion.
+
+### Release planning implication
+
+Do not lock the release catalogue at three. After the three-lake proof, make an evidence-based pre-release expansion plan, choosing a realistic number and variety of additional lakes based on production capacity, quality and available time. No fixed release count is approved yet.
+
+**Status:** agreed release strategy. Three is the initial quality proof; catalogue expansion is expected to be considered and pursued before release if that proof succeeds.
