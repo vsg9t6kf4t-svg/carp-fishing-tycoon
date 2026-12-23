@@ -94,6 +94,18 @@ const server=http.createServer((req,res)=>{
   });
   if(!curveFallbackAudit.supported||!curveFallbackAudit.foundMismatch||!curveFallbackAudit.passed)failures.push(label+' curved-shoreline fallback diverged from the rendered SVG fill: '+JSON.stringify(curveFallbackAudit));
 
+  // Start depth-editor interaction checks from a clean, deterministic bathymetry state.
+  // Layout presets intentionally seed the whole lake, so retaining that fixture leaves no
+  // unpainted cells for brush, overlap and touch regressions to exercise.
+  const depthFixture=await page.evaluate(()=>{
+   const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;if(!id)return null;
+   const key='cft_construction_lake_'+id,raw=localStorage.getItem(key);
+   if(!raw)return null;
+   const state=JSON.parse(raw);state.depthGrid=Array.from({length:64},()=>Array(80).fill(null));
+   localStorage.setItem(key,JSON.stringify(state));return{key};
+  });
+  if(!depthFixture)failures.push(label+' could not prepare clean depth-editor fixture');
+  else{await page.reload({waitUntil:'domcontentloaded'});await page.waitForTimeout(350);}
   const walkTab=page.locator('.nav [data-go="walk"]');
   if(await walkTab.count()!==1)failures.push(label+' persistent Walk navigation entry is missing');
   else{
