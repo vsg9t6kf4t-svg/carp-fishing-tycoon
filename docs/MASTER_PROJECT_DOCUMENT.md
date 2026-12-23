@@ -1314,3 +1314,71 @@ The following are real-world reference points, not templates to copy. Published 
 - A reference dossier is research input, not a substitute for a complete authored lake blueprint or in-game validation.
 
 **Research status:** Initial three-reference pass completed. Next production step is to audit the current starter-water implementation against these requirements and produce the first complete original lake blueprint before building further catalogue content.
+
+
+---
+
+## Execution plan: three-lake quality proof — 23 December 2026
+
+### Objective
+
+Move from reference research to a playable, management-first fishery product. The three starter lakes are a production-quality proof, not a fixed release catalogue. If the three-lake proof succeeds, expand the catalogue before release.
+
+### Workstream 0 — Baseline audit and scope control
+
+Before significant implementation, audit the current branch and playable build. Record what can be retained, what must be changed, and what should be removed. Cover: lake/site registry and save migration; shoreline and terrain editor; depth-grid painting/rendering; habitat and landscaping; swim placement/access; fish stock model; oxygen/water quality; operations/economics; match simulation; NPC/customer activity; mobile layout and touch behaviour; automated tests and known defects.
+
+Explicit product constraint: remove player-controlled catch/landing/weighing as a gameplay loop. Preserve simulated customer and match activity only where it supports fishery management. Do not add playable angling.
+
+Deliverable: a concise keep/rework/remove audit with evidence, risks and a recommended implementation order. Do not merge or deploy PR #2 as a shortcut; it is still draft and non-mergeable at this checkpoint.
+
+### Workstream 1 — Day-Ticket Lake design dossier
+
+Author a complete original lake blueprint before implementing the lake. It must include:
+
+- intended venue identity, scale and operational role;
+- aerial shoreline plan with dimensions/relative scale and clearly positioned features;
+- bathymetry/contour plan, with depths explicitly identified as design values unless sourced from a real survey;
+- substrate zones and transitions (e.g. clay, silt, gravel, marginal shelves);
+- habitat/vegetation and ecological rationale;
+- swim positions, spacing, access paths and customer/facility layout;
+- initial stock profile and biomass assumptions;
+- expected management pressure and gameplay consequences;
+- visual identity and mobile readability checks.
+
+The lake must be original. Real venue references inform design principles only; do not copy their layout or invent survey data.
+
+### Workstream 2 — Build and integrate
+
+Implement the approved blueprint in the actual game. Prioritise correct geometry and legibility, then depth/substrate/habitat data, then swim/access/facility placement, then management-system integration. Reusable tools and data structures are encouraged; cosmetic repetition is not.
+
+### Workstream 3 — Validate the first lake
+
+Acceptance checks:
+
+- aerial layout is coherent, recognisable and visually polished;
+- underwater map accurately reflects authored contours and substrate zones;
+- no swims, paths, facilities or vegetation are misplaced or visibly overlapping;
+- lake characteristics influence stocking/biomass, oxygen, water quality, maintenance and customer/business outcomes in a coherent way;
+- save/reload and lake switching preserve all authored data;
+- core interactions work on iPhone/iPad Safari, including touch controls and responsive layouts;
+- automated smoke tests pass on the exact tested commit;
+- no player-controlled catch/landing/weighing loop remains.
+
+Do not mark the lake complete based on screenshots or automated tests alone. Record what was actually tested and any remaining limitations.
+
+### Workstream 4 — Match and Specimen
+
+Use the same dossier and acceptance process, but create genuinely distinct physical layouts and management profiles. Do not duplicate the Day-Ticket lake and reskin it.
+
+### Workstream 5 — Catalogue expansion decision
+
+After all three lakes pass, measure actual build effort, defect rate and repeatability. Then set an evidence-based pre-release catalogue target and build additional lakes before release, maintaining the same acceptance bar. No fixed release count is approved yet.
+
+### Immediate next action
+
+Complete Workstream 0: inspect the current branch and produce the keep/rework/remove audit. This is the next concrete deliverable; no further broad ideation is required.
+
+### Change-control safeguards
+
+Keep work on the existing development branch unless a separate branch is justified. Preserve user saves and historical project records. No merge, deployment, publishing, paid service or spending without explicit approval. Update this master document with material decisions, completed work, test evidence and known limitations.
