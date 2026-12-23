@@ -1553,3 +1553,10 @@ No merge, deployment, publication or spending occurred.
 3. Implement the authored lake through the existing construction/data pipeline, then validate visual quality and management consequences before using it as the template for the Match and Specimen waters.
 
 No merge, deployment, publication or spending occurred. PR #2 remains draft.
+
+### Day-Ticket Lake blueprint authored — 23 December 2026
+
+- Added `docs/DAY_TICKET_LAKE_BLUEPRINT.md` as the first original lake dossier.
+- It defines the proposed 4.5-acre-style scale, shoreline character, island, bathymetry, substrate, habitat, ten-swim access plan, facilities, starting stock assumptions, management pressure and mobile visual acceptance.
+- Proposed dimensions, depths and stock are explicitly marked as original game-design assumptions, not real-world survey facts. Linear Fisheries' St Johns Lake remains a reference for day-ticket venue identity only; its layout is not copied.
+- This is a design deliverable, not a claim that the lake is implemented or validated. Next: translate the approved design into a data-driven authored lake definition, render it, and review the actual aerial and underwater screens before balancing stock/economy.
