@@ -1471,3 +1471,31 @@ PR #2 remains open and draft, with `mergeable=false` at the audit checkpoint. No
 1. Establish a canonical per-lake spatial contract and migrate the 80 × 64 depth data and 40 × 32 lake-bed material data into a consistent world-coordinate system with explicit resampling and save compatibility.
 2. Define stock as the authoritative individual-fish collection; derive operations count, average and biomass from it, or document and test the reconciliation contract where legacy aggregate operations state must remain.
 3. Produce the original Day-Ticket Lake blueprint before implementing its terrain and management profile.
+
+
+## Stock reconciliation implementation — 23 December 2026
+
+### Implemented on the working branch
+
+- Individual live carp records are now the reconciliation source for the Operations aggregate count and average weight.
+- Legacy aggregate-only stock is still migrated into individual fish records on load before reconciliation, preserving existing save compatibility.
+- After stocking, Operations count and average weight are recalculated from the saved individual fish collection rather than trusting the submitted batch totals.
+- After daily growth is distributed across individual fish, the Operations save is reconciled from the resulting individual weights, keeping count, average weight and biomass aligned.
+- Added a read-only `CFTStockOperations.getSummary()` interface for the operations stocking event to query the authoritative live stock summary.
+- Added browser smoke assertions for exact count/average/biomass agreement after stocking and after daily growth.
+
+### Validation
+
+- Source commit: `7bc16e498f9a3fd2bc2a20c3a3bf71bc9fb580cf`.
+- Regression test commit: `4ac688e326bc3336d8aa46925bf70e576a586f0a`.
+- Exact-head Playtest smoke and Playtest validation runs are running for `4ac688e326bc3336d8aa46925bf70e576a586f0a`. No passing result is claimed until both finish successfully.
+- Physical iPhone/iPad Safari acceptance remains outstanding.
+
+### Remaining work
+
+1. Review the exact-head CI result and fix any genuine regression before extending the data contract.
+2. Add explicit per-lake migration and save/reload assertions for legacy aggregate-only stock, zero-stock new lakes and switching between lakes with different stock populations.
+3. Continue to the unified per-lake spatial contract for depth, substrate and habitat, with explicit migration and coordinate mapping.
+4. Author the Day-Ticket Lake blueprint before building its detailed terrain and management profile.
+
+No merge, deployment, publication or spending occurred.
