@@ -169,6 +169,9 @@ if(type.name==='Catfish'){
   group.add(new THREE.Mesh(new THREE.TubeGeometry(curve,14,.012-row*.002,5,false),finMat));
  }
 }
+const socketMat=new THREE.MeshStandardMaterial({color:'#25251e',roughness:.72});
+const irisMat=new THREE.MeshStandardMaterial({color:type.name==='Pike'?'#b68a3e':'#a77c3e',roughness:.38,metalness:.08});
+const eyeMat=new THREE.MeshStandardMaterial({color:'#080b09',roughness:.22});
 for(const side of [-1,1]){
  const eyeX=L*(type.name==='Pike' ? 0.315 : type.name==='Catfish' ? 0.365 : type.name==='Tench' ? 0.385 : 0.365),u=eyeX/L+.5;
  const profile=bodyProfile(u,type);
