@@ -94,18 +94,14 @@ const server=http.createServer((req,res)=>{
   });
   if(!curveFallbackAudit.supported||!curveFallbackAudit.foundMismatch||!curveFallbackAudit.passed)failures.push(label+' curved-shoreline fallback diverged from the rendered SVG fill: '+JSON.stringify(curveFallbackAudit));
 
-  // Start depth-editor interaction checks from a clean, deterministic bathymetry state.
-  // Layout presets intentionally seed the whole lake, so retaining that fixture leaves no
-  // unpainted cells for brush, overlap and touch regressions to exercise.
-  const depthFixture=await page.evaluate(()=>{
-   const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;if(!id)return null;
-   const key='cft_construction_lake_'+id,raw=localStorage.getItem(key);
-   if(!raw)return null;
-   const state=JSON.parse(raw);state.depthGrid=Array.from({length:64},()=>Array(80).fill(null));
-   localStorage.setItem(key,JSON.stringify(state));return{key};
-  });
-  if(!depthFixture)failures.push(label+' could not prepare clean depth-editor fixture');
-  else{await page.reload({waitUntil:'domcontentloaded'});await page.waitForTimeout(350);}
+   // Start depth-editor interaction checks from an intentionally unpainted preset.
+   // Use the live editor API rather than editing localStorage and reloading: pagehide
+   // saves in-memory editor state and would otherwise overwrite a manually edited fixture.
+   const depthFixture=await page.evaluate(()=>{
+    const applied=window.CFTApplyLakeLayout?.('parkland'),state=window.CFTGetConstructionState?.(),grid=state?.depthGrid||[];
+    return{applied,valid:state?.shorelineValid,rows:grid.length,cols:grid[0]?.length||0,painted:grid.flat().filter(v=>v!==null).length};
+   });
+   if(!depthFixture?.applied?.fit||depthFixture.valid!==true||depthFixture.rows!==64||depthFixture.cols!==80||depthFixture.painted!==0)failures.push(label+' could not prepare clean depth-editor fixture: '+JSON.stringify(depthFixture));
   const walkTab=page.locator('.nav [data-go="walk"]');
   if(await walkTab.count()!==1)failures.push(label+' persistent Walk navigation entry is missing');
   else{
