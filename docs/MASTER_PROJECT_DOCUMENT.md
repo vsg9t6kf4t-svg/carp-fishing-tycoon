@@ -1686,3 +1686,5 @@ No merge, deployment, publication or spending occurred. PR #2 remains draft.
 - Fix committed in `c0afaa2b412b8287cb051e913c9a544444989c4a`: the finished-scene bathymetry clip now appends the valid saved island footprints and applies the even-odd clip rule, matching the material layer's water/island boundary.
 - This was caught by source inspection before CI verification; it is a confirmed code change, **not yet a verified passing fix**.
 - Current verification gate remains: run both browser smoke and validation workflows on the latest exact branch head, inspect any failures, then record passing evidence before closing the issue.
+
+- A further geometry review caught that the finished-scene compound clip paths were using unrotated ellipse holes, while saved islands and paint hit-testing support rotation. Updated both finished-scene bed and bathymetry clip paths to apply each island's saved rotation (`e19ef7060fa9602d14eada179ab980972fced209`). This closes a geometry mismatch found by inspection; exact-head browser verification is still outstanding.
