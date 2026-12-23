@@ -13,7 +13,7 @@ const renderer=new THREE.WebGLRenderer({antialias:false,alpha:false,powerPrefere
 // Keep the mobile baseline light; the scene is viewed at a small scale and does not need MSAA.
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.0));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;host.appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color('#123b37');scene.fog=new THREE.FogExp2('#123b37',.052);
-const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,100);camera.position.set(0,3.1,14.5);camera.lookAt(0,-1.35,0);
+const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,100);camera.position.set(0,2.6,12.8);camera.lookAt(0,-1.35,0);
 scene.add(new THREE.HemisphereLight('#d4e7d7','#263b2b',2.35));const sun=new THREE.DirectionalLight('#ffe4ae',3.1);sun.position.set(-5,9,7);scene.add(sun);
 const water=new THREE.Mesh(new THREE.PlaneGeometry(60,60,1,1),new THREE.MeshStandardMaterial({color:'#174e49',roughness:.22,metalness:.18,transparent:true,opacity:.84}));water.rotation.x=-Math.PI/2;water.position.y=-1.8;scene.add(water);
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshStandardMaterial({color:'#304a35',roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-3.2;scene.add(floor);
@@ -63,7 +63,7 @@ renderer.domElement.addEventListener('pointerdown',event=>{
 const behaviourNames=['cruise','investigate','feed','spook','recover'];
 
 function makeFish(type,index){
-const group=new THREE.Group();const L=type.len, rings=30, sides=16, positions=[],uv=[],indices=[];
+const group=new THREE.Group();const L=type.len, rings=40, sides=20, positions=[],uv=[],indices=[];
 for(let i=0;i<=rings;i++){const u=i/rings,x=(u-.5)*L;const profile=bodyProfile(u,type);for(let j=0;j<=sides;j++){const a=j/sides*Math.PI*2;positions.push(x,Math.cos(a)*type.depth*.5*profile,Math.sin(a)*type.width*.5*profile);uv.push(u,j/sides)}}
 for(let i=0;i<rings;i++)for(let j=0;j<sides;j++){const a=i*(sides+1)+j,b=a+sides+1;indices.push(a,b,a+1,b,b+1,a+1)}
 const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();
@@ -205,9 +205,9 @@ for(const side of [-1,1]){
  const eyeX=L*(type.name==='Pike' ? 0.315 : type.name==='Catfish' ? 0.365 : type.name==='Tench' ? 0.385 : 0.365),u=eyeX/L+.5;
  const profile=bodyProfile(u,type);
  const eyeZ=side*(type.width*.5*profile+.006),eyeY=type.depth*.075;
- const eyeScale=type.name==='Perch' ? 1.12 : type.name==='Tench' ? 0.78 : type.name==='Catfish' ? 0.92 : 1;const socket=new THREE.Mesh(new THREE.SphereGeometry(.078*eyeScale,14,10),socketMat);socket.scale.set(1,.82,.45);socket.position.set(eyeX,eyeY,eyeZ);group.add(socket);
- const iris=new THREE.Mesh(new THREE.SphereGeometry(.052*eyeScale,14,10),irisMat);iris.scale.set(1,.9,.5);iris.position.set(eyeX+.008,eyeY,eyeZ+side*.024);group.add(iris);
- const eye=new THREE.Mesh(new THREE.SphereGeometry(.034*eyeScale,12,10),eyeMat);eye.scale.set(1,.9,.55);eye.position.set(eyeX+.012,eyeY,eyeZ+side*.044);group.add(eye);
+ const eyeScale=type.name==='Perch' ? 0.92 : type.name==='Tench' ? 0.68 : type.name==='Catfish' ? 0.78 : 0.82;const socket=new THREE.Mesh(new THREE.SphereGeometry(.064*eyeScale,14,10),socketMat);socket.scale.set(1,.82,.45);socket.position.set(eyeX,eyeY,eyeZ);group.add(socket);
+ const iris=new THREE.Mesh(new THREE.SphereGeometry(.043*eyeScale,14,10),irisMat);iris.scale.set(1,.9,.5);iris.position.set(eyeX+.008,eyeY,eyeZ+side*.024);group.add(iris);
+ const eye=new THREE.Mesh(new THREE.SphereGeometry(.029*eyeScale,12,10),eyeMat);eye.scale.set(1,.9,.55);eye.position.set(eyeX+.012,eyeY,eyeZ+side*.044);group.add(eye);
 }
 if(type.name==='Catfish'){for(const side of [-1,1]){const barb=new THREE.Mesh(new THREE.CylinderGeometry(.009,.018,.55,5),finMat);barb.position.set(L*.49,-.04,side*.08);barb.rotation.z=-1.15;group.add(barb)}}
 scene.add(group);const actor={group,mat,tail,pectoralFins,type,state:'cruise',stateUntil:performance.now()+2500+Math.random()*5000,phase:index*1.73,turn:Math.random()*Math.PI*2,turnTarget:Math.random()*Math.PI*2,turnAt:performance.now()+1500+Math.random()*3000,depth:.3+Math.random()*1.7,targetDepth:.3+Math.random()*1.7,depthAt:performance.now()+2500+Math.random()*4000,baseY:-.45-Math.random()*1.0,orbit:index*.9,vx:0,vz:0,targetX:(Math.random()-.5)*9,targetZ:(Math.random()-.5)*7,cruise:type.speed};group.position.set((Math.random()-.5)*10,actor.baseY,(Math.random()-.5)*8);fishActors.push(actor)
