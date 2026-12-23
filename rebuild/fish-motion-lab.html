@@ -11,8 +11,8 @@ const host=document.querySelector('#scene'),err=document.querySelector('#err'),f
 try{
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;host.appendChild(renderer.domElement);
-const scene=new THREE.Scene();scene.background=new THREE.Color('#123b37');scene.fog=new THREE.FogExp2('#123b37',.038);
-const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,100);camera.position.set(0,6.7,11.2);camera.lookAt(0,0,0);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#123b37');scene.fog=new THREE.FogExp2('#123b37',.052);
+const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,100);camera.position.set(0,3.1,14.5);camera.lookAt(0,-1.35,0);
 scene.add(new THREE.HemisphereLight('#d4e7d7','#263b2b',2.35));const sun=new THREE.DirectionalLight('#ffe4ae',3.1);sun.position.set(-5,9,7);scene.add(sun);
 const water=new THREE.Mesh(new THREE.PlaneGeometry(60,60,1,1),new THREE.MeshStandardMaterial({color:'#174e49',roughness:.22,metalness:.18,transparent:true,opacity:.84}));water.rotation.x=-Math.PI/2;water.position.y=-1.8;scene.add(water);
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshStandardMaterial({color:'#304a35',roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-3.2;scene.add(floor);
@@ -249,7 +249,7 @@ if(f.tail)f.tail.rotation.y=Math.sin(time*(5.2+f.type.speed*1.8)*f.type.tailBeat
 if(f.pectoralFins)f.pectoralFins.forEach((fin,i)=>{fin.rotation.x=Math.sin(time*2.8+f.phase+i*Math.PI)*.12;fin.rotation.z=Math.sin(time*3.1+f.phase+i*Math.PI)*.16});
 if(f.mat?.userData.shader)f.mat.userData.shader.uniforms.uTime.value=time+f.phase;
 }
-water.material.color.setHSL(.49,.42,.22+.025*Math.sin(time*.2));camera.position.x=Math.sin(time*.08)*.25;camera.lookAt(0,-.5,0);renderer.render(scene,camera);
+water.material.color.setHSL(.49,.42,.22+.025*Math.sin(time*.2));camera.position.x=Math.sin(time*.08)*.16;camera.lookAt(0,-1.35,0);renderer.render(scene,camera);
 frames++;if(now-last>1000){fps.textContent='WebGL 3D · '+frames+' fps · '+fishActors.length+' swimmers';frames=0;last=now}
 });
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5))});
