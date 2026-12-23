@@ -5,7 +5,7 @@ on:
     branches:
       - rebuild/birdseye-lake-prototype
     paths:
-      - 'rebuild/fish-motion-lab.html'
+      - 'rebuild/fish-motion-lab.html'\n      - 'rebuild/birdseye-scene-study.html'
       - '.github/workflows/fish-motion-smoke.yml'
   workflow_dispatch:
 
@@ -47,6 +47,17 @@ jobs:
           await page.screenshot({ path: 'fish-motion-lab.png', fullPage: true });
           console.log(JSON.stringify({ result, errors }, null, 2));
           if (!result.canvas || result.errorVisible || !result.status.includes('swimmers') || errors.length) process.exitCode = 1;
+          const scenePage = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
+          const sceneErrors = [];
+          scenePage.on('pageerror', e => sceneErrors.push(e.message));
+          scenePage.on('console', m => { if (m.type() === 'error') sceneErrors.push(m.text()); });
+          await scenePage.goto('http://127.0.0.1:4173/birdseye-scene-study.html', { waitUntil: 'networkidle', timeout: 60000 });
+          await scenePage.waitForTimeout(5000);
+          const sceneResult = await scenePage.evaluate(() => ({ canvas: !!document.querySelector('canvas'), title: document.title }));
+          await scenePage.screenshot({ path: 'birdseye-scene-study.png', fullPage: true });
+          console.log(JSON.stringify({ sceneResult, sceneErrors }, null, 2));
+          if (!sceneResult.canvas || sceneErrors.length) process.exitCode = 1;
+          await scenePage.close();
           await browser.close();
           NODE
       - name: Upload rendered screenshot
@@ -54,5 +65,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: fish-motion-lab-render
-          path: fish-motion-lab.png
+          path: |\n            fish-motion-lab.png\n            birdseye-scene-study.png
           if-no-files-found: ignore
