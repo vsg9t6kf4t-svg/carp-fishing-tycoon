@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><meta name="theme-color" content="#071b17"><title>The Big Catch — Bird's-eye scene study</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071b17;color:#eee9d8;font-family:system-ui,-apple-system,sans-serif}#view{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}.hud{position:fixed;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.panel{background:#071611d9;border:1px solid #c6b47b66;border-radius:12px;padding:9px 12px;font-size:11px;box-shadow:0 4px 18px #0006}.panel b{display:block;font-size:13px;letter-spacing:.08em}.foot{position:fixed;bottom:14px;left:14px;right:14px;max-width:560px;background:#071611d9;border:1px solid #c6b47b55;border-radius:12px;padding:10px 12px;font-size:11px;line-height:1.45}
+</style></head><body><div id="view"></div><div class="hud"><div class="panel"><b>THE BIG CATCH</b>Bird's-eye scene study · visual checkpoint</div><div class="panel">LAKE 01 · EVENING</div></div><div class="foot">Scene composition checkpoint — lake surface, natural margins, timber swim, angler, boat and two separate rod / line / float layouts. Visual blockout only; detail and fish integration are next.</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
+const host=document.querySelector('#view');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;host.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#0a201a');scene.fog=new THREE.Fog('#0a201a',24,48);
+const camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,100);camera.position.set(0,22,23);camera.lookAt(0,0,0);
+scene.add(new THREE.HemisphereLight('#c8d9c2','#18291c',2.1));const sun=new THREE.DirectionalLight('#ffe0a1',2.6);sun.position.set(-8,15,6);scene.add(sun);
+const groundMat=new THREE.MeshStandardMaterial({color:'#263c27',roughness:1});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(38,30),groundMat);ground.rotation.x=-Math.PI/2;ground.position.y=-.28;scene.add(ground);
+const lakeShape=new THREE.Shape();lakeShape.moveTo(-12,-5);lakeShape.bezierCurveTo(-12,-10,-8,-12,-3,-11);lakeShape.bezierCurveTo(2,-12,8,-10,11,-7);lakeShape.bezierCurveTo(14,-4,12,1,10,4);lakeShape.bezierCurveTo(8,8,3,10,-2,9);lakeShape.bezierCurveTo(-7,10,-12,7,-13,3);lakeShape.bezierCurveTo(-14,0,-13,-3,-12,-5);
+const lakeGeo=new THREE.ShapeGeometry(lakeShape,48);const lakeMat=new THREE.MeshPhysicalMaterial({color:'#164b45',roughness:.23,metalness:.08,clearcoat:.8,clearcoatRoughness:.18});const lake=new THREE.Mesh(lakeGeo,lakeMat);lake.rotation.x=-Math.PI/2;lake.position.y=-.05;scene.add(lake);
+// Natural irregular reed and grass margin, with layered tones rather than a hard rectangular border.
+for(let i=0;i<240;i++){const a=Math.random()*Math.PI*2,r=10.7+Math.random()*2.1,x=Math.cos(a)*r*1.03,z=Math.sin(a)*r*.72;const h=.18+Math.random()*.5;const g=new THREE.ConeGeometry(.045+Math.random()*.045,h,4);const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:['#51613a','#78834b','#344c30','#a09258'][i%4],roughness:1}));m.position.set(x,-.04+h/2,z);m.rotation.z=(Math.random()-.5)*.35;scene.add(m)}
+// Low underwater weed patches and gravel bars visible through the clear, dark water.
+for(let i=0;i<16;i++){const x=(Math.random()-.5)*19,z=(Math.random()-.5)*14;const patch=new THREE.Mesh(new THREE.CircleGeometry(.45+Math.random()*.8,18),new THREE.MeshStandardMaterial({color:i%3?'#536343':'#7c7950',transparent:true,opacity:.26,roughness:1}));patch.rotation.x=-Math.PI/2;patch.position.set(x,.012,z);scene.add(patch)}
+// timber swim and decking
+const deckMat=new THREE.MeshStandardMaterial({color:'#66503a',roughness:.82});const darkWood=new THREE.MeshStandardMaterial({color:'#3d3025',roughness:.9});
+function box(w,h,d,mat,x,y,z,rz=0){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.rotation.y=rz;scene.add(m);return m}
+box(4.5,.22,3.25,deckMat,-8,.22,1.2,-.08);
+for(let i=0;i<11;i++)box(.035,.235,3.25,darkWood,-10.05+i*.41,.23,1.2,-.08);
+for(const x of [-9.95,-8.1,-6.25])box(.11,.18,3.35,darkWood,x,.24,1.2,-.08);
+// Angler silhouette, positioned behind rods. Body and limbs are simple readable 3D blockout forms.
+const cloth=new THREE.MeshStandardMaterial({color:'#34433b',roughness:.85}),skin=new THREE.MeshStandardMaterial({color:'#b88c68',roughness:.8}),trousers=new THREE.MeshStandardMaterial({color:'#242d29',roughness:.9}),boot=new THREE.MeshStandardMaterial({color:'#171d19',roughness:.9});
+function sphere(r,mat,x,y,z,sx=1,sy=1,sz=1){const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);scene.add(m);return m}
+sphere(.32,cloth,-8.1,.76,1.05,.82,1.1,.65);sphere(.23,skin,-8.1,1.48,.99,.9,1,.9);sphere(.24,cloth,-8.1,1.7,.96,1.08,.38,1.02);
+for(const side of [-1,1]){const leg=box(.19,.58,.2,trousers,-8.1+side*.16,.53,1.25);leg.rotation.z=side*.08;box(.22,.13,.34,boot,-8.1+side*.17,.22,1.04);}
+// Boat on the right-hand margin: hull, gunwales, seat and small outboard.
+const boatMat=new THREE.MeshStandardMaterial({color:'#a9aaa0',roughness:.48,metalness:.12}),boatDark=new THREE.MeshStandardMaterial({color:'#303a35',roughness:.7});
+const hull=new THREE.Mesh(new THREE.CapsuleGeometry(.55,2.5,6,12),boatMat);hull.scale.set(.78,.32,1);hull.rotation.y=.55;hull.position.set(7.2,.16,4.2);scene.add(hull);
+box(1.1,.12,2.1,boatDark,7.2,.43,4.2,.55);box(.32,.55,.32,boatDark,7.2,.4,5.55,.55);box(.8,.12,.24,deckMat,7.2,.58,4.2,.55);
+// Rods are independent, with distinct guides, line runs and floats. Rod A is the foreground setup.
+const rodMat=new THREE.MeshStandardMaterial({color:'#292c28',roughness:.38,metalness:.28}),lineMat=new THREE.LineBasicMaterial({color:'#c9d3c0',transparent:true,opacity:.8}),floatMat=new THREE.MeshStandardMaterial({color:'#e5a94d',roughness:.4});
+function rod(start,end,side){const curve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(...start),new THREE.Vector3(start[0]+side*.4,start[1]+.9,start[2]-1.6),new THREE.Vector3(...end));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,28,.035,7,false),rodMat);scene.add(mesh);const linePts=[new THREE.Vector3(...end),new THREE.Vector3(end[0]+side*.25,-.01,end[2]-1.8),new THREE.Vector3(end[0]+side*.75,-.01,end[2]-3.4)];const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(linePts),lineMat);scene.add(line);const float=new THREE.Group();const stem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.35,8),new THREE.MeshStandardMaterial({color:'#eee4c8'}));stem.position.y=.18;float.add(stem);const tip=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),floatMat);tip.position.y=.37;float.add(tip);float.position.copy(linePts[2]);scene.add(float);for(let i=0;i<5;i++){const t=i/5;const p=curve.getPoint(t);const guide=sphere(.045,rodMat,p.x,p.y,p.z,.7,.7,.7)}}
+rod([-8.05,1.25,-.05],[-7.0,1.55,-2.7],1);
+rod([-7.2,1.22,.1],[-4.9,1.45,-3.3],-1);
+// A pair of small ripple rings at float positions gives the lines a visible destination.
+for(const [x,z] of [[-6.25,-3.45],[-4.15,-4.05]])for(let i=0;i<3;i++){const ring=new THREE.Mesh(new THREE.RingGeometry(.22+i*.17,.24+i*.17,40),new THREE.MeshBasicMaterial({color:'#9fc0aa',transparent:true,opacity:.25-i*.05,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(x,.025+i*.002,z);scene.add(ring)}
+// Subtle shoreline stones and marginal plants
+for(let i=0;i<80;i++){const a=Math.random()*Math.PI*2,r=11.2+Math.random()*1.1;const s=sphere(.08+Math.random()*.1,new THREE.MeshStandardMaterial({color:['#56604a','#77715a','#3d4a3a'][i%3],roughness:1}),Math.cos(a)*r,-.015,Math.sin(a)*r*.72,1,.55,1.1)}
+const clock=new THREE.Clock();renderer.setAnimationLoop(()=>{const t=clock.getElapsedTime();lake.material.roughness=.22+.018*Math.sin(t*.4);camera.position.x=Math.sin(t*.09)*.13;camera.lookAt(0,0,0);renderer.render(scene,camera)});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7))});
+</script></body></html>
