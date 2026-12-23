@@ -5,7 +5,8 @@ on:
     branches:
       - rebuild/birdseye-lake-prototype
     paths:
-      - 'rebuild/fish-motion-lab.html'\n      - 'rebuild/birdseye-scene-study.html'
+      - 'rebuild/fish-motion-lab.html'
+      - 'rebuild/birdseye-scene-study.html'
       - '.github/workflows/fish-motion-smoke.yml'
   workflow_dispatch:
 
@@ -65,5 +66,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: fish-motion-lab-render
-          path: |\n            fish-motion-lab.png\n            birdseye-scene-study.png
+          path: |
+            fish-motion-lab.png
+            birdseye-scene-study.png
           if-no-files-found: ignore
