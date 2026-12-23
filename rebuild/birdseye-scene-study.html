@@ -14,7 +14,7 @@ const groundMat=new THREE.MeshStandardMaterial({color:'#263c27',roughness:1});
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(38,30),groundMat);ground.rotation.x=-Math.PI/2;ground.position.y=-.28;scene.add(ground);
 const lakeShape=new THREE.Shape();lakeShape.moveTo(-12,-5);lakeShape.bezierCurveTo(-12,-10,-8,-12,-3,-11);lakeShape.bezierCurveTo(2,-12,8,-10,11,-7);lakeShape.bezierCurveTo(14,-4,12,1,10,4);lakeShape.bezierCurveTo(8,8,3,10,-2,9);lakeShape.bezierCurveTo(-7,10,-12,7,-13,3);lakeShape.bezierCurveTo(-14,0,-13,-3,-12,-5);
 const lakeGeo=new THREE.ShapeGeometry(lakeShape,72);
-const lakeMat=new THREE.MeshPhysicalMaterial({color:'#164b45',roughness:.2,metalness:.04,clearcoat:1,clearcoatRoughness:.12});
+const lakeMat=new THREE.MeshPhysicalMaterial({color:'#1b5a54',roughness:.28,metalness:.025,clearcoat:.72,clearcoatRoughness:.2});
 lakeMat.onBeforeCompile=(shader)=>{
  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vLakeWorld;');
  shader.vertexShader=shader.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvLakeWorld=(modelMatrix*vec4(transformed,1.0)).xyz;');
@@ -47,7 +47,19 @@ for(let i=0;i<310;i++){
  const g=new THREE.Mesh(new THREE.ConeGeometry(width,h,5),reedMats[Math.floor(Math.random()*reedMats.length)]);
  g.position.set(x,-.04+h/2,z);g.rotation.z=shoreRand(-.28,.28);g.rotation.x=shoreRand(-.12,.12);scene.add(g);
 }
-// Underwater detail will be added as soft, irregular submerged forms; avoid hard circular placeholder patches.\n// timber swim and decking
+// Underwater detail will be added as soft, irregular submerged forms; avoid hard circular placeholder patches.\n// Submerged gravel and weed marks: irregular flattened forms give the water some readable depth without hard circular decals.
+const submergedMats=['#64745a','#7b8060','#435f50','#8a8462'].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1,transparent:true,opacity:.24,depthWrite:false}));
+for(let i=0;i<58;i++){
+ const x=shoreRand(-11.2,10.8),z=shoreRand(-9.2,8.2);
+ if(!pointInShore(x,z))continue;
+ const pebble=new THREE.Mesh(new THREE.SphereGeometry(1,9,6),submergedMats[i%submergedMats.length]);
+ const length=shoreRand(.18,.52);
+ pebble.position.set(x,.018+(i%5)*.0005,z);
+ pebble.scale.set(length,shoreRand(.018,.035),shoreRand(.10,.27));
+ pebble.rotation.y=shoreRand(0,Math.PI);
+ scene.add(pebble);
+}
+// timber swim and decking
 const deckMat=new THREE.MeshStandardMaterial({color:'#66503a',roughness:.82});const darkWood=new THREE.MeshStandardMaterial({color:'#3d3025',roughness:.9});
 function box(w,h,d,mat,x,y,z,rz=0){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.rotation.y=rz;scene.add(m);return m}
 box(4.5,.22,3.25,deckMat,-8,.22,1.2,-.08);
