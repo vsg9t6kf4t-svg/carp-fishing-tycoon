@@ -9,8 +9,9 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 const host=document.querySelector('#scene'),err=document.querySelector('#err'),fps=document.querySelector('#fps');
 try{
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;host.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:false,alpha:false,powerPreference:'high-performance'});
+// Keep the mobile baseline light; the scene is viewed at a small scale and does not need MSAA.
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.0));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;host.appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color('#123b37');scene.fog=new THREE.FogExp2('#123b37',.052);
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,100);camera.position.set(0,3.1,14.5);camera.lookAt(0,-1.35,0);
 scene.add(new THREE.HemisphereLight('#d4e7d7','#263b2b',2.35));const sun=new THREE.DirectionalLight('#ffe4ae',3.1);sun.position.set(-5,9,7);scene.add(sun);
