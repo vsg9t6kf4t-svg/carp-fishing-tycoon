@@ -1058,7 +1058,7 @@ function renderScene(){
  const islandFor=(x,y)=>islands.find(o=>{if(!o||![o.x,o.y,o.rx,o.ry].every(Number.isFinite)||o.rx<18||o.ry<14)return false;const a=-(Number(o.rotation)||0)*Math.PI/180,dx=x-o.x,dy=y-o.y,lx=dx*Math.cos(a)-dy*Math.sin(a),ly=dx*Math.sin(a)+dy*Math.cos(a);return(lx*lx)/(o.rx*o.rx*.72)+(ly*ly)/(o.ry*o.ry*.72)<=1});
  habitat.slice(0,180).forEach(o=>{
   if(!o||!Number.isFinite(o.x)||!Number.isFinite(o.y)||['reeds','lilies','path'].includes(o.type))return;
-  if(window.CFTLakeGeometry?.contains?.(o.x,o.y)){if(islandFor(o.x,o.y))islandTrees.push(o);return;}
+  const island=islandFor(o.x,o.y);if(island){islandTrees.push(o);return;}if(window.CFTLakeGeometry?.contains?.(o.x,o.y))return;
   const palette=treePalette[o.type]||treePalette.shrub,scale=o.type==='shrub'?.62:o.type==='pine'?.88:1,angle=Number(o.rotation)||0;
   const g=node('g',{transform:'translate('+o.x+' '+o.y+') rotate('+angle+') scale('+scale+')','aria-label':o.type||'tree'});
   g.append(node('ellipse',{cx:3,cy:8,rx:17,ry:9,fill:'#263e2b','fill-opacity':'.28'}));
@@ -1073,7 +1073,7 @@ function renderScene(){
  try{bedGrid=JSON.parse(localStorage.getItem('cft_materials_lake_'+lakeId)||'null')}catch(_){}
  const bedColors={gravel:'#c6b58b',silt:'#9b886e',clay:'#a76e58',weed:'#567c48'};
  if(Array.isArray(bedGrid)&&bedGrid.length===64&&bedGrid.every(row=>Array.isArray(row)&&row.length===80)){
-  const bedClip=node('clipPath',{id:'cftPlayerBedClip'});bedClip.append(node('path',{d}));defs.append(bedClip);
+  const bedClip=node('clipPath',{id:'cftPlayerBedClip'});const bedClipPath=node('path',{d:islands.reduce((path,o)=>{if(!o||![o.x,o.y,o.rx,o.ry].every(Number.isFinite)||o.rx<18||o.ry<14)return path;return path+' M'+(o.x-o.rx)+' '+o.y+' a'+o.rx+' '+o.ry+' 0 1 0 '+(2*o.rx)+' 0 a'+o.rx+' '+o.ry+' 0 1 0 '+(-2*o.rx)+' 0 Z'},d)});bedClipPath.setAttribute('clip-rule','evenodd');bedClip.append(bedClipPath);defs.append(bedClip);
   const bed=node('g',{'data-render-layer':'lake-bed-materials','clip-path':'url(#cftPlayerBedClip)'});
   for(let y=0;y<64;y++)for(let x=0;x<80;x++){const kind=bedGrid[y][x],color=bedColors[kind];if(!color)continue;bed.append(node('rect',{x:x*12.5,y:y*(810/64),width:12.7,height:810/64+.4,fill:color,'fill-opacity':kind==='weed'?'.58':'.48'}));}
   scene.append(bed);
