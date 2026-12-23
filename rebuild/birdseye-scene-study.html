@@ -121,7 +121,7 @@ function rod(start,end,side){
  const tip=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),floatMat);tip.position.y=.37;float.add(tip);scene.add(float);
  for(let i=0;i<5;i++){const t=i/5,p=curve.getPoint(t);sphere(.045,rodMat,p.x,p.y,p.z,.7,.7,.7)}
  const rodTip=new THREE.Vector3(...end);
- const initialTarget=new THREE.Vector3(end[0]+side*.75,.015,end[2]-3.4);
+ const initialTarget=new THREE.Vector3(end[0]+side*.75,.015,end[2]-3.4);float.position.copy(initialTarget);
  return {rodTip,line,linePositions,float,side,target:initialTarget.clone(),castFrom:initialTarget.clone(),castStart:0,casting:false,castDuration:1.05,settled:false};
 }
 const rods=[rod([-8.05,1.25,-.05],[-7.0,1.55,-2.7],1),rod([-7.2,1.22,.1],[-4.9,1.45,-3.3],-1)];
