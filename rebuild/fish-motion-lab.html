@@ -116,7 +116,10 @@ f.depth+=(f.targetDepth-f.depth)*Math.min(1,dt*(f.state==='feed'?.2:.12));
 const dx=f.targetX-f.group.position.x,dz=f.targetZ-f.group.position.z,dist=Math.hypot(dx,dz);
 if(dist<1.1){f.targetX=(Math.random()-.5)*13;f.targetZ=(Math.random()-.5)*10}
 const stateSpeed=f.state==='investigate'?.58:f.state==='feed'?.28:f.state==='spook'?2.05:f.state==='recover'?.62:1;const pace=f.cruise*stateSpeed*(.78+.22*Math.sin(time*.55+f.phase))*(1+f.type.school*.05*Math.sin(time*.24+f.phase));
-const desiredX=(dx/(dist||1))*pace,desiredZ=(dz/(dist||1))*pace;
+let desiredX=(dx/(dist||1))*pace,desiredZ=(dz/(dist||1))*pace;
+let separateX=0,separateZ=0;
+for(const other of fishActors){if(other===f)continue;const sx=f.group.position.x-other.group.position.x,sz=f.group.position.z-other.group.position.z,sd=Math.hypot(sx,sz);if(sd>0.001&&sd<2.15){const push=(2.15-sd)/2.15;separateX+=(sx/sd)*push;separateZ+=(sz/sd)*push}}
+const separation=Math.hypot(separateX,separateZ);if(separation>.001){desiredX+=separateX/separation*pace*.82;desiredZ+=separateZ/separation*pace*.82}
 const steer=Math.min(1,dt*(f.state==='spook'?1.8:dist<2?1.2:.48));f.vx+=(desiredX-f.vx)*steer;f.vz+=(desiredZ-f.vz)*steer;
 f.group.position.x+=f.vx*dt;f.group.position.z+=f.vz*dt;
 const velocity=Math.hypot(f.vx,f.vz);const desiredYaw=Math.atan2(-f.vz,f.vx);
