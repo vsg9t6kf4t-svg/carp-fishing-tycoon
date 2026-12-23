@@ -102,26 +102,29 @@ for(const side of [-1,1]){
  const lineCurve=new THREE.CatmullRomCurve3(linePoints);
  group.add(new THREE.Mesh(new THREE.TubeGeometry(lineCurve,30,.009,4,false),lateralMat));
 }
-// Subtle operculum arcs, small mouth and paired pelvic fins give the head and underside clearer anatomy.
+// Gill plates follow the actual body cross-section instead of floating as straight decorative arcs.
 const gillMat=new THREE.MeshStandardMaterial({color:new THREE.Color(type.color).multiplyScalar(.48),roughness:.72});
 for(const side of [-1,1]){
- const gillPoints=[
-  new THREE.Vector3(L*.285,type.depth*.19,side*type.width*.205),
-  new THREE.Vector3(L*.265,type.depth*.08,side*type.width*.245),
-  new THREE.Vector3(L*.255,-type.depth*.08,side*type.width*.245),
-  new THREE.Vector3(L*.285,-type.depth*.20,side*type.width*.19)
- ];
+ const gillPoints=[];
+ const gx=L*.255,u=gx/L+.5;
+ const profile=Math.pow(Math.sin(Math.PI*u),.68)*(0.62+0.38*Math.sin(Math.PI*u))*(0.88+0.24*u)*(1-0.24*Math.pow(1-u,5));
+ for(let k=0;k<=12;k++){
+  const a=.58+(k/12)*1.92;
+  gillPoints.push(new THREE.Vector3(gx+Math.sin((k/12)*Math.PI)*L*.018,Math.cos(a)*type.depth*.5*profile,side*(Math.sin(a)*type.width*.5*profile+.009)));
+ }
  const gillCurve=new THREE.CatmullRomCurve3(gillPoints);
- const gill=new THREE.Mesh(new THREE.TubeGeometry(gillCurve,12,.012,5,false),gillMat);group.add(gill);
+ group.add(new THREE.Mesh(new THREE.TubeGeometry(gillCurve,24,.014,5,false),gillMat));
 }
-const mouth=new THREE.Mesh(new THREE.SphereGeometry(.055,10,7),new THREE.MeshStandardMaterial({color:'#30251c',roughness:.8}));
-mouth.scale.set(1,.55,.85);mouth.position.set(L*.475,-.025,0);group.add(mouth);
+// Give the snout a soft, integrated lip shape; keep the dark mouth tucked into its front edge.
+const snoutMat=new THREE.MeshStandardMaterial({color:new THREE.Color(type.color).multiplyScalar(1.12),roughness:.42});
+const snout=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),snoutMat);
+snout.scale.set(L*.065,type.depth*.105,type.width*.145);
+snout.position.set(L*.432,-.008,0);group.add(snout);
+const mouth=new THREE.Mesh(new THREE.SphereGeometry(.043,12,8),new THREE.MeshStandardMaterial({color:'#30251c',roughness:.8}));
+mouth.scale.set(1,.55,1.12);mouth.position.set(L*.485,-.012,0);group.add(mouth);
 for(const side of [-1,1]){
  const pelvic=fin([[L*.015,-type.depth*.25,side*type.width*.28],[-L*.055,-type.depth*.43,side*type.width*.43],[-L*.16,-type.depth*.27,side*type.width*.32]]);
 }
-const socketMat=new THREE.MeshStandardMaterial({color:'#3d3325',roughness:.55});
-const eyeMat=new THREE.MeshStandardMaterial({color:'#090b09',roughness:.12,metalness:.12});
-const irisMat=new THREE.MeshStandardMaterial({color:'#c49a55',roughness:.28,metalness:.18});
 for(const side of [-1,1]){
  const eyeX=L*.365,u=eyeX/L+.5;
  const profile=Math.pow(Math.sin(Math.PI*u),.68)*(0.62+0.38*Math.sin(Math.PI*u))*(0.88+0.24*u)*(1-0.24*Math.pow(1-u,5));
