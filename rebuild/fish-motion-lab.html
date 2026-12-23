@@ -24,18 +24,20 @@ function bodyProfile(u,type){
  const head=1-(type.headTaper??.18)*Math.pow(Math.max(0,(u-.62)/.38),2);
  const peduncle=1-(type.peduncle??.24)*Math.pow(Math.max(0,(.5-u)*2),5);
  const belly=1+(type.belly??.08)*Math.exp(-Math.pow((u-.40)/.23,2));
- return taper*Math.max(.2,shoulder)*Math.max(.3,head)*Math.max(.35,peduncle)*belly;
+ const headFullness=1+(type.headFullness??.08)*Math.exp(-Math.pow((u-.79)/.17,2));
+ const tailPinch=1-(type.tailPinch??.08)*Math.exp(-Math.pow(u/.13,2));
+ return taper*Math.max(.2,shoulder)*Math.max(.3,head)*Math.max(.35,peduncle)*belly*headFullness*tailPinch;
 }
 // Longitudinal rings create a deformable fish body. Vertex shader applies a travelling tail wave.
 const fishTypes=[
-{name:'Mirror carp',len:2.15,depth:.72,width:.54,bodyExponent:.62,shoulder:.48,headTaper:.13,peduncle:.30,belly:.14,finScale:1.2,tailFork:.42,color:'#a98245',speed:.72,tail:.31,bodyWave:1.0,tailBeat:1.0,turnRate:2.0,school:0.35},
-{name:'Common carp',len:2.25,depth:.68,width:.52,bodyExponent:.65,shoulder:.44,headTaper:.10,peduncle:.28,belly:.12,finScale:1.16,tailFork:.38,color:'#b18b4c',speed:.78,tail:.3,bodyWave:.92,tailBeat:1.05,turnRate:1.8,school:0.42},
+{name:'Mirror carp',len:2.15,depth:.72,width:.54,bodyExponent:.62,shoulder:.48,headTaper:.13,peduncle:.30,belly:.17,headFullness:.13,tailPinch:.10,finScale:1.2,tailFork:.42,color:'#a98245',speed:.72,tail:.31,bodyWave:1.0,tailBeat:1.0,turnRate:2.0,school:0.35},
+{name:'Common carp',len:2.25,depth:.68,width:.52,bodyExponent:.65,shoulder:.44,headTaper:.10,peduncle:.28,belly:.15,headFullness:.12,tailPinch:.10,finScale:1.16,tailFork:.38,color:'#b18b4c',speed:.78,tail:.3,bodyWave:.92,tailBeat:1.05,turnRate:1.8,school:0.42},
 {name:'Tench',len:1.75,depth:.58,width:.43,color:'#697442',speed:.48,tail:.2,bodyWave:.72,tailBeat:.78,turnRate:1.25,school:0.18},
-{name:'Pike',len:2.8,depth:.34,width:.3,bodyExponent:1.05,shoulder:.16,headTaper:.72,peduncle:.42,belly:-.06,finScale:1.25,tailFork:.62,color:'#68784d',speed:1.15,tail:.42,bodyWave:.55,tailBeat:1.35,turnRate:1.1,school:.04},
-{name:'Perch',len:1.45,depth:.58,width:.39,bodyExponent:.48,shoulder:.22,headTaper:.28,peduncle:.30,belly:.03,finScale:1.38,tailFork:.48,color:'#a97837',speed:.92,tail:.27,bodyWave:1.15,tailBeat:1.25,turnRate:2.8,school:.82},
-{name:'Bream',len:1.8,depth:.91,width:.43,bodyExponent:.42,shoulder:.12,headTaper:.34,peduncle:.44,belly:.18,finScale:1.12,tailFork:.52,color:'#9c8c68',speed:.56,tail:.2,bodyWave:.78,tailBeat:.82,turnRate:1.45,school:.72},
+{name:'Pike',len:2.8,depth:.34,width:.3,bodyExponent:1.05,shoulder:.16,headTaper:.72,peduncle:.42,belly:-.06,headFullness:-.12,tailPinch:.18,finScale:1.25,tailFork:.62,color:'#68784d',speed:1.15,tail:.42,bodyWave:.55,tailBeat:1.35,turnRate:1.1,school:.04},
+{name:'Perch',len:1.45,depth:.58,width:.39,bodyExponent:.48,shoulder:.22,headTaper:.28,peduncle:.30,belly:.04,headFullness:.05,tailPinch:.12,finScale:1.38,tailFork:.48,color:'#a97837',speed:.92,tail:.27,bodyWave:1.15,tailBeat:1.25,turnRate:2.8,school:.82},
+{name:'Bream',len:1.8,depth:.91,width:.43,bodyExponent:.42,shoulder:.12,headTaper:.34,peduncle:.44,belly:.20,headFullness:-.05,tailPinch:.16,finScale:1.12,tailFork:.52,color:'#9c8c68',speed:.56,tail:.2,bodyWave:.78,tailBeat:.82,turnRate:1.45,school:.72},
 {name:'Roach',len:1.5,depth:.47,width:.35,bodyExponent:.55,shoulder:.25,headTaper:.30,peduncle:.36,belly:.02,finScale:1.12,tailFork:.40,color:'#9b9d8a',speed:.85,tail:.25,bodyWave:1.12,tailBeat:1.18,turnRate:2.5,school:.88},
-{name:'Catfish',len:2.65,depth:.53,width:.48,bodyExponent:.70,shoulder:.58,headTaper:.04,peduncle:.52,belly:.06,finScale:1.28,tailFork:.12,color:'#66695b',speed:.43,tail:.18,bodyWave:1.35,tailBeat:.7,turnRate:.85,school:.02}
+{name:'Catfish',len:2.65,depth:.53,width:.48,bodyExponent:.70,shoulder:.58,headTaper:.04,peduncle:.52,belly:.08,headFullness:.22,tailPinch:.12,finScale:1.28,tailFork:.12,color:'#66695b',speed:.43,tail:.18,bodyWave:1.35,tailBeat:.7,turnRate:.85,school:.02}
 ];
 const fishActors=[];
 const baitPoint=new THREE.Vector3(1.8,-2.05,-1.4);
