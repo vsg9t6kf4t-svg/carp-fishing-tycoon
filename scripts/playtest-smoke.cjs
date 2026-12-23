@@ -36,6 +36,37 @@ const server=http.createServer((req,res)=>{
    await page.evaluate(({key,previous})=>{if(previous===null)localStorage.removeItem(key);else localStorage.setItem(key,previous)},dayTicketBefore);
    await page.reload({waitUntil:'domcontentloaded'});await page.waitForTimeout(350);
   }
+  // Exercise the visible island tool, then verify the new island survives a full page reload.
+  const islandFixture=await page.evaluate(()=>{
+   const applied=window.CFTApplyLakeLayout?.('day-ticket'),state=window.CFTGetConstructionState?.();
+   if(!applied?.fit||!state?.islands?.length)return null;
+   const inside=(x,y)=>window.CFTLakeGeometry?.contains(x,y)===true;
+   let point=null;
+   for(let y=130;y<700&&!point;y+=12)for(let x=130;x<900&&!point;x+=12){
+    if(!inside(x,y))continue;
+    const clear=Array.from({length:32},(_,i)=>i*Math.PI/16).every(a=>inside(x+Math.cos(a)*60,y+Math.sin(a)*42));
+    const away=state.islands.every(o=>Math.hypot((x-o.x)/110,(y-o.y)/90)>1);
+    if(clear&&away)point={x,y};
+   }
+   return point?{point,before:state.islands.length,id:state.lakeId}:null;
+  });
+  if(!islandFixture)failures.push(label+' could not find a valid second-island placement point in the Day-Ticket water');
+  else{
+   await page.locator('.nav [data-go="map"]').click({force:true});
+   await page.waitForFunction(()=>document.querySelector('#map')?.classList.contains('active'));
+   await page.locator('#islandTool').click({force:true});
+   const mapBox=await page.locator('#mapSvg').boundingBox();
+   if(!mapBox)failures.push(label+' construction map is not visible for island placement');
+   else{
+    const x=mapBox.x+islandFixture.point.x/1000*mapBox.width,y=mapBox.y+islandFixture.point.y/810*mapBox.height;
+    await page.mouse.click(x,y);await page.waitForTimeout(100);
+    const placed=await page.evaluate(()=>({count:window.CFTGetConstructionState?.().islands?.length||0,saved:(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;return JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}').islands?.length||0})()}));
+    if(placed.count!==islandFixture.before+1||placed.saved!==placed.count)failures.push(label+' visible Place island interaction did not add and save exactly one island: '+JSON.stringify({islandFixture,placed}));
+    await page.reload({waitUntil:'domcontentloaded'});await page.waitForTimeout(350);
+    const restored=await page.evaluate(()=>({count:window.CFTGetConstructionState?.().islands?.length||0,saved:(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;return JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}').islands?.length||0})()}));
+    if(restored.count!==placed.count||restored.saved!==placed.count)failures.push(label+' placed island did not survive save/reload: '+JSON.stringify({placed,restored}));
+   }
+  }
   // Legacy 40 x 32 lake-bed saves must migrate once to the shared 80 x 64 grid without losing painted cells.
   const materialMigration=await page.evaluate(()=>{
    const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;if(!id)return null;
