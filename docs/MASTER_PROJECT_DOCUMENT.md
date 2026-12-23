@@ -1382,3 +1382,62 @@ Complete Workstream 0: inspect the current branch and produce the keep/rework/re
 ### Change-control safeguards
 
 Keep work on the existing development branch unless a separate branch is justified. Preserve user saves and historical project records. No merge, deployment, publishing, paid service or spending without explicit approval. Update this master document with material decisions, completed work, test evidence and known limitations.
+
+
+---
+
+## Existing-build audit — 23 December 2026
+
+### Scope and evidence
+
+Reviewed the current `fix/mobile-editor-feedback-2026-12-17` branch's `index.html`, `scripts/playtest-smoke.cjs`, PR #2 metadata and existing master-document decisions. The application is currently a large single-page HTML file with substantial inline CSS/JavaScript; several expected standalone module paths (including `src/site-lake-registry.js` and `src/stock-fishing.js`) do not exist on this branch. The implementation is therefore more tightly coupled than a modular file layout would suggest.
+
+PR #2 remains open and draft, with `mergeable=false` at the audit checkpoint. No merge or deployment is recommended as part of this work. The queried workflow-run lookup for the previously recorded head SHA returned no runs; this is not evidence of a passing current-head CI result. Exact-head validation must be rechecked after the next source change.
+
+### Keep
+
+- **Per-lake save scoping and registry concepts:** the current build has active-lake switching and lake-scoped construction, landscaping, operations and stock persistence. This is valuable foundation, but migration and cross-system consistency need dedicated tests before extension.
+- **Shoreline geometry safeguards:** polygon validation, self-intersection checks, point-in-lake tests, nearest-bank placement and swim anchoring are useful editor foundations.
+- **Depth editor foundation:** the 80 × 64 depth grid, paint tools, smooth raster rendering and clipping concepts are worth retaining as a starting point. The current implementation should not be treated as a finished bathymetry authoring pipeline.
+- **Touch-aware landscape editing:** SVG coordinate conversion, object placement validation, save scoping and undo/redo are useful components to retain after mobile regression.
+- **Individual carp identity and match simulation:** persistent individual fish records and simulated match results can support management gameplay. Retain match events as customer/venue operations, not as player-controlled fishing.
+- **Existing smoke-test coverage:** tests exercise lake switching, saves, construction, depth painting, landscape placement and some mobile viewport behaviours. Extend and correct them rather than discarding the suite wholesale.
+
+### Rework
+
+- **Lake data model:** the current depth grid is 80 × 64, while the lake-bed material summary reads a separate 40 × 32 grid. These independent resolutions and data paths risk misalignment and inconsistent underwater information. Move towards one explicit per-lake spatial data model (or a documented shared coordinate system) for depth, substrate and habitat layers, with migration and coverage checks.
+- **Starter lake creation:** three named waters and four schematic presets are not three authored fisheries. The preset apply function supplies generic shoreline and swim coordinates; it does not deliver finished contours, substrate maps, habitat compositions, facilities, stock profiles or management scenarios. Replace these with three reviewed original blueprints and data-driven lake definitions.
+- **Management balance:** the operations model has useful visible loops (feeding, water testing, aeration, stocking and day advancement), but it remains explicitly labelled a prototype. Several role differences are currently simple hard-coded target biomass values rather than fully authored lake profiles. Rework the model so each lake's physical and ecological data drives capacity, oxygen demand, maintenance, customer capacity and financial outcomes coherently.
+- **Stock-to-operations integration:** individual carp records and the operations summary coexist, but the operations model also maintains aggregate carp count/average/biomass state. Define a single source of truth or robust synchronisation contract to avoid divergence after stocking, growth, losses and lake switching.
+- **NPC/customer activity UI:** the Walk the fishery pane includes player-triggered casting, landing and weighing actions. Rework it into atmospheric customer/venue activity and management-relevant observations; simulated match outcomes can remain.
+- **Architecture and tests:** the large monolithic page makes system boundaries and regression ownership difficult. Avoid a risky wholesale rewrite, but extract/define clear data contracts and isolate new lake-definition and management logic as the next features are built. Remove or rewrite tests that currently assert prohibited player-controlled catch/weigh behaviour.
+
+### Remove from the player experience
+
+- Player-controlled `Landing a fish` and `Weighing a catch` actions, their explanatory prompts and their direct stock mutation flow. The smoke test currently expects these actions and must be updated in the same change.
+- Any future playable fishing controls. Do not add casting, bite indication, striking, reeling or landing mechanics. NPC/customer simulation and match resolution remain permitted as management abstractions.
+- Treating the four terrain presets as finished starter lakes. They may remain as editor experiments or be repurposed, but they must not be presented as the approved Match, Specimen and Day-Ticket designs.
+
+### Priority risks
+
+1. **Spatial inconsistency:** depth and substrate use different grid resolutions and separate storage/rendering paths. This is the highest-priority foundation issue before authoring detailed underwater maps.
+2. **Prototype economics/ecology:** current formulas are useful for a playable prototype but are not yet calibrated or sufficiently driven by each lake's authored features.
+3. **Duplicated stock state:** individual fish and aggregate operations state need a clear reconciliation rule.
+4. **Scope conflict:** existing catch/weigh UI and tests contradict the agreed management-first product direction.
+5. **Mobile validation:** Chromium automation is not equivalent to physical iPhone/iPad Safari acceptance; no current physical Safari pass is established by this audit.
+6. **Branch/CI status:** PR #2 is draft and non-mergeable. Do not treat its existence or historical test results as a release-ready baseline.
+
+### Recommended implementation order
+
+1. Remove player-controlled catch/weigh interactions and update the corresponding tests, while preserving simulated match results.
+2. Define and test a unified per-lake spatial data contract for depth, substrate and habitat; preserve existing saves through explicit migration.
+3. Define a single source-of-truth contract for individual stock and operations aggregates.
+4. Produce the complete Day-Ticket Lake blueprint and encode it as an authored lake definition.
+5. Implement and validate the first lake against the previously agreed acceptance gate.
+6. Repeat the dossier/build/validation process for Match and Specimen.
+
+### Audit conclusion
+
+**Do not start by polishing the four existing terrain presets.** Retain the useful geometry, touch, persistence and management foundations, but first resolve the spatial-data and stock-state contracts and remove the prohibited catch/weigh loop. Then build the Day-Ticket Lake as the first fully authored, data-driven fishery. This is a targeted rework, not a recommendation to throw away the whole prototype.
+
+**Status:** source-level audit completed. No source code was changed in this audit. No physical iPhone/iPad Safari validation or current-head passing CI result is claimed.
