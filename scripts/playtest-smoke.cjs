@@ -281,8 +281,8 @@ const server=http.createServer((req,res)=>{
   // Seed isolated saved-layer data before auditing the finished-scene renderer.
   // The real editor paint/persistence workflows are exercised immediately afterwards.
   const finishedLayerFixture=await page.evaluate(()=>{
-   const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,geometry=window.CFTLakeGeometry,state=window.CFTGetConstructionState?.()||{},island=state.islands?.[0];
-   if(!id||!geometry?.contains||!geometry?.distance||!island)return null;
+   const applied=window.CFTApplyLakeLayout?.('day-ticket'),id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id,geometry=window.CFTLakeGeometry,state=window.CFTGetConstructionState?.()||{},island=state.islands?.[0];
+   if(!applied?.fit||!id||!geometry?.contains||!geometry?.distance||!island)return null;
    const bankKey='cft_bankaccess_lake_'+id,bedKey='cft_materials_lake_'+id,landscapeKey='cft_landscape_lake_'+id;
    const previousBank=localStorage.getItem(bankKey),previousBed=localStorage.getItem(bedKey),previousLandscape=localStorage.getItem(landscapeKey);
    const bank=Array.from({length:32},()=>Array(40).fill(null)),bed=Array.from({length:64},()=>Array(80).fill(null));
