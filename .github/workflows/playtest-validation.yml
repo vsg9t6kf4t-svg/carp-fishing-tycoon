@@ -1,7 +1,7 @@
 name: Playtest validation
 on:
   push:
-    branches: [main, fix/mobile-editor-feedback-2026-12-17]
+    branches: [main, fix/mobile-editor-feedback-2026-12-17, work/management-first-day-ticket-2026-12-23]
   pull_request:
     branches: [main]
 jobs:
