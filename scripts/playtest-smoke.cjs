@@ -24,6 +24,18 @@ const server=http.createServer((req,res)=>{
   page.on('console',m=>{if(m.type()==='error')failures.push(label+' console: '+m.text())});
   await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
   await page.waitForTimeout(700);
+  // The authored Day-Ticket preset must create a valid shoreline, ten bank swims and a populated 80 x 64 depth surface.
+  const dayTicketBefore=await page.evaluate(()=>{
+   const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;if(!id)return null;
+   const key='cft_construction_lake_'+id;return{key,previous:localStorage.getItem(key)};
+  });
+  if(!dayTicketBefore)failures.push(label+' could not prepare Day-Ticket blueprint fixture');
+  else{
+   const dayTicket=await page.evaluate(()=>{const applied=window.CFTApplyLakeLayout?.('day-ticket'),state=window.CFTGetConstructionState?.(),grid=state?.depthGrid||[],values=grid.flat().filter(Number.isFinite);return{applied,valid:state?.shorelineValid,pegs:state?.pegs?.length||0,rows:grid.length,cols:grid[0]?.length||0,depthCells:values.length,min:values.length?Math.min(...values):null,max:values.length?Math.max(...values):null}});
+   if(!dayTicket.applied?.fit||dayTicket.valid!==true||dayTicket.pegs!==10||dayTicket.rows!==64||dayTicket.cols!==80||dayTicket.depthCells<100||dayTicket.min<.6||dayTicket.max>4.8)failures.push(label+' authored Day-Ticket layout failed geometry/swim/bathymetry acceptance: '+JSON.stringify(dayTicket));
+   await page.evaluate(({key,previous})=>{if(previous===null)localStorage.removeItem(key);else localStorage.setItem(key,previous)},dayTicketBefore);
+   await page.reload({waitUntil:'domcontentloaded'});await page.waitForTimeout(350);
+  }
   // Legacy 40 x 32 lake-bed saves must migrate once to the shared 80 x 64 grid without losing painted cells.
   const materialMigration=await page.evaluate(()=>{
    const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;if(!id)return null;
