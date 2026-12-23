@@ -1,7 +1,7 @@
 name: Playtest smoke tests
 on:
   push:
-    branches: [rebuild/core-editor, fix/mobile-editor-feedback-2026-12-17]
+    branches: [rebuild/core-editor, fix/mobile-editor-feedback-2026-12-17, work/management-first-day-ticket-2026-12-23]
   pull_request:
     branches: [main]
   workflow_dispatch:
