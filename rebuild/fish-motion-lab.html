@@ -88,7 +88,7 @@ function fin(points,material=finMat){
  // Tail fork is built in the fish's vertical plane and begins inside the caudal peduncle.
  const tail=new THREE.Group();tail.name='tail-fin-group';tail.position.x=-L*.465;group.add(tail);
  const upperTail=fin([[0,0,0],[-L*.235,type.depth*.35,0],[-L*.16,type.depth*.055,0]]);group.remove(upperTail);tail.add(upperTail);upperTail.position.x+=L*.465;const lowerTail=fin([[0,0,0],[-L*.16,-type.depth*.055,0],[-L*.235,-type.depth*.35,0]]);group.remove(lowerTail);tail.add(lowerTail);lowerTail.position.x+=L*.465;
- const pectoralFins=[];for(const side of [-1,1]){const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute([L*.16,-type.depth*.015,side*type.width*.465,L*.045,-type.depth*.32,side*type.width*.86,-L*.015,-type.depth*.20,side*type.width*.76,L*.035,-type.depth*.09,side*type.width*.43],3));pg.setIndex([0,1,2,0,2,3]);pg.computeVertexNormals();const pf=new THREE.Mesh(pg,finMat);pf.name='pectoral-fin';group.add(pf);pectoralFins.push(pf)}
+ const pectoralFins=[];for(const side of [-1,1]){const pf=fin([[L*.17,-type.depth*.015,side*type.width*.43],[L*.015,-type.depth*.36,side*type.width*.92],[-L*.07,-type.depth*.18,side*type.width*.72]]);pf.name='pectoral-fin';pf.material=finMat;pectoralFins.push(pf)}
 // A fine lateral line gives the body a recognisable carp-like flank and helps break up the smooth procedural silhouette.
 const lateralMat=new THREE.MeshStandardMaterial({color:new THREE.Color(type.color).multiplyScalar(1.24),roughness:.62,transparent:true,opacity:.48});
 for(const side of [-1,1]){
@@ -114,8 +114,17 @@ mouth.scale.set(1,.55,.85);mouth.position.set(L*.475,-.025,0);group.add(mouth);
 for(const side of [-1,1]){
  const pelvic=fin([[L*.015,-type.depth*.25,side*type.width*.28],[-L*.055,-type.depth*.43,side*type.width*.43],[-L*.16,-type.depth*.27,side*type.width*.32]]);
 }
-const eyeMat=new THREE.MeshStandardMaterial({color:'#080b08',roughness:.12,metalness:.1});
-for(const side of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.045,10,8),eyeMat);eye.position.set(L*.39,type.depth*.06,side*type.width*.19);group.add(eye)}
+const socketMat=new THREE.MeshStandardMaterial({color:'#3d3325',roughness:.55});
+const eyeMat=new THREE.MeshStandardMaterial({color:'#090b09',roughness:.12,metalness:.12});
+const irisMat=new THREE.MeshStandardMaterial({color:'#c49a55',roughness:.28,metalness:.18});
+for(const side of [-1,1]){
+ const eyeX=L*.365,u=eyeX/L+.5;
+ const profile=Math.pow(Math.sin(Math.PI*u),.68)*(0.62+0.38*Math.sin(Math.PI*u))*(0.88+0.24*u)*(1-0.24*Math.pow(1-u,5));
+ const eyeZ=side*(type.width*.5*profile+.006),eyeY=type.depth*.075;
+ const socket=new THREE.Mesh(new THREE.SphereGeometry(.078,14,10),socketMat);socket.scale.set(1,.82,.45);socket.position.set(eyeX,eyeY,eyeZ);group.add(socket);
+ const iris=new THREE.Mesh(new THREE.SphereGeometry(.052,14,10),irisMat);iris.scale.set(1,.9,.5);iris.position.set(eyeX+.008,eyeY,eyeZ+side*.024);group.add(iris);
+ const eye=new THREE.Mesh(new THREE.SphereGeometry(.034,12,10),eyeMat);eye.scale.set(1,.9,.55);eye.position.set(eyeX+.012,eyeY,eyeZ+side*.044);group.add(eye);
+}
 if(type.name==='Catfish'){for(const side of [-1,1]){const barb=new THREE.Mesh(new THREE.CylinderGeometry(.009,.018,.55,5),finMat);barb.position.set(L*.49,-.04,side*.08);barb.rotation.z=-1.15;group.add(barb)}}
 scene.add(group);const actor={group,mat,tail,pectoralFins,type,state:'cruise',stateUntil:performance.now()+2500+Math.random()*5000,phase:index*1.73,turn:Math.random()*Math.PI*2,turnTarget:Math.random()*Math.PI*2,turnAt:performance.now()+1500+Math.random()*3000,depth:.3+Math.random()*1.7,targetDepth:.3+Math.random()*1.7,depthAt:performance.now()+2500+Math.random()*4000,baseY:-.45-Math.random()*1.0,orbit:index*.9,vx:0,vz:0,targetX:(Math.random()-.5)*9,targetZ:(Math.random()-.5)*7,cruise:type.speed};group.position.set((Math.random()-.5)*10,actor.baseY,(Math.random()-.5)*8);fishActors.push(actor)
 }
