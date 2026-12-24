@@ -1717,3 +1717,10 @@ No merge, deployment, publication or spending occurred. PR #2 remains draft.
 - The browser workflows exercised desktop, tablet and iPhone-sized Chromium profiles. This confirms automated regression coverage for the compound shoreline/island clip assertions; it is not physical iPhone/iPad Safari acceptance or visual sign-off of island art quality.
 - The clipping issue can be treated as CI-verified. Remaining island work is visual naturalism and broader interaction coverage (placing a second island, undo/redo and lake-switch isolation), not a reason to reopen the passing clip fix absent new evidence.
 - Current working branch: `work/management-only-ui-cleanup-2026-12-23`. PR #2 remains open/draft and must not be merged or deployed without explicit approval.
+
+
+### Additional island interaction regression coverage — 24 December 2026
+
+- Commit `46e7f8e0b9735a708b9e4bf7953e22742735e64a` extends the Playtest smoke suite beyond visible placement and save/reload.
+- The new checks undo a newly placed island and require both in-memory and persisted island counts to return to the original state; then re-place it, switch to another lake and back, and verify that the second lake has no inherited island while the original lake restores its own saved island.
+- These assertions are newly added and **awaiting exact-head CI**. They are not yet evidence that undo or lake isolation passes. No source behaviour was changed in this test-only commit.
