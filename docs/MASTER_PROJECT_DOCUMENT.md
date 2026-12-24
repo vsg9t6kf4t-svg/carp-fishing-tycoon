@@ -1724,3 +1724,9 @@ No merge, deployment, publication or spending occurred. PR #2 remains draft.
 - Commit `46e7f8e0b9735a708b9e4bf7953e22742735e64a` extends the Playtest smoke suite beyond visible placement and save/reload.
 - The new checks undo a newly placed island and require both in-memory and persisted island counts to return to the original state; then re-place it, switch to another lake and back, and verify that the second lake has no inherited island while the original lake restores its own saved island.
 - These assertions are newly added and **awaiting exact-head CI**. They are not yet evidence that undo or lake isolation passes. No source behaviour was changed in this test-only commit.
+
+
+### Island undo regression test correction — 24 December 2026
+- Exact-head CI for `46e7f8e` failed because the new island regression test clicked `#shoreUndo`, the shoreline-point undo control, rather than `#cftUndo`, the global editor history control that records island placement.
+- Corrected the test to assert global Undo is enabled and use it to reverse island placement. The undo count and persisted-save assertions remain unchanged; this is a test-control correction, not a relaxation of expected behaviour.
+- Test correction commit: `b68b7ccd211c13fdccb3e34a78ee884bcea84d6a`. Exact-head CI is pending; island undo and per-lake isolation are not yet verified.
