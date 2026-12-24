@@ -67,6 +67,28 @@ const server=http.createServer((req,res)=>{
     await page.reload({waitUntil:'domcontentloaded'});await page.waitForTimeout(350);
     const restored=await page.evaluate(()=>({count:window.CFTGetConstructionState?.().islands?.length||0,saved:(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;return JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}').islands?.length||0})()}));
     if(restored.count!==placed.count||restored.saved!==placed.count)failures.push(label+' placed island did not survive save/reload: '+JSON.stringify({placed,restored}));
+    // Island placement must participate in editor undo, not only persist as a decorative save.
+    await page.locator('#shoreUndo').click({force:true});await page.waitForTimeout(80);
+    const undone=await page.evaluate(()=>({count:window.CFTGetConstructionState?.().islands?.length||0,saved:(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;return JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}').islands?.length||0})()}));
+    if(undone.count!==islandFixture.before||undone.saved!==islandFixture.before)failures.push(label+' island placement undo did not restore the original island count and save: '+JSON.stringify({islandFixture,undone}));
+    // Re-add the second island, then switch away and back to prove island state is isolated per lake.
+    await page.locator('#islandTool').click({force:true});
+    const mapBoxAgain=await page.locator('#mapSvg').boundingBox();
+    if(!mapBoxAgain)failures.push(label+' construction map unavailable for island re-placement after undo');
+    else{
+      const x=mapBoxAgain.x+islandFixture.point.x/1000*mapBoxAgain.width,y=mapBoxAgain.y+islandFixture.point.y/810*mapBoxAgain.height;
+      await page.mouse.click(x,y);await page.waitForTimeout(80);
+      const registry=await page.evaluate(()=>{const active=window.CFTSiteLakeRegistry?.getActive(),site=active&&window.CFTSiteLakeRegistry.getRegistry()?.sites.find(s=>s.id===active.site.id),other=site?.lakes.find(l=>l.id!==active.lake.id);return{activeId:active?.lake?.id,otherId:other?.id,count:window.CFTGetConstructionState?.().islands?.length||0}});
+      if(registry.count!==islandFixture.before+1)failures.push(label+' island could not be re-added after undo: '+JSON.stringify(registry));
+      if(registry.otherId){
+        await page.evaluate(id=>window.CFTSiteLakeRegistry.switchLake(id),registry.otherId);await page.waitForTimeout(120);
+        const otherCount=await page.evaluate(()=>window.CFTGetConstructionState?.().islands?.length||0);
+        await page.evaluate(id=>window.CFTSiteLakeRegistry.switchLake(id),registry.activeId);await page.waitForTimeout(120);
+        const returned=await page.evaluate(()=>({count:window.CFTGetConstructionState?.().islands?.length||0,saved:(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;return JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}').islands?.length||0})()}));
+        if(otherCount!==0)failures.push(label+' a different lake inherited island geometry from the Day-Ticket lake: '+otherCount);
+        if(returned.count!==islandFixture.before+1||returned.saved!==returned.count)failures.push(label+' island state was not restored when switching back to its lake: '+JSON.stringify(returned));
+      }else failures.push(label+' could not find a second lake for island isolation test');
+    }
    }
   }
   // Legacy 40 x 32 lake-bed saves must migrate once to the shared 80 x 64 grid without losing painted cells.
