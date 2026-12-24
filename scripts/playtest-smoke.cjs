@@ -64,22 +64,24 @@ const server=http.createServer((req,res)=>{
     await page.mouse.click(x,y);await page.waitForTimeout(100);
     const placed=await page.evaluate(()=>({count:window.CFTGetConstructionState?.().islands?.length||0,saved:(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;return JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}').islands?.length||0})()}));
     if(placed.count!==islandFixture.before+1||placed.saved!==placed.count)failures.push(label+' visible Place island interaction did not add and save exactly one island: '+JSON.stringify({islandFixture,placed}));
-    await page.reload({waitUntil:'domcontentloaded'});await page.waitForTimeout(350);
-    const restored=await page.evaluate(()=>({count:window.CFTGetConstructionState?.().islands?.length||0,saved:(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;return JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}').islands?.length||0})()}));
-    if(restored.count!==placed.count||restored.saved!==placed.count)failures.push(label+' placed island did not survive save/reload: '+JSON.stringify({placed,restored}));
-    // Island placement must participate in editor undo, not only persist as a decorative save.
+    // Undo must be tested in the same editor session; history is session-local.
     if(await page.locator('#cftUndo').isDisabled())failures.push(label+' island placement was not recorded for global Undo');
     else await page.locator('#cftUndo').click();
     await page.waitForTimeout(80);
     const undone=await page.evaluate(()=>({count:window.CFTGetConstructionState?.().islands?.length||0,saved:(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;return JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}').islands?.length||0})()}));
     if(undone.count!==islandFixture.before||undone.saved!==islandFixture.before)failures.push(label+' island placement undo did not restore the original island count and save: '+JSON.stringify({islandFixture,undone}));
-    // Re-add the second island, then switch away and back to prove island state is isolated per lake.
+    // Re-add, then prove the new state persists across reload.
     await page.locator('#islandTool').click({force:true});
     const mapBoxAgain=await page.locator('#mapSvg').boundingBox();
     if(!mapBoxAgain)failures.push(label+' construction map unavailable for island re-placement after undo');
     else{
       const x=mapBoxAgain.x+islandFixture.point.x/1000*mapBoxAgain.width,y=mapBoxAgain.y+islandFixture.point.y/810*mapBoxAgain.height;
       await page.mouse.click(x,y);await page.waitForTimeout(80);
+      const rePlaced=await page.evaluate(()=>({count:window.CFTGetConstructionState?.().islands?.length||0,saved:(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;return JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}').islands?.length||0})()}));
+      if(rePlaced.count!==islandFixture.before+1||rePlaced.saved!==rePlaced.count)failures.push(label+' island could not be re-added and saved after undo: '+JSON.stringify({islandFixture,rePlaced}));
+      await page.reload({waitUntil:'domcontentloaded'});await page.waitForTimeout(350);
+      const restored=await page.evaluate(()=>({count:window.CFTGetConstructionState?.().islands?.length||0,saved:(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;return JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}').islands?.length||0})()}));
+      if(restored.count!==rePlaced.count||restored.saved!==rePlaced.count)failures.push(label+' placed island did not survive save/reload: '+JSON.stringify({rePlaced,restored}));
       const registry=await page.evaluate(()=>{const active=window.CFTSiteLakeRegistry?.getActive(),site=active&&window.CFTSiteLakeRegistry.getRegistry()?.sites.find(s=>s.id===active.site.id),other=site?.lakes.find(l=>l.id!==active.lake.id);return{activeId:active?.lake?.id,otherId:other?.id,count:window.CFTGetConstructionState?.().islands?.length||0}});
       if(registry.count!==islandFixture.before+1)failures.push(label+' island could not be re-added after undo: '+JSON.stringify(registry));
       if(registry.otherId){
