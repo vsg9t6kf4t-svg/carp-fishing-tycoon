@@ -258,7 +258,7 @@ f.group.rotation.y=f.turn;f.group.rotation.z=THREE.MathUtils.clamp(-yawDelta*.22
 f.group.rotation.x=Math.sin(time*.72+f.phase)*.018+THREE.MathUtils.clamp((f.targetDepth-f.depth)*.08,-.12,.12)+(f.state==='feed'?.075:0)+(f.state==='spook'?-.035:0);
 f.group.scale.z=1+Math.min(.1,velocity*.035);
 if(f.tail){const beat=time*(4.4+f.type.tailBeat*1.25)+f.phase;const burst=f.state==='spook'?1.65:f.state==='recover'?1.18:1;f.tail.rotation.y=Math.sin(beat)*(.18+f.type.tail*.48)*burst;f.tail.rotation.z=Math.sin(beat-.65)*.045*burst;}
-if(f.pectoralFins)f.pectoralFins.forEach((fin,i)=>{const finBeat=time*(f.state==='feed'?1.7:3.0)+f.phase+i*Math.PI;fin.rotation.x=Math.sin(finBeat)*.09;fin.rotation.y=Math.sin(finBeat+.8)*.13;fin.rotation.z=Math.sin(finBeat)*.11;});
+if(f.pectoralFins)f.pectoralFins.forEach((fin,i)=>{const finBeat=time*(f.state==='feed'?1.55:f.state==='spook'?4.1:2.55)+f.phase+i*Math.PI;const finPower=f.state==='spook'?1.65:f.state==='feed'?.72:1;fin.rotation.x=Math.sin(finBeat)*.15*finPower;fin.rotation.y=Math.sin(finBeat+.8)*.19*finPower;fin.rotation.z=Math.sin(finBeat)*.16*finPower;});
 if(f.mat?.userData.shader)f.mat.userData.shader.uniforms.uTime.value=time+f.phase;
 }
 water.material.color.setHSL(.49,.42,.22+.025*Math.sin(time*.2));camera.position.x=Math.sin(time*.08)*.16;camera.lookAt(0,-1.35,0);renderer.render(scene,camera);
