@@ -1736,3 +1736,8 @@ No merge, deployment, publication or spending occurred. PR #2 remains draft.
 - Exact-head CI for `b68b7cc` showed the global Undo control was disabled after a page reload. This is expected because the editor history is session-local; the saved island data itself persisted.
 - Reordered the regression: verify island placement undo before reload, re-place the island, then verify save/reload persistence and per-lake isolation. This preserves all three behavioural assertions without assuming undo history survives a reload.
 - Test correction commit: `1fa561055667b0cb0b30a0f858e2168610bccbd4`. Await exact-head CI.
+
+
+### Island regression fixture correction — 24 December 2026
+
+CI for `4938ee5` showed two test-harness issues, not evidence of an island-rendering regression. After Undo, the island tool can remain active; blindly clicking its toggle turned it off, so the subsequent map click did not place a replacement. The test now checks the tool's active state before toggling it. The isolation test also assumed a second lake existed, although the fresh new-game fixture contains only one; it now creates a dedicated second lake through the registry before switching and checking per-lake isolation. Regression-test correction committed as `644d12f33de0645ed342cca58bc3e9b9a36b6845`; exact-head CI pending.
