@@ -68,7 +68,9 @@ const server=http.createServer((req,res)=>{
     const restored=await page.evaluate(()=>({count:window.CFTGetConstructionState?.().islands?.length||0,saved:(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;return JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}').islands?.length||0})()}));
     if(restored.count!==placed.count||restored.saved!==placed.count)failures.push(label+' placed island did not survive save/reload: '+JSON.stringify({placed,restored}));
     // Island placement must participate in editor undo, not only persist as a decorative save.
-    await page.locator('#shoreUndo').click({force:true});await page.waitForTimeout(80);
+    if(await page.locator('#cftUndo').isDisabled())failures.push(label+' island placement was not recorded for global Undo');
+    else await page.locator('#cftUndo').click();
+    await page.waitForTimeout(80);
     const undone=await page.evaluate(()=>({count:window.CFTGetConstructionState?.().islands?.length||0,saved:(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;return JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}').islands?.length||0})()}));
     if(undone.count!==islandFixture.before||undone.saved!==islandFixture.before)failures.push(label+' island placement undo did not restore the original island count and save: '+JSON.stringify({islandFixture,undone}));
     // Re-add the second island, then switch away and back to prove island state is isolated per lake.
