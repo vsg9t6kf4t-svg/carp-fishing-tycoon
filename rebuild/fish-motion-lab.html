@@ -180,12 +180,21 @@ mouth.scale.set(type.name==='Pike'?1.5:1,.48,type.name==='Catfish'?1.55:1.12);
 mouth.position.set(L*mouthX,mouthY,0);group.add(mouth);
 // Carp have paired barbels at the corners of their fleshy, downward-facing mouths.
 if(type.name==='Common carp'||type.name==='Mirror carp'){
+ // Carp lips sit beneath the blunt snout; the small inferior mouth and paired barbels are kept distinct.
+ const lipCurve=new THREE.CatmullRomCurve3([
+  new THREE.Vector3(L*.475,-.035,-type.width*.105),
+  new THREE.Vector3(L*.492,-.070,-type.width*.055),
+  new THREE.Vector3(L*.498,-.074,0),
+  new THREE.Vector3(L*.492,-.070,type.width*.055),
+  new THREE.Vector3(L*.475,-.035,type.width*.105)
+ ]);
+ group.add(new THREE.Mesh(new THREE.TubeGeometry(lipCurve,18,.018,6,false),snoutMat));
  for(const side of [-1,1])for(const row of [0,1]){
-  const root=new THREE.Vector3(L*.438,-.065,side*type.width*(row ? 0.13 : 0.085));
-  const mid=root.clone().add(new THREE.Vector3(L*.035,-.035,side*.055));
-  const tip=root.clone().add(new THREE.Vector3(L*.055,-.105-row*.025,side*.105));
+  const root=new THREE.Vector3(L*.456,-.058,side*type.width*(row ? 0.145 : 0.085));
+  const mid=root.clone().add(new THREE.Vector3(L*.025,-.052,side*.045));
+  const tip=root.clone().add(new THREE.Vector3(L*.042,-.125-row*.018,side*.095));
   const curve=new THREE.QuadraticBezierCurve3(root,mid,tip);
-  group.add(new THREE.Mesh(new THREE.TubeGeometry(curve,10,.012-row*.002,5,false),snoutMat));
+  group.add(new THREE.Mesh(new THREE.TubeGeometry(curve,12,.009-row*.0015,5,false),snoutMat));
  }
 }
 // Catfish carry six long tactile barbels around the flattened mouth.
