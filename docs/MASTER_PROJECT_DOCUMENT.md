@@ -1697,3 +1697,12 @@ No merge, deployment, publication or spending occurred. PR #2 remains draft.
 - The expected count is the number of island subpaths in the suffix (one per valid island); the leading first `M` is not preceded by whitespace after trimming.
 - This is a test-quality correction, not evidence that the renderer passed. Exact-head Playwright CI is still outstanding; do not close the clipping issue until both workflows pass.
 - No merge or deployment.
+
+### CI failure analysis and compound-clip test correction — 24 December 2026
+
+- Exact-head smoke run `51453253885` and validation run `51453253838` both failed on commit `0fd07546559ed6e9ae1fb9b2d83b6e9e934630b0`.
+- HTML/inline JavaScript validation passed. Both browser suites failed because an older lake-bed assertion still required the material clip path to equal the shoreline path byte-for-byte. The renderer correctly contained the canonical shoreline followed by an island cut-out, so this assertion was stale.
+- Updated both the ordinary material-clip audit and terrain-preset clip audit to require the canonical shoreline prefix plus the expected island subpaths, rather than equality to a single-path shoreline.
+- Commit: `ed59b11a0a7d679e38e633e8b1d7d40596b935cd`.
+- This is a regression-test correction based on the captured CI failure, not a passing result. The latest exact-head Playtest smoke and Playtest validation runs must both pass before the clipping work is considered verified.
+- No merge or deployment.
