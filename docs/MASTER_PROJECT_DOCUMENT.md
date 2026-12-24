@@ -1730,3 +1730,9 @@ No merge, deployment, publication or spending occurred. PR #2 remains draft.
 - Exact-head CI for `46e7f8e` failed because the new island regression test clicked `#shoreUndo`, the shoreline-point undo control, rather than `#cftUndo`, the global editor history control that records island placement.
 - Corrected the test to assert global Undo is enabled and use it to reverse island placement. The undo count and persisted-save assertions remain unchanged; this is a test-control correction, not a relaxation of expected behaviour.
 - Test correction commit: `b68b7ccd211c13fdccb3e34a78ee884bcea84d6a`. Exact-head CI is pending; island undo and per-lake isolation are not yet verified.
+
+
+### Island undo test lifecycle correction — 24 December 2026
+- Exact-head CI for `b68b7cc` showed the global Undo control was disabled after a page reload. This is expected because the editor history is session-local; the saved island data itself persisted.
+- Reordered the regression: verify island placement undo before reload, re-place the island, then verify save/reload persistence and per-lake isolation. This preserves all three behavioural assertions without assuming undo history survives a reload.
+- Test correction commit: `1fa561055667b0cb0b30a0f858e2168610bccbd4`. Await exact-head CI.
