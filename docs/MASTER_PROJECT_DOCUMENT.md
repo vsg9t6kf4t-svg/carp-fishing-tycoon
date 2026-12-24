@@ -1706,3 +1706,14 @@ No merge, deployment, publication or spending occurred. PR #2 remains draft.
 - Commit: `ed59b11a0a7d679e38e633e8b1d7d40596b935cd`.
 - This is a regression-test correction based on the captured CI failure, not a passing result. The latest exact-head Playtest smoke and Playtest validation runs must both pass before the clipping work is considered verified.
 - No merge or deployment.
+
+
+### CI verification completed — 24 December 2026
+
+- The corrected compound island clipping and regression assertions have now passed both GitHub Actions workflows on the latest working-branch commit `51d1188c475b07a4d2fbf8b95150a9419a2fefe1`.
+- Playtest smoke tests run `51515874614`: **success**.
+- Playtest validation run `51515874621`: **success**.
+- The preceding code/test commit `ed59b11a0a7d679e38e633e8b1d7d40596b935cd` also passed both workflows: smoke run `51515860688` and validation run `51515860775`.
+- The browser workflows exercised desktop, tablet and iPhone-sized Chromium profiles. This confirms automated regression coverage for the compound shoreline/island clip assertions; it is not physical iPhone/iPad Safari acceptance or visual sign-off of island art quality.
+- The clipping issue can be treated as CI-verified. Remaining island work is visual naturalism and broader interaction coverage (placing a second island, undo/redo and lake-switch isolation), not a reason to reopen the passing clip fix absent new evidence.
+- Current working branch: `work/management-only-ui-cleanup-2026-12-23`. PR #2 remains open/draft and must not be merged or deployed without explicit approval.
