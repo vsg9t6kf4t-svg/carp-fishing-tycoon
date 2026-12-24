@@ -71,7 +71,8 @@ const server=http.createServer((req,res)=>{
     const undone=await page.evaluate(()=>({count:window.CFTGetConstructionState?.().islands?.length||0,saved:(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;return JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}').islands?.length||0})()}));
     if(undone.count!==islandFixture.before||undone.saved!==islandFixture.before)failures.push(label+' island placement undo did not restore the original island count and save: '+JSON.stringify({islandFixture,undone}));
     // Re-add, then prove the new state persists across reload.
-    await page.locator('#islandTool').click({force:true});
+    const islandMode=await page.locator('#islandTool').evaluate(el=>el.classList.contains('active'));
+    if(!islandMode)await page.locator('#islandTool').click({force:true});
     const mapBoxAgain=await page.locator('#mapSvg').boundingBox();
     if(!mapBoxAgain)failures.push(label+' construction map unavailable for island re-placement after undo');
     else{
@@ -82,7 +83,7 @@ const server=http.createServer((req,res)=>{
       await page.reload({waitUntil:'domcontentloaded'});await page.waitForTimeout(350);
       const restored=await page.evaluate(()=>({count:window.CFTGetConstructionState?.().islands?.length||0,saved:(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;return JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}').islands?.length||0})()}));
       if(restored.count!==rePlaced.count||restored.saved!==rePlaced.count)failures.push(label+' placed island did not survive save/reload: '+JSON.stringify({rePlaced,restored}));
-      const registry=await page.evaluate(()=>{const active=window.CFTSiteLakeRegistry?.getActive(),site=active&&window.CFTSiteLakeRegistry.getRegistry()?.sites.find(s=>s.id===active.site.id),other=site?.lakes.find(l=>l.id!==active.lake.id);return{activeId:active?.lake?.id,otherId:other?.id,count:window.CFTGetConstructionState?.().islands?.length||0}});
+      const registry=await page.evaluate(()=>{const active=window.CFTSiteLakeRegistry?.getActive();const made=active&&window.CFTSiteLakeRegistry.createLake('Island Isolation Check');const site=active&&window.CFTSiteLakeRegistry.getRegistry()?.sites.find(s=>s.id===active.site.id);return{activeId:active?.lake?.id,otherId:made?.id||site?.lakes.find(l=>l.id!==active.lake.id)?.id,count:window.CFTGetConstructionState?.().islands?.length||0}});
       if(registry.count!==islandFixture.before+1)failures.push(label+' island could not be re-added after undo: '+JSON.stringify(registry));
       if(registry.otherId){
         await page.evaluate(id=>window.CFTSiteLakeRegistry.switchLake(id),registry.otherId);await page.waitForTimeout(120);
