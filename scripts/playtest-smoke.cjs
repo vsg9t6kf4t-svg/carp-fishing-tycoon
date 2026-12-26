@@ -603,7 +603,7 @@ const server=http.createServer((req,res)=>{
   if(fishingApi.land!=='undefined'||fishingApi.weigh!=='undefined'||fishingApi.resolveMatch!=='function')failures.push(label+' retained direct catch/weigh APIs or lost simulated match resolution: '+JSON.stringify(fishingApi));
   const walkReadings=await page.evaluate(()=>({stock:document.querySelector('#walkStockCount')?.textContent,average:document.querySelector('#walkAverage')?.textContent,condition:document.querySelector('#walkCondition')?.textContent,oxygen:document.querySelector('#walkOxygen')?.textContent,quality:document.querySelector('#walkWaterQuality')?.textContent,swims:document.querySelector('#walkSwims')?.textContent,npcs:document.querySelectorAll('#walk .npc').length,fish:(()=>{const id=window.CFTSiteLakeRegistry?.getActive?.()?.lake?.id,key=id?'cft_stock_lake_'+id:'cft_stock_v1_newgame';const d=JSON.parse(localStorage.getItem(key)||'null');return(d?.fish||[]).map(f=>({id:f.id,weight:f.weight,caught:f.caught,condition:f.condition}))})()}));
   if(!/^\d+$/.test((walkReadings.stock||'').trim())||!/^\d+(?:\.\d+)?lb \d+oz$/.test((walkReadings.average||'').trim())||!/^\d+%$/.test((walkReadings.condition||'').trim()))failures.push(label+' fishery activity did not show live stock and condition readings: '+JSON.stringify(walkReadings));
-  if(!/^\d+(?:\.\d+)? mg\/L$/.test((walkReadings.oxygen||'').trim())||!^\d+\/100$/.test((walkReadings.quality||'').trim()))failures.push(label+' fishery activity did not show live water readings: '+JSON.stringify(walkReadings));
+  if(!/^\d+(?:\.\d+)? mg\/L$/.test((walkReadings.oxygen||'').trim())||!/^\d+\/100$/.test((walkReadings.quality||'').trim()))failures.push(label+' fishery activity did not show live water readings: '+JSON.stringify(walkReadings));
   if(!/^\d+ swims open$/.test((walkReadings.swims||'').trim())||walkReadings.npcs!==4)failures.push(label+' fishery activity did not show swims and ambient NPCs: '+JSON.stringify({swims:walkReadings.swims,npcs:walkReadings.npcs}));
   await page.waitForTimeout(120);
   const walkStockAfter=await page.evaluate(()=>{const id=window.CFTSiteLakeRegistry?.getActive?.()?.lake?.id,key=id?'cft_stock_lake_'+id:'cft_stock_v1_newgame',d=JSON.parse(localStorage.getItem(key)||'null');return(d?.fish||[]).map(f=>({id:f.id,weight:f.weight,caught:f.caught,condition:f.condition}))});
@@ -614,7 +614,7 @@ const server=http.createServer((req,res)=>{
 
   if(!/^\d+(\.\d+)? mg\/L$/.test((await page.locator('#opsOxygen').textContent()).trim()))failures.push(label+' dissolved oxygen display is not numeric');
   // Test-water and aeration actions must charge correctly, update the player log and enforce one use per day.
-  // Catch-and-weigh is tested in the Walk pane; return to Operate before water-management checks.
+  // Fishery activity is observational; return to Operate for water-management checks.
   await page.locator('.nav [data-go="operate"]').click();
   const cashBeforeWaterTest=Number((await page.locator('#opsCash').textContent()).replace(/[^0-9.]/g,''));
   await page.locator('#opsTest').click();
