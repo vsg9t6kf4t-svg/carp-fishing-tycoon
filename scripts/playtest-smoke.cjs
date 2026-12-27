@@ -75,15 +75,16 @@ const server=http.createServer((req,res)=>{
     if(!islandMode)await page.locator('#islandTool').click({force:true});
     // Undo's control is below the map and may scroll the document. Re-centre the SVG
     // before deriving screen coordinates; otherwise the click can land above the viewport.
-    await page.locator('#mapSvg').scrollIntoViewIfNeeded();
+    await page.evaluate(()=>document.querySelector('#mapSvg')?.scrollIntoView({block:'center',behavior:'instant'}));
     await page.waitForFunction(()=>{const r=document.querySelector('#mapSvg')?.getBoundingClientRect();return !!r&&r.width>0&&r.height>0&&r.top>=0&&r.bottom<=innerHeight});
     const mapBoxAgain=await page.locator('#mapSvg').boundingBox();
     if(!mapBoxAgain)failures.push(label+' construction map unavailable for island re-placement after undo');
     else{
       const x=mapBoxAgain.x+islandFixture.point.x/1000*mapBoxAgain.width,y=mapBoxAgain.y+islandFixture.point.y/810*mapBoxAgain.height;
+      const beforeRePlace=await page.evaluate(()=>({rect:(()=>{const r=document.querySelector('#mapSvg').getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height}})(),toolActive:document.querySelector('#islandTool')?.classList.contains('active'),hint:document.querySelector('#toolHint')?.textContent||'',pointInside:window.CFTLakeGeometry?.contains(526,166)}));
       await page.mouse.click(x,y);await page.waitForTimeout(100);
-      const rePlaced=await page.evaluate(()=>({count:window.CFTGetConstructionState?.().islands?.length||0,saved:(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;return JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}').islands?.length||0})()}));
-      if(rePlaced.count!==islandFixture.before+1||rePlaced.saved!==rePlaced.count)failures.push(label+' island could not be re-added and saved after undo: '+JSON.stringify({islandFixture,rePlaced}));
+      const rePlaced=await page.evaluate(()=>({count:window.CFTGetConstructionState?.().islands?.length||0,saved:(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;return JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}').islands?.length||0})(),hint:document.querySelector('#toolHint')?.textContent||''}));
+      if(rePlaced.count!==islandFixture.before+1||rePlaced.saved!==rePlaced.count)failures.push(label+' island could not be re-added and saved after undo: '+JSON.stringify({islandFixture,beforeRePlace,rePlaced,click:{x,y}}));
       await page.reload({waitUntil:'domcontentloaded'});await page.waitForTimeout(350);
       const restored=await page.evaluate(()=>({count:window.CFTGetConstructionState?.().islands?.length||0,saved:(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;return JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}').islands?.length||0})()}));
       if(restored.count!==rePlaced.count||restored.saved!==rePlaced.count)failures.push(label+' placed island did not survive save/reload: '+JSON.stringify({rePlaced,restored}));
