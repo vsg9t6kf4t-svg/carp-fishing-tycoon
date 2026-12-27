@@ -73,11 +73,15 @@ const server=http.createServer((req,res)=>{
     // Re-add, then prove the new state persists across reload.
     const islandMode=await page.locator('#islandTool').evaluate(el=>el.classList.contains('active'));
     if(!islandMode)await page.locator('#islandTool').click({force:true});
+    // Undo's control is below the map and may scroll the document. Re-centre the SVG
+    // before deriving screen coordinates; otherwise the click can land above the viewport.
+    await page.locator('#mapSvg').scrollIntoViewIfNeeded();
+    await page.waitForFunction(()=>{const r=document.querySelector('#mapSvg')?.getBoundingClientRect();return !!r&&r.width>0&&r.height>0&&r.top>=0&&r.bottom<=innerHeight});
     const mapBoxAgain=await page.locator('#mapSvg').boundingBox();
     if(!mapBoxAgain)failures.push(label+' construction map unavailable for island re-placement after undo');
     else{
       const x=mapBoxAgain.x+islandFixture.point.x/1000*mapBoxAgain.width,y=mapBoxAgain.y+islandFixture.point.y/810*mapBoxAgain.height;
-      await page.mouse.click(x,y);await page.waitForTimeout(80);
+      await page.mouse.click(x,y);await page.waitForTimeout(100);
       const rePlaced=await page.evaluate(()=>({count:window.CFTGetConstructionState?.().islands?.length||0,saved:(()=>{const id=window.CFTSiteLakeRegistry?.getActive()?.lake?.id;return JSON.parse(localStorage.getItem('cft_construction_lake_'+id)||'{}').islands?.length||0})()}));
       if(rePlaced.count!==islandFixture.before+1||rePlaced.saved!==rePlaced.count)failures.push(label+' island could not be re-added and saved after undo: '+JSON.stringify({islandFixture,rePlaced}));
       await page.reload({waitUntil:'domcontentloaded'});await page.waitForTimeout(350);
