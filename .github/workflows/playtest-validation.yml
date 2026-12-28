@@ -24,3 +24,12 @@ jobs:
         run: node scripts/playtest-smoke.cjs
       - name: Test Big Catch fishing and hold-to-reel interactions
         run: node scripts/big-catch-smoke.cjs
+      - name: Capture boat display at desktop, tablet and iPhone sizes
+        run: node scripts/boat-display-visual.cjs
+      - name: Upload boat display screenshots and measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: boat-display-visual-evidence
+          path: artifacts/boat-display-*.png
+          if-no-files-found: ignore
