@@ -38,11 +38,12 @@ const server = http.createServer((req, res) => {
       const img = document.querySelector('#home .hero img');
       return {
         visible: !!img && !img.hidden && getComputedStyle(img).display !== 'none' && getComputedStyle(img).visibility !== 'hidden',
-        source: img?.getAttribute('src') || '',
+        loaded: !!img && img.complete && img.naturalWidth > 0 && img.naturalHeight > 0,
+        alt: img?.alt || '',
         hasSvgPlaceholder: !!document.querySelector('#cftOverviewLakeScene')
       };
     });
-    if (!visualOverview.visible || !visualOverview.source.includes('cft_img_01.webp') || visualOverview.hasSvgPlaceholder) {
+    if (!visualOverview.visible || !visualOverview.loaded || !visualOverview.alt.includes('Willow Meadow Fishery') || visualOverview.hasSvgPlaceholder) {
       failures.push(label + ' photo-led fishery overview is missing or the SVG placeholder has returned: ' + JSON.stringify(visualOverview));
     }
 
