@@ -23,6 +23,9 @@ try {
   await page.waitForFunction(() => window.carp3dRendered === true, null, { timeout: 15000 });
   await page.waitForTimeout(1200);
 
+  await fs.mkdir("artifacts", { recursive: true });
+  await page.screenshot({ path: "artifacts/rebuild-mobile-smoke.png", fullPage: false });
+
   const state = await page.evaluate(() => ({
     viewport: { width: innerWidth, height: innerHeight },
     overlay: {
@@ -36,6 +39,8 @@ try {
     fallbackVisible: document.querySelector("#status")?.textContent
   }));
 
+  console.log("MOBILE_VISUAL_STATE " + JSON.stringify({state, browserErrors: errors}));
+
   if (!state.overlay.present || state.overlay.width < 300 || state.overlay.height < 600) {
     throw new Error("3D overlay did not initialise at the expected mobile viewport size.");
   }
@@ -47,8 +52,6 @@ try {
   }
   if (errors.length) throw new Error("Browser errors: " + errors.join(" | "));
 
-  await fs.mkdir("artifacts", { recursive: true });
-  await page.screenshot({ path: "artifacts/rebuild-mobile-smoke.png", fullPage: false });
   console.log(JSON.stringify({ status: "PASS", state, browserErrors: errors }, null, 2));
 } finally {
   await context.close();
