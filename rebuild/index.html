@@ -87,7 +87,7 @@ requestAnimationFrame(draw)}draw();
   camera.up.set(0,0,-1);
   camera.lookAt(W/2,0,H/2);
   const carp=createCommonCarp(THREE);
-  carp.group.rotation.x=0;
+  // Turn the side-profile body cross-section into the lake plane for the overhead camera.\n  carp.group.rotation.x=Math.PI/2;
   scene.add(carp.group);
   window.carp3dReady=true;
   window.carp3dUpdate=(index,fishData,screenX,screenY,viewW,viewH,frame)=>{
@@ -99,6 +99,14 @@ requestAnimationFrame(draw)}draw();
    carp.update(frame*.025,Math.max(.65,fishData.speed*5000));
    renderer.render(scene,camera);
    window.carp3dRendered=true;
+   if(!window.carp3dPixelCount){
+    const gl=renderer.getContext();
+    const pixels=new Uint8Array(gl.drawingBufferWidth*gl.drawingBufferHeight*4);
+    gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+    let visible=0;
+    for(let p=3;p<pixels.length;p+=4) if(pixels[p]>8) visible++;
+    window.carp3dPixelCount=visible;
+   }
   };
   const resize3d=()=>{
    const width=c.clientWidth,height=c.clientHeight;
