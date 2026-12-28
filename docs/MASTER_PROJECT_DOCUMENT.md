@@ -1903,3 +1903,12 @@ These are design references only. Translate the patterns into original fictional
 2. Ensure every displayed operational number is derived from the active fishery/save or clearly labelled as illustrative; remove stale hard-coded overview metrics.
 3. Add tests for legacy-save migration without data loss, authored layout completeness and cross-view consistency.
 4. Only after the venue passes visual and management acceptance should the second and third venue content be expanded.
+
+
+### Scope correction — remove obsolete construction controls from fishery view (28 December 2026)
+
+**Problem observed in the live mobile preview:** the Fishery tab still exposed lake-layout presets, shoreline editing, bird's-eye pan/zoom, landscape object placement/rotation/duplication/deletion, and swim editing. This directly contradicted the locked management-only product direction. The prior scope lock hid some tools only when the map entered a special finished-lake mode; the default management view did not reliably enter that mode, so legacy controls remained visible. This was a product-scope integration failure, not a user error.
+
+**Change made:** commit `51f0f0f54bdc5c1ca988cf2c70cc8963e0c95fea` adds a management-only UI scope lock to `index.html`. It hides the legacy construction/editor controls and makes the map display read-only, with a clear fixed-fishery explanation. No save keys, saved construction records, stock records, or management simulation data are deleted or migrated by this change. The underlying legacy code remains in the source but is no longer exposed in this view.
+
+**Validation status:** code change committed to the existing development branch only. Automated CI and physical iPhone/iPad acceptance have not yet been confirmed for this exact commit. Do not describe this as a finished visual upgrade: the underlying map illustration remains a prototype and still needs a substantial realism/content pass. Next priority is to replace the flat schematic presentation with a cohesive, high-quality authored fishery scene and real carp reference imagery, then validate all management screens and save continuity.
