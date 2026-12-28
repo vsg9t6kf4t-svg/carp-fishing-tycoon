@@ -27,8 +27,9 @@ The previous main-game fish were all 2D ellipse/polygon drawings. The previous 3
 ## Verification
 
 - Repository fetch confirms the model file and main-game integration exist on the active branch.
-- Static source checks confirm the game calls the model update using the live fish position, the WebGL overlay exists, and the model exposes top-down body/tail deformation.
+- Static source checks confirm the game calls the model update using the live fish position, the WebGL overlay exists, and the model exposes top-down body/tail deformation. Both the complete inline game script and the new model module pass JavaScript syntax compilation.
 - A browser smoke-test workflow and Playwright test have been committed.
+- A pre-existing script blocker was found during syntax validation: literal backslash-n sequences had been embedded between fish-shape statements, causing the entire main game script to fail parsing. Those were replaced with real line breaks in commit `f1e92cd`; the full inline script then passed syntax compilation.
 - **Not yet verified:** no GitHub Actions run was returned for the new workflow commits; no hosted Chromium screenshot or physical iPhone/iPad test has been inspected. Do not report this as a passed visual or device test.
 - No merge or deployment performed.
 
@@ -46,5 +47,7 @@ The previous main-game fish were all 2D ellipse/polygon drawings. The previous 3
 - `82d0b5b47a7bc2c38618553aed460498c1cabcbc` — correct top-down body/tail orientation.
 - `e55807230c43a2ae760c4575bd60399ebd91d79d` — integrate 3D carp overlay into game and connect live fish position.
 - `c863d967d5182f1db13e1fc64ebdf283e9771b35` — orient model for overhead lake camera.
+- `82d0b5b47a7bc2c38618553aed460498c1cabcbc` — align body wave and tail flex to the overhead view.
+- `f1e92cd7eeae6cb22f92fcde6307d2bc8e66ba5c` — fix pre-existing main-game script parse blocker.
 - `033410ec433c23674ccd330d5d05534196e61c34` — add mobile smoke workflow.
 - `1e9d64abc6e5a1ec782a02ae5ff72165eedbf9f7` — add Playwright iPhone viewport test.
