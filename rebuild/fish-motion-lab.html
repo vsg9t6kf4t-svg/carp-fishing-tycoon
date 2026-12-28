@@ -144,19 +144,26 @@ function fin(points,material=finMat){
  const tailShape=new THREE.Shape();
  const tailSpan=type.depth*(type.finScale??1)*.48;
  const tailReach=L*(type.name==='Tench'?.19:type.name==='Catfish'?.17:.24);
- tailShape.moveTo(0,-type.depth*.055);
- tailShape.quadraticCurveTo(-tailReach*.42,-type.depth*.10,-tailReach, -tailSpan);
- tailShape.quadraticCurveTo(-tailReach*.70,-type.depth*.10,-tailReach*.62,0);
- tailShape.quadraticCurveTo(-tailReach*.70,type.depth*.10,-tailReach,tailSpan);
- tailShape.quadraticCurveTo(-tailReach*.42,type.depth*.10,0,type.depth*.055);
+ const fork=type.tailFork??.35;
+ const notchX=tailReach*(.38+fork*.38);
+ const lobeSweep=tailReach*(.42-fork*.12);
+ tailShape.moveTo(tailReach*.035,-type.depth*.052);
+ tailShape.bezierCurveTo(-tailReach*.10,-type.depth*.075,-tailReach*.28,-tailSpan*.78,-tailReach, -tailSpan);
+ tailShape.quadraticCurveTo(-tailReach*.83,-tailSpan*.32,-notchX,0);
+ tailShape.quadraticCurveTo(-tailReach*.83,tailSpan*.32,-tailReach,tailSpan);
+ tailShape.bezierCurveTo(-tailReach*.28,tailSpan*.78,-tailReach*.10,type.depth*.075,tailReach*.035,type.depth*.052);
  tailShape.closePath();
- const tailGeo=new THREE.ShapeGeometry(tailShape,12);
- const tailMesh=new THREE.Mesh(tailGeo,finMat);tailMesh.material=finMat;tailMesh.position.z=0;tail.add(tailMesh);
+ // A shallow bevel gives the caudal membrane real edge thickness and a soft, light-catching rim.
+ // The root is buried into the caudal peduncle so the fin does not read as a card attached to a point.
+ const tailGeo=new THREE.ExtrudeGeometry(tailShape,{depth:.052,steps:1,bevelEnabled:true,bevelSegments:2,bevelSize:.012,bevelThickness:.012,curveSegments:18});
+ tailGeo.computeVertexNormals();
+ const tailMesh=new THREE.Mesh(tailGeo,finMat);tailMesh.position.set(0,-.026,-.026);tail.add(tailMesh);
  const tailRayMat=rayMat;
- for(let n=-4;n<=4;n++){
-  const t=n/4,edgeY=t*tailSpan;
-  const curve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(-L*.012,t*type.depth*.035,.012),new THREE.Vector3(-tailReach*.45,edgeY*.48,.018),new THREE.Vector3(-tailReach*.94,edgeY,.012));
-  tail.add(new THREE.Mesh(new THREE.TubeGeometry(curve,9,.0035,4,false),tailRayMat));
+ for(let n=-5;n<=5;n++){
+  const t=n/5,edgeY=t*tailSpan;
+  const rayEndX=Math.abs(t)<.01?-notchX:-tailReach*(1-.08*Math.abs(t));
+  const curve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(-L*.018,t*type.depth*.028,.035),new THREE.Vector3(rayEndX*.42,edgeY*.52,.052),new THREE.Vector3(rayEndX,edgeY,.025));
+  tail.add(new THREE.Mesh(new THREE.TubeGeometry(curve,12,.0032,4,false),tailRayMat));
  }
  const pectoralFins=[];for(const side of [-1,1]){const root=new THREE.Vector3(L*.17,-type.depth*.015,side*type.width*.43);const pts=[[root.x,root.y,root.z],[L*.015,-type.depth*.36,side*type.width*.92],[-L*.07,-type.depth*.18,side*type.width*.72]];const pivot=new THREE.Group();pivot.position.copy(root);pivot.name='pectoral-fin';const pf=fin(pts);group.remove(pf);pf.geometry.translate(-root.x,-root.y,-root.z);pf.position.set(0,0,0);pivot.add(pf);const rays=finRays(pts,7);group.remove(rays);rays.position.sub(root);pivot.add(rays);group.add(pivot);pectoralFins.push(pivot)}
 // A fine lateral line gives the body a recognisable carp-like flank and helps break up the smooth procedural silhouette.
@@ -280,6 +287,6 @@ if(f.mat?.userData.shader)f.mat.userData.shader.uniforms.uTime.value=time+f.phas
 water.material.color.setHSL(.49,.42,.22+.025*Math.sin(time*.2));camera.position.x=Math.sin(time*.08)*.16;camera.lookAt(0,-1.35,0);renderer.render(scene,camera);
 frames++;if(now-last>1000){fps.textContent='WebGL 3D · '+frames+' fps · '+fishActors.length+' swimmers';frames=0;last=now}
 });
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5))});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.0))});
 }catch(e){err.style.display='block';err.textContent='3D renderer could not start on this browser: '+e.message;fps.textContent='Renderer unavailable'}
 </script></body></html>
