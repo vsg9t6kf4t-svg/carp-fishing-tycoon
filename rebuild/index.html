@@ -92,7 +92,7 @@ requestAnimationFrame(draw)}draw();
   window.carp3dReady=true;
   window.carp3dUpdate=(index,fishData,screenX,screenY,viewW,viewH,frame)=>{
    if(index!==1)return;
-   const pxLength=56*(viewW/900)*fishData.size;
+   const pxLength=84*(viewW/900)*fishData.size;
    const scale=pxLength/2.25;
    carp.group.position.set(screenX,0,viewH-screenY);
    carp.group.scale.set(scale*fishData.dir,scale,scale);
