@@ -46,7 +46,7 @@ const server = http.createServer((req, res) => {
     if (identity.status === 'construction') failures.push(label + ' opened a fishery marked as under construction: ' + JSON.stringify(identity));
     if (!identity.nav.includes('operate') || !identity.nav.includes('stock')) failures.push(label + ' management navigation is incomplete: ' + JSON.stringify(identity));
     const scopeUi = await page.evaluate(() => ({
-      nav: [...document.querySelectorAll('.nav [data-go]')].map(el => el.dataset.go),
+      nav: [...document.querySelectorAll('.nav [data-go]')].filter(el => getComputedStyle(el).display !== 'none').map(el => el.dataset.go),
       constructionToolsVisible: ['#mapTools','#birdseyeControls','#landscapeTools','#depthTools','#lakeStyleLab','#newgame'].some(sel => {
         const el = document.querySelector(sel);
         return !!el && getComputedStyle(el).display !== 'none';
