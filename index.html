@@ -1260,4 +1260,38 @@ function refresh(){
 const css=document.createElement('style');css.textContent='.cft-player-lake-hero{position:relative;overflow:hidden;min-height:230px}.cft-player-lake-hero #cftOverviewLakeScene{display:block;width:100%;height:auto;aspect-ratio:1000/560;object-fit:cover}.cft-player-lake-hero>img{display:none!important}#lakeExampleSwitch[hidden]{display:none!important}';document.head.append(css);
 window.addEventListener('cft:lake-changed',refresh);window.addEventListener('cft:lake-renamed',refresh);window.addEventListener('cft:newgame',()=>setTimeout(refresh,0));window.addEventListener('cft:readiness-changed',refresh);
 refresh();
-})();</script></body></html>
+})();</script>
+<style id="cft-management-only-scope-lock-20261228">
+/* Management-only release direction: remove legacy player construction UI from the live fishery view. */
+#map .lake-style-lab,
+#map .cft-preset-toggle,
+#map #mapTools,
+#map #birdseyeControls,
+#map #landscapeTools,
+#map #editorModeStatus,
+#map #landscapeObjectEditor,
+#map #vegetationPalette,
+#map #birdseyePanPad,
+#map .control-row,
+#map #toolHint,
+#map #mapReset { display:none !important; }
+#map #mapArea { cursor:default; }
+#map #mapSvg { pointer-events:none !important; }
+#map #mapArea img { pointer-events:none; }
+#map .section-head { align-items:center; }
+#map .section-head .muted { max-width:34rem; }
+#map .cft-fixed-fishery-note { margin:0 13px 13px; padding:11px 13px; border:1px solid #526b58; border-radius:12px; background:#14251d; color:#d3ddcf; font-size:12px; line-height:1.5; }
+</style>
+<script id="cft-management-only-scope-lock-20261228-js">
+(()=>{'use strict';
+ const pane=document.getElementById('map');
+ if(!pane || pane.querySelector('.cft-fixed-fishery-note')) return;
+ const area=pane.querySelector('#mapArea');
+ if(!area) return;
+ const note=document.createElement('p');
+ note.className='cft-fixed-fishery-note';
+ note.textContent='Completed fishery · fixed layout. Inspect the swims and natural features here; manage stock, water quality, habitat, bookings and finances in the management screens.';
+ area.after(note);
+})();
+</script>
+</body></html>
