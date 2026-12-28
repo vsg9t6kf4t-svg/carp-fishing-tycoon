@@ -132,6 +132,26 @@ const server = http.createServer((req, res) => {
     const reloadDay = (await page.locator('#opsDay').textContent()).trim();
     if (reloadCount !== afterCount || reloadDay !== dayAfter) failures.push(label + ' stock/day state did not survive reload: ' + JSON.stringify({ afterCount, reloadCount, dayAfter, reloadDay }));
 
+    // Long-run management stability: advance one season without editor/construction input.
+    await page.locator('.nav [data-go="operate"]').click();
+    await page.evaluate(() => { for (let i = 0; i < 90; i++) document.querySelector('#opsAdvance')?.click(); });
+    const longRun = await page.evaluate(() => {
+      const active = window.CFTSiteLakeRegistry?.getActive?.();
+      const id = active?.lake?.id;
+      const ops = JSON.parse(localStorage.getItem('cft_ops_lake_' + id) || 'null');
+      const stock = JSON.parse(localStorage.getItem('cft_stock_lake_' + id) || 'null');
+      const live = (stock?.fish || []).filter(f => f.alive);
+      const weightsValid = live.every(f => Number.isFinite(f.weight) && f.weight > 0 && Number.isFinite(f.condition) && f.condition >= 0 && f.condition <= 100);
+      return {
+        day: ops?.day, cash: ops?.cash, oxygen: ops?.oxygen, waterQuality: ops?.waterQuality,
+        nutrientLoad: ops?.nutrientLoad, averageKg: ops?.avg, fishCount: live.length,
+        weightsValid, finance: window.CFTSiteFinance?.getSummary?.()
+      };
+    });
+    if (longRun.day !== 92 || !Number.isFinite(longRun.cash) || !Number.isFinite(longRun.oxygen) || longRun.oxygen < 1.5 || longRun.oxygen > 11.5 || !Number.isFinite(longRun.waterQuality) || longRun.waterQuality < 5 || longRun.waterQuality > 100 || !Number.isFinite(longRun.nutrientLoad) || longRun.nutrientLoad < 0 || longRun.nutrientLoad > 100 || !Number.isFinite(longRun.averageKg) || longRun.averageKg <= 0 || !longRun.weightsValid || longRun.fishCount !== afterCount) {
+      failures.push(label + ' 90-day management simulation left invalid or unbounded fishery state: ' + JSON.stringify(longRun));
+    }
+
     await context.close();
   }
 
