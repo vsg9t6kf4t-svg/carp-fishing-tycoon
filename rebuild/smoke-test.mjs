@@ -32,6 +32,7 @@ try {
     },
     ready: window.carp3dReady,
     rendered: window.carp3dRendered,
+    visiblePixels: window.carp3dPixelCount,
     fallbackVisible: document.querySelector("#status")?.textContent
   }));
 
@@ -40,6 +41,9 @@ try {
   }
   if (!state.ready || !state.rendered) {
     throw new Error("Photograph-led 3D common carp did not reach a rendered state.");
+  }
+  if (!(state.visiblePixels > 100)) {
+    throw new Error("3D renderer ran, but the transparent overlay contains too few visible fish pixels.");
   }
   if (errors.length) throw new Error("Browser errors: " + errors.join(" | "));
 
