@@ -1862,3 +1862,14 @@ Exact-head commit `4a8e1be21571917424c8aae07cb6a363822d8cdd`:
 - Desktop, tablet and iPhone 14 emulation profiles passed.
 
 This gives the project a more complete first authored water to manage. It remains an original prototype layout, not yet a finished, visually signed-off real-world-inspired production lake. The next step is content quality and real-world reference translation—not reopening player construction.
+
+
+### Long-run management stability check — 28 December 2026
+
+- Added a 90-day simulated management run to each desktop, tablet and iPhone-emulation smoke profile.
+- The test verifies that cash, dissolved oxygen, water quality, organic load, average carp weight, individual fish weights and condition remain finite and within defined model bounds; it also checks that fish count remains reconciled.
+- Exact-head commit `09ba5b136edc609dc8d9e5888fc68ee973acf9d3`:
+  - Playtest smoke run `52271041902`: **SUCCESS**.
+  - Playtest validation run `52271042006`: **SUCCESS**.
+
+This is a useful one-season stability regression check. It does not validate the model scientifically or replace longer balance work against real fishery/ecology data.
