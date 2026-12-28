@@ -23,8 +23,8 @@ jobs:
           npm init -y
           npm install --no-save playwright
           npx playwright install chromium
-      - name: Run desktop, tablet and iPhone smoke tests
-        run: node scripts/playtest-smoke.cjs
+      - name: Run desktop, tablet and iPhone management tests
+        run: node scripts/management-playtest.cjs
       - name: Package isolated iPhone/iPad playtest build
         run: |
           rm -rf playtest-package carp-fishing-tycoon-playtest.zip
@@ -40,17 +40,20 @@ jobs:
           IMPORTANT FOR iPHONE/iPAD:
           iOS may restrict JavaScript storage or file-origin behaviour when opening a local HTML file from Files. Treat visual and interaction observations as useful, but do not treat a failed save/reload on a local file as proof of an app defect. A hosted isolated preview is required for reliable persistence acceptance.
           
-          Suggested player journey:
-          1. Start a new fishery and inspect the three plot choices.
-          2. Draw a lake with a cove, peninsula and (if possible) an island.
-          3. Paint shallow/deep areas; try long drags and the shoreline edge.
-          4. Add lake-bed materials, finish a bank, place swims and habitat.
-          5. Undo, redo, clear, reload if supported, and check that edits stay inside the lake.
-          6. Stock a small number of carp, inspect fish condition and water indicators.
-          7. Advance several days; check bookings, cashflow, oxygen, water quality and fish growth.
-          8. Switch to finished-lake view and assess whether the result looks natural.
+          Agreed product direction:
+          This is a management-only fishery tycoon. The player takes over completed, pre-designed fisheries inspired by real-life carp waters. Do not start from an empty field, draw a shoreline, dig/excavate a lake or use construction tools.
           
-          Known limitation: annual ecology currently has a critical oxygen-drift finding. Do not interpret a long run as balanced or release-ready.
+          Suggested player journey:
+          1. Open the existing completed fishery and inspect its venue identity, swims and environment.
+          2. Review individual carp, stock count, biomass, average weight and fish condition.
+          3. Add a small stock order and verify quantity, cost and persistent individual records.
+          4. Feed carp, test water and run aeration; check cash, oxygen, water quality and organic load.
+          5. Advance days and inspect fish growth, condition, bookings, operating costs and cashflow.
+          6. Reload and confirm the fishery's stock, water state, finance and management day persist.
+          
+          Removed from scope: player-designed lakes, digging, excavation, shoreline editing, island placement and construction-editor workflows. Do not report defects in these removed tools as release blockers.
+          
+          Ecology and finance remain prototype models until calibrated against researched fishery data.
           Record device, iOS/iPadOS version, browser, steps, and screenshots for any issue.
           EOF
           zip -qr carp-fishing-tycoon-playtest.zip playtest-package
