@@ -1,12 +1,54 @@
 # Carp Fishing Tycoon — Master Project Document
 
 **Document status:** Reconstituted master reference  
-**Last updated:** 23 December 2026  
+**Last updated:** 28 December 2026  
 **Repository:** `vsg9t6kf4t-svg/carp-fishing-tycoon`  
-**Working branch:** `work/management-first-day-ticket-2026-12-23`  
+**Working branch:** `work/management-only-ui-cleanup-2026-12-23`  
 **Purpose:** Single source of truth for the game's vision, decisions, implementation history, current validation state and next priorities.
 
-> This document consolidates decisions and project state recovered from previous work. It distinguishes confirmed decisions from implemented prototypes and planned features. Where a detail has not been verified against the current code, it is explicitly marked as unverified.
+> This document consolidates decisions and project state. The scope decision dated 28 December 2026 at the top supersedes all conflicting construction-era material below. Historical implementation notes are retained for traceability, not as active requirements.
+
+# DECISION UPDATE — 28 December 2026 (supersedes earlier construction direction)
+
+**Product scope is now management-only.** Earlier sections of this document that describe player-created plots, digging/excavation, drawing or editing shorelines, building terrain, placing islands, or constructing a fishery are historical design notes and are superseded by this decision.
+
+## Locked product direction
+
+Carp Fishing Tycoon is a fishery ownership and management tycoon built around **completed, pre-designed fisheries inspired by real-life carp waters**. The player takes over an established venue and manages it. The player does not start with an empty field and does not design, dig, excavate, reshape or construct a lake.
+
+The first release-quality milestone is one complete, convincing fishery with a coherent management loop. The longer-term content portfolio is three genuinely distinct pre-designed venues:
+- **Day-ticket fishery:** public access, bookings, capacity, customer satisfaction and dependable operating income.
+- **Specimen fishery:** premium access, carefully managed pressure, stock quality, fish welfare and reputation.
+- **Match fishery:** competition schedule, entries, results, prizes and persistent records.
+
+These venues must have their own layouts, swim positions, habitat, underwater profiles, stocking profiles and operating identities. Their visual and spatial design should be researched from real-life waters and translated into original game environments. Do not copy third-party photographs or assets into the game without confirmed rights.
+
+## Explicit exclusions
+
+- No player-created lake or empty-field start.
+- No digging, excavation, land shaping or excavation-volume systems.
+- No freehand shoreline drawing, shoreline vertex editing, island placement or player-built lake layouts.
+- No construction-editor bug fixing, feature development or CI acceptance gates for those removed systems.
+- Do not spend time polishing or validating removed construction tools.
+
+Existing spatial data and systems may be retained **only when they support a completed pre-designed fishery** (for example: fixed bathymetry, substrate, habitat, vegetation, swims and access). These are authored content and management context, not player construction tools.
+
+## Priority order
+
+1. Deliver one high-quality, pre-designed fishery based on real-world reference, with a complete and persistent management loop.
+2. Verify stocking, individual fish records, biomass, growth, condition, oxygen, water quality, feeding, testing, aeration, bookings, daily progression, cashflow and reputation.
+3. Make the day-ticket, specimen and match identities meaningfully different; expand the portfolio only when the first fishery and content pipeline meet the quality bar.
+4. Validate on desktop, tablet and iPhone/iPad-sized layouts, then perform physical-device checks where available.
+5. Preserve the existing release safeguards: no spending, merge, deployment or publication without explicit owner approval.
+
+## Accountability and recovery decision
+
+On 28 December 2026 the owner reconfirmed that lake digging and player-designed construction had already been removed from the agreed product. Work on shoreline/island placement and related regression failures was therefore misdirected. Stop that work immediately. The island re-placement failure on commit `2edf909f3bac2e4546b3f42470cb04665963adc8` is retired as a release blocker; it must not consume further development time.
+
+The working branch and its automated tests must now be realigned to the management-only scope. Retire construction-only test cases because their behaviours are no longer product requirements; replace them with meaningful tests of the completed-fishery management experience. Do not weaken tests for systems that remain in scope.
+
+---
+
 
 ---
 
