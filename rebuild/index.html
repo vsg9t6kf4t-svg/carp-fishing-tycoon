@@ -96,6 +96,7 @@ requestAnimationFrame(draw)}draw();
    carp.group.scale.set(scale*fishData.dir,scale,scale);
    carp.update(frame*.025,Math.max(.65,fishData.speed*5000));
    renderer.render(scene,camera);
+   window.carp3dRendered=true;
   };
   const resize3d=()=>{
    const width=c.clientWidth,height=c.clientHeight;
