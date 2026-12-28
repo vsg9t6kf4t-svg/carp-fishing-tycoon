@@ -1783,3 +1783,34 @@ No merge, deployment, publication or spending occurred. PR #2 remains draft.
 ### Island regression fixture correction — 24 December 2026
 
 CI for `4938ee5` showed two test-harness issues, not evidence of an island-rendering regression. After Undo, the island tool can remain active; blindly clicking its toggle turned it off, so the subsequent map click did not place a replacement. The test now checks the tool's active state before toggling it. The isolation test also assumed a second lake existed, although the fresh new-game fixture contains only one; it now creates a dedicated second lake through the registry before switching and checking per-lake isolation. Regression-test correction committed as `644d12f33de0645ed342cca58bc3e9b9a36b6845`; exact-head CI pending.
+
+
+## Management-only realignment — implementation log, 28 December 2026
+
+The following changes have been made on the working branch:
+
+- `b7072380`: recorded the owner-confirmed product scope. This supersedes earlier construction-led requirements retained in the historical log.
+- `669aab7d`: introduced a separate management-only Playwright suite covering the existing fishery, stock purchasing and cost, booking forecast, feeding, water testing, aeration, daily progression and save/reload.
+- `aab9cf5f` and `b6737bcf`: changed both CI workflows and the isolated playtest instructions to run the management-only suite and describe the correct player journey.
+- `22b4e20a`: removed player construction from the visible candidate UI: new-game/empty-plot entry, lake-add controls, shoreline/depth/landscape editor controls and editable map interaction are hidden. The map remains available as a read-only fishery view.
+- `e85b3e5f`: added UI-scope assertions. The first run exposed an assertion bug (the test counted hidden navigation items); the assertion was corrected to count only visible controls.
+- `67c9e354`: corrected the visibility assertion.
+
+### Exact-head validation
+
+Commit `67c9e3549b5a154e5edad468d7e9d77cdf6c007f`:
+- Playtest smoke run `52270427612`: **SUCCESS**.
+- Playtest validation run `52270427748`: **SUCCESS**.
+- Automated profiles: desktop, tablet and iPhone 14 emulation.
+- Coverage: visible management-only navigation/scope, loading an existing fishery, stocking and cost deduction, booking forecast, feeding, water testing, aeration, day progression and save/reload.
+
+This is a verified automated management-flow baseline, not yet proof of physical iPhone/iPad Safari acceptance, production art quality, a real-world-referenced lake portfolio, or calibrated ecological/economic simulation.
+
+### Immediate next work
+
+1. Research and select real-world water references for the first completed fishery; translate the reference into an original, legally safe, pre-authored environment.
+2. Audit the current Willow Meadow scenario against that quality standard; do not present a generic or unfinished placeholder as a completed real-world-inspired fishery.
+3. Strengthen management gameplay and balancing using credible fishery/ecology references.
+4. Keep all removed construction work out of the active backlog and release gates.
+
+No merge, deployment or publication has occurred.
