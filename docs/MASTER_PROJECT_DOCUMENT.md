@@ -1873,3 +1873,33 @@ This gives the project a more complete first authored water to manage. It remain
   - Playtest validation run `52271042006`: **SUCCESS**.
 
 This is a useful one-season stability regression check. It does not validate the model scientifically or replace longer balance work against real fishery/ecology data.
+
+
+## Management build audit — 28 December 2026
+
+### Presentation corrections
+- The authored Willow Meadow day-ticket layout contains ten swims. The management header and home overview previously displayed a stale hard-coded count of four. Corrected both visible counts to ten.
+- The home overview previously described the lake as a player-saved/custom shoreline and suggested the lake was ready to design. Reworded this to **“Completed fishery · fixed layout”**, consistent with the locked management-only product.
+- These are presentation/data-integrity corrections; they do not change player saves or management simulation logic.
+
+### Current quality gap — not release-ready
+- The default fishery seed is still generated through the legacy layout function and represented by vector/SVG styling. It is a functional spatial prototype, not yet the cinematic, detailed, authored environment approved as the visual benchmark.
+- The current 90-day test demonstrates bounded values and persistence under a test journey. It does not validate ecological accuracy, realistic fish growth, balanced economics, meaningful seasonal decisions or a polished player experience.
+- The app source still contains substantial legacy construction implementation hidden by the management-only scope lock. This is technical debt, not permission to resume construction work. Do not spend time refactoring it unless it creates a demonstrated management defect, save/data risk or security issue.
+- A legacy active `cft_newgame` save may still resolve to an active lake whose status is `construction`. Safe migration is an outstanding data-integrity task; preserve all existing local saves and never silently delete or overwrite player data.
+
+### External design evidence added — 28 December 2026
+The following operator descriptions reinforce the need for distinct authored underwater profiles and habitat, not cosmetic variants:
+- The Islands Carp Fishery describes a four-acre water with twelve swims, multiple islands, shallow-to-deeper swim holes, gravel spots, clay and gravel plateaus: https://cmfisheries.co.uk/the-lake/
+- Seymour Fishery describes a mature tree-lined water with varied depths and seasonal weed habitat: https://seymourfishery.co.uk/the-lake
+- Thorpe Lea describes gravel with weed patches, a cross-lake gravel bar and island-related swim differences: https://thorpeleafishery.co.uk/
+- White Springs describes a specimen water with silt, gravel bars, variable depths, islands, lilies and weed beds: https://www.whitespringsfishery.co.uk/specimen-lake
+- Makins describes distinct match and specimen waters, with different stocking, depth and peg characteristics: https://www.makinsfishery.co.uk/fish-with-us
+
+These are design references only. Translate the patterns into original fictional fisheries; do not copy exact layouts, names, photography or assets. Operator-published figures are reference claims, not independent ecological validation.
+
+### Next implementation gate
+1. Build Willow Meadow as a coherent authored day-ticket venue: distinct water outline, ten logically placed swims, credible access/facilities, shoreline habitat, fixed bathymetry/substrate zones and an original visual identity.
+2. Ensure every displayed operational number is derived from the active fishery/save or clearly labelled as illustrative; remove stale hard-coded overview metrics.
+3. Add tests for legacy-save migration without data loss, authored layout completeness and cross-view consistency.
+4. Only after the venue passes visual and management acceptance should the second and third venue content be expanded.
