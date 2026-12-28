@@ -2,7 +2,7 @@
 
 Date: 28 December 2026  
 Active branch: `rebuild/birdseye-lake-prototype`  
-Status: integrated in code; browser/device QA not yet confirmed.
+Status: integrated in code; first automated iPhone-sized Chromium smoke test passed; visual scale adjustment committed and awaiting its rerun.
 
 ## Reference imagery used
 
@@ -48,6 +48,6 @@ The previous main-game fish were all 2D ellipse/polygon drawings. The previous 3
 - `e55807230c43a2ae760c4575bd60399ebd91d79d` — integrate 3D carp overlay into game and connect live fish position.
 - `c863d967d5182f1db13e1fc64ebdf283e9771b35` — orient model for overhead lake camera.
 - `82d0b5b47a7bc2c38618553aed460498c1cabcbc` — align body wave and tail flex to the overhead view.
-- `f1e92cd7eeae6cb22f92fcde6307d2bc8e66ba5c` — fix pre-existing main-game script parse blocker.
+- `f1e92cd7eeae6cb22f92fcde6307d2bc8e66ba5c` — fix pre-existing main-game script parse blocker.\n- `ab7b732163e4705e3985cae5483e598d72311fa9` — increase common carp display scale by 50% after screenshot inspection.
 - `033410ec433c23674ccd330d5d05534196e61c34` — add mobile smoke workflow.
 - `1e9d64abc6e5a1ec782a02ae5ff72165eedbf9f7` — add Playwright iPhone viewport test.
