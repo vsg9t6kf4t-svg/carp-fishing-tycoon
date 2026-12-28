@@ -1847,3 +1847,18 @@ Research is for original design guidance only. Do not reproduce exact lake plans
 - Record source, date accessed, extracted design insight and the original in-game interpretation for each authored fishery.
 
 **Current conclusion:** the references support three genuinely different venue identities, not three cosmetic variants of one template. The first build should focus on one complete fishery before expanding the portfolio.
+
+
+### First completed-water seed — 28 December 2026
+
+- The fresh default Willow Meadow scenario now seeds from the authored Day-Ticket layout: a completed irregular water outline, ten fixed swims, one integrated island and a populated 80 × 64 bathymetry grid.
+- Seeding is limited to a genuinely fresh Willow Meadow save. Existing saved construction data is not overwritten.
+- The map is presented read-only in the management candidate; no player construction controls are exposed.
+- Automated acceptance now verifies the authored layout data is present in addition to the management loop.
+
+Exact-head commit `4a8e1be21571917424c8aae07cb6a363822d8cdd`:
+- Playtest smoke run `52270825705`: **SUCCESS**.
+- Playtest validation run `52270825706`: **SUCCESS**.
+- Desktop, tablet and iPhone 14 emulation profiles passed.
+
+This gives the project a more complete first authored water to manage. It remains an original prototype layout, not yet a finished, visually signed-off real-world-inspired production lake. The next step is content quality and real-world reference translation—not reopening player construction.
