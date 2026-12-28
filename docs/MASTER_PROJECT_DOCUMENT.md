@@ -1814,3 +1814,36 @@ This is a verified automated management-flow baseline, not yet proof of physical
 4. Keep all removed construction work out of the active backlog and release gates.
 
 No merge, deployment or publication has occurred.
+
+
+## Real-world fishery reference research — 28 December 2026
+
+Research is for original design guidance only. Do not reproduce exact lake plans, branded names, photographs or other third-party assets. Build original venues informed by the broad physical and operational characteristics below.
+
+### Day-ticket / high-activity reference
+
+**Linear Fisheries — Oxlease Lake (official venue information).** The fishery describes Oxlease as a 26-acre water holding around 1,600 carp, with regular stocking and a mixed supporting fish population. This is useful as a reference for a large public day-ticket water: high total stock, active replenishment, a broad customer base and ongoing site operations. It is not a specification to copy literally. Source: https://www.linear-fisheries.co.uk/index.cfm?fuseaction=waters.waterinfo&watername=Oxlease+lake
+
+**Les Quis — Bay Lake (official venue information).** The operator describes a 14.5-acre, heavily stocked water with around 700 carp, eight swims, an average depth around 10 feet, multiple bays divided by shallow bars, and overhanging trees/lily areas. This is a useful spatial/ecological reference for a high-activity water where bays, bars, margins and habitat create distinct zones. Source: https://www.lesquis.com/lake-category/bay-lake/
+
+### Specimen-water reference
+
+**Bluebell Lakes — Kingfisher Lake (official venue information).** The operator describes a roughly 7–8-acre specimen water with mature trees, weed, depth contours, clear water and established big-carp stock. Useful design implications: lower perceived pressure, carefully placed swims, mature marginal habitat, meaningful underwater features and a long-term stock/reputation proposition. Source: https://www.bluebell-lakes.co.uk/kingfisher/
+
+**Les Quis — Elf Lake (official venue information).** The operator describes a 9.5-acre specimen lake with approximately 150 carp and a high proportion of large fish. Useful as a contrasting model for a lower-density, high-value specimen venue. Source: https://www.lesquis.com/lake-category/elf-lake/
+
+### Match-water reference
+
+**Makins Fishery — Phase 1 Lake 2A/2B (official venue information).** The operator describes a split match lake of around 3.5 acres with 45 pegs, high stocking, islands as defined fishing features and the ability to produce substantial match weights. This is useful for designing a compact, high-capacity competition water with clear peg allocation, sections, event schedules and result records. Source: https://www.makinsfishery.co.uk/fish-with-us
+
+**Tunnel Barn Farm (official venue information).** The fishery describes nine pools, more than 300 pegs, day-ticket and match use, regular club matches, staff support, tackle shop and café operations. This is a strong operational reference for how match calendars, venue facilities, staffing and customer service can form a connected business system. Source: https://www.tunnelbarnfarm.co.uk/about-us.html
+
+### Reference-to-game rules
+
+- Use real waters to understand plausible geometry, scale, swim spacing, underwater structure, habitat, stock density and operational models.
+- Each in-game venue must be an original composite, not a traced copy of one real lake.
+- The lake's physical layout and starting data are authored and fixed for the scenario. Players manage the completed venue; they do not edit the shoreline or excavate the basin.
+- Keep all quantities as scenario-balancing inputs until independently checked; operator website figures are descriptive public claims, not a scientifically validated ecology model.
+- Record source, date accessed, extracted design insight and the original in-game interpretation for each authored fishery.
+
+**Current conclusion:** the references support three genuinely different venue identities, not three cosmetic variants of one template. The first build should focus on one complete fishery before expanding the portfolio.
