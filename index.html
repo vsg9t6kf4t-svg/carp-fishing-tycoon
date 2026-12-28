@@ -300,7 +300,16 @@ button:disabled{opacity:.42;cursor:not-allowed}
 #mapSvg { pointer-events:none !important; }
 </style>
 <script id="cft-management-only-default-view">
-window.addEventListener('DOMContentLoaded',()=>{const b=document.querySelector('#toggleLakeView');if(b&&b.getAttribute('aria-pressed')!=='true')b.click();});
+window.addEventListener('DOMContentLoaded',()=>{
+  const active=window.CFTSiteLakeRegistry?.getActive?.(),id=active?.lake?.id,key=id?'cft_construction_lake_'+id:null;
+  // The default Willow Meadow scenario is authored as a completed day-ticket water.
+  // Seed only a genuinely fresh save; never overwrite a player's existing lake data.
+  if(id==='lake_willow_meadow_001'&&key&&!localStorage.getItem(key)&&typeof window.CFTApplyLakeLayout==='function'){
+    const seeded=window.CFTApplyLakeLayout('day-ticket');
+    if(!seeded?.fit)console.warn('Default pre-designed fishery layout could not be seeded.');
+  }
+  const b=document.querySelector('#toggleLakeView');if(b&&b.getAttribute('aria-pressed')!=='true')b.click();
+});
 </script>
 </head><body><div class="app"><header><div><div class="brand">✣ CARP FISHING TYCOON · MANAGEMENT BUILD 1.8.7</div><div class="name">Willow Meadow Fishery</div></div><div class="lake-switch"><label for="lakeSelect">LAKE</label><select aria-label="Select lake" id="lakeSelect"></select><button class="btn" id="quickAddLake" type="button">＋</button></div><button class="btn" id="rename">✎ Rename</button></header><div class="stats"><div class="stat">£18,000 available</div><div class="stat" id="pegstat">4 swims placed</div><div class="stat">☀ Summer · Week 3</div><div class="stat">2.8 acres · prototype</div></div>
 <main>
