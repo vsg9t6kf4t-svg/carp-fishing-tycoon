@@ -1912,3 +1912,61 @@ These are design references only. Translate the patterns into original fictional
 **Change made:** commit `51f0f0f54bdc5c1ca988cf2c70cc8963e0c95fea` adds a management-only UI scope lock to `index.html`. It hides the legacy construction/editor controls and makes the map display read-only, with a clear fixed-fishery explanation. No save keys, saved construction records, stock records, or management simulation data are deleted or migrated by this change. The underlying legacy code remains in the source but is no longer exposed in this view.
 
 **Validation status:** code change committed to the existing development branch only. Automated CI and physical iPhone/iPad acceptance have not yet been confirmed for this exact commit. Do not describe this as a finished visual upgrade: the underlying map illustration remains a prototype and still needs a substantial realism/content pass. Next priority is to replace the flat schematic presentation with a cohesive, high-quality authored fishery scene and real carp reference imagery, then validate all management screens and save continuity.
+
+
+## Product reset and competitor benchmark — 28 December 2026
+
+### Owner assessment
+The current playable preview is materially below the intended product standard. The flat schematic lake presentation, generic interface, visible legacy editor workflows and prototype-labelled systems do not establish a commercially credible fishery management game. Automated interaction tests and a working management loop are not evidence of competitive product quality. The current candidate must not be described as near-release or visually complete.
+
+### Competitor evidence reviewed
+This is a feature-positioning audit from current public store descriptions, not a hands-on device review of every competitor. Store descriptions are developer-supplied claims.
+
+1. **Carp Tycoon: Lake Manager** — direct management competitor. Public listing describes fishery ownership, lake expansion, ticket pricing, costs, staffing, stock care, matches, auctions, Lake Atlas, career journal, difficulty and longer-term goals. Our current prototype has basic stocking, feeding, water testing, aeration, bookings and cashflow, but lacks comparable career depth, staffing/facility investment, event systems, clear goals and a finished fishery identity. Source: https://play.google.com/store/apps/details?id=uk.co.carp_tycoon.lakemanager
+2. **Dexy Labs — Carp Fishing** — adjacent carp-specific benchmark. Its public listing describes detailed session flow, bottom features, bait/rig choices, fish fight/landing, individual catch records, trophies, albums, named legends, tournaments, championship leagues and multiple distinct waters. We are not copying its angling gameplay; the lesson is that fish identity, collection, progression, events and presentation must feel rewarding. Source: https://play.google.com/store/apps/details?id=com.dexylabs.carpfishing
+3. **Carp Fishing Simulator** — adjacent realism benchmark. Public listing describes multiple waters, species, equipment, changing time/weather and multiplayer. This reinforces the expectation of distinct environments and a coherent simulation world. Source: https://play.google.com/store/apps/details?id=com.DDI.CarpFishingSimulator
+4. **Fishing Planet** — high-end visual/simulation benchmark. Public listing claims photorealistic waterways, changing water graphics, environmental sound, dynamic weather, varied bottom topography and fish AI affected by environmental conditions. We should not attempt to reproduce its full 3D scope in a £0-first mobile web project, but our environments, fish representation and simulation feedback must be credible within our chosen scope. Source: https://play.google.com/store/apps/details?id=com.FishingPlanetLLC.FishingPlanet
+5. **Fishing Clash** — mass-market polish/progression benchmark. Public listing describes 3D fishing locations, hand-crafted fish, tournaments, live events, leaderboards, clans, skill progression and collectible rewards. The relevant lesson is onboarding, readable feedback, event cadence and progression clarity—not copying its PvP/card economy. Source: https://play.google.com/store/apps/details?id=com.tensquaregames.letsfish2
+
+### Product differentiation to protect
+We remain a **fishery ownership and management tycoon**, not a fishing-session simulator and not a lake-construction sandbox. The player takes over authored, complete fisheries and grows a respected fishery business by balancing carp welfare, water quality, venue reputation, customer experience, staffing, facilities, events and finances. This is the gap to own; adding unrelated rod/casting mechanics would dilute it.
+
+### Non-negotiable product quality pillars
+- **Visual world:** authored, distinctive fisheries with believable shoreline composition, mature habitat, natural water, real-world-referenced underwater structure, and consistent lighting/seasonal presentation. Avoid flat vector maps as the primary player-facing environment. Use real carp photography as anatomical/colour reference and create original, coherent fish representations; do not pass off a photo pasted into a UI card as a living fish simulation.
+- **Venue identity:** each fishery must have a recognisable layout, character, swim strategy, facilities, customer type, stocking profile and operational challenge. First prove one excellent complete fishery, then the day-ticket, specimen and match identities must be genuinely different—not palette swaps.
+- **Management depth:** connect stock genetics/individual identity, biomass/carrying capacity, fish condition/growth, oxygen, temperature, nutrients, weed/habitat, feeding, disease/welfare events and seasonal risk into legible cause-and-effect decisions. Any ecological values must be sourced/calibrated or clearly marked as game abstractions.
+- **Business simulation:** ticket pricing and demand, occupancy, operating costs, maintenance, staff roles, facility upgrades, match/event income, reputation, customer satisfaction, cash reserves and investment choices must interact. Decisions need trade-offs rather than isolated tap-for-bonus buttons.
+- **Progression and goals:** a clear first-session tutorial, short daily objectives, medium-term venue improvements, career milestones, unlocks and meaningful records. No empty screens or decorative controls.
+- **UX and accessibility:** mobile-first hierarchy, consistent navigation, strong visual feedback, readable metrics, clear action costs/results, undo-safe destructive actions, useful empty/loading/error states and one-handed iPhone usability; tablet layout must use available space deliberately.
+- **Audio/atmosphere:** restrained environmental ambience and action feedback only where technically feasible and performant; no audio added at the expense of core gameplay.
+- **Reliability:** preserve saves, validate migrations, handle refresh/offline/slow network states, prevent duplicated actions and reconcile all cross-screen metrics.
+- **Performance:** optimise imagery and rendering for iPhone Safari and iPad; avoid giant uncompressed assets, layout jank and long startup waits.
+
+### Reset execution order — do not spread effort thinly
+**Gate 0 — establish truth:** freeze feature expansion; audit every screen and control against the management-only brief; identify which systems are real, which are mock/static, which are prototype models, and which are broken or untested. Maintain a single defect/decision log.
+
+**Gate 1 — vertical slice, not broad catalogue:** build one production-quality Willow Meadow experience end-to-end: a convincing venue overview, detailed read-only fishery map, coherent swim detail, individual carp/stock records, operations dashboard, and one meaningful management day. Every screen must share the same source of truth. This is the acceptance benchmark for the rest of the product.
+
+**Gate 2 — rebuild the visual foundation:** replace the current schematic map as the primary hero with a custom authored visual system. Establish an art direction sheet, real photo reference board, consistent asset pipeline, scene composition, water/shoreline/habitat layers and carp image treatment before adding more features. Use licensed, original or appropriately generated assets; record provenance. Do not use random stock imagery or inconsistent image collage as a substitute for an art direction.
+
+**Gate 3 — deepen the simulation:** replace isolated prototype buttons with connected daily/seasonal management decisions, transparent feedback and consequence chains. Calibrate against credible fishery/ecology sources and clearly label any simplified game model.
+
+**Gate 4 — complete the tycoon loop:** staffing, facilities, maintenance, bookings, events, reputation, customer satisfaction, cashflow, career objectives and venue progression.
+
+**Gate 5 — acceptance and release readiness:** automated desktop/tablet/iPhone tests, visual screenshot review at real mobile sizes, manual iPhone and iPad testing, save/reload and migration tests, performance checks, accessibility pass and balance playtests. A green automated test alone does not pass visual/product acceptance.
+
+### Current technical observations
+- The active `index.html` is still a single large HTML/CSS/JS application (approximately 245 KB before assets), with many appended patch styles/scripts and legacy construction logic. This increases regression risk and makes it hard to reason about the real product surface.
+- The assets directory contains repeated image files and base64 sidecar files (for example duplicate image hashes and `.webp.b64` files). Asset provenance, actual visual quality, dimensions, duplication and usage need a proper audit before a new visual pipeline is chosen.
+- The playtest workflow runs Playwright desktop/tablet/iPhone-emulation checks and packages the candidate; its existence does not establish visual quality or physical-device acceptance.
+- The most recent scope-lock and master-document commits have no workflow runs recorded against the exact commit. Their test status remains **unverified**. Do not claim the recent fix passed CI.
+- No spending, production merge, production deployment or official publication is authorised by this reset.
+
+### Immediate next deliverables
+1. Screen-by-screen product audit with a status of working / incomplete / mock / broken / untested.
+2. Asset inventory with thumbnails, dimensions, perceptual duplicates and provenance; identify which current images are genuinely suitable and which must be replaced.
+3. A single visual target for Willow Meadow, then an implemented playable vertical slice—not another editor/map prototype.
+4. A management feature matrix against Carp Tycoon: Lake Manager and an acceptance test for each meaningful loop.
+5. Re-run automated tests on the current head and capture visual evidence at iPhone and iPad sizes before asking the owner to review another build.
+
+**Decision:** pause expansion and cosmetic patching. The next substantial implementation must visibly improve the actual game experience and close a documented product gap. If a proposed change does not improve player value, visual credibility, simulation depth, usability or reliability, do not build it.
