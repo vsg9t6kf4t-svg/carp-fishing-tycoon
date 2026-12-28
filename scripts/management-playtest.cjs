@@ -45,6 +45,20 @@ const server = http.createServer((req, res) => {
     if (!identity.lakeId || !identity.lakeName) failures.push(label + ' did not open an existing fishery: ' + JSON.stringify(identity));
     if (identity.status === 'construction') failures.push(label + ' opened a fishery marked as under construction: ' + JSON.stringify(identity));
     if (!identity.nav.includes('operate') || !identity.nav.includes('stock')) failures.push(label + ' management navigation is incomplete: ' + JSON.stringify(identity));
+    const scopeUi = await page.evaluate(() => ({
+      nav: [...document.querySelectorAll('.nav [data-go]')].map(el => el.dataset.go),
+      constructionToolsVisible: ['#mapTools','#birdseyeControls','#landscapeTools','#depthTools','#lakeStyleLab','#newgame'].some(sel => {
+        const el = document.querySelector(sel);
+        return !!el && getComputedStyle(el).display !== 'none';
+      }),
+      addLakeVisible: ['#quickAddLake','#addFishery'].some(sel => {
+        const el = document.querySelector(sel);
+        return !!el && getComputedStyle(el).display !== 'none';
+      }),
+      mapPointerEvents: getComputedStyle(document.querySelector('#mapArea')).pointerEvents
+    }));
+    if (scopeUi.nav.includes('newgame') || scopeUi.nav.includes('depth')) failures.push(label + ' removed construction/new-game navigation is still exposed: ' + JSON.stringify(scopeUi));
+    if (scopeUi.constructionToolsVisible || scopeUi.addLakeVisible || scopeUi.mapPointerEvents !== 'none') failures.push(label + ' construction controls remain available in the management build: ' + JSON.stringify(scopeUi));
 
     await page.locator('.nav [data-go="stock"]').click();
     const beforeCount = Number((await page.locator('#stockCount').textContent()).replace(/[^0-9]/g, ''));
