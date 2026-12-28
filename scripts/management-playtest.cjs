@@ -34,6 +34,18 @@ const server = http.createServer((req, res) => {
     const browserTitle = await page.title();
     if (browserTitle !== 'Carp Fishing Tycoon · Management Build 1.8.7') failures.push(label + ' browser title does not match the visible management build: ' + browserTitle);
 
+    const visualOverview = await page.evaluate(() => {
+      const img = document.querySelector('#home .hero img');
+      return {
+        visible: !!img && !img.hidden && getComputedStyle(img).display !== 'none' && getComputedStyle(img).visibility !== 'hidden',
+        source: img?.getAttribute('src') || '',
+        hasSvgPlaceholder: !!document.querySelector('#cftOverviewLakeScene')
+      };
+    });
+    if (!visualOverview.visible || !visualOverview.source.includes('cft_img_01.webp') || visualOverview.hasSvgPlaceholder) {
+      failures.push(label + ' photo-led fishery overview is missing or the SVG placeholder has returned: ' + JSON.stringify(visualOverview));
+    }
+
     const identity = await page.evaluate(() => {
       const active = window.CFTSiteLakeRegistry?.getActive?.();
       return {
