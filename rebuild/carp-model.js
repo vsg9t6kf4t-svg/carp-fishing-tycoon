@@ -66,8 +66,8 @@ export function createCommonCarp(THREE) {
       `#include <begin_vertex>
        float tailWeight = pow(max(0.0, -position.x / 1.125), 1.45);
        float travellingWave = sin(uFishTime * 5.1 + position.x * 2.8);
-       transformed.y += travellingWave * 0.17 * tailWeight;
-       transformed.z += sin(uFishTime * 5.1 + position.x * 2.8 + 1.0) * 0.025 * tailWeight;`
+       transformed.z += travellingWave * 0.17 * tailWeight;
+       transformed.y += sin(uFishTime * 5.1 + position.x * 2.8 + 1.0) * 0.025 * tailWeight;`
     );
     shader.vertexShader = "varying vec2 vCarpUv;\n" + shader.vertexShader;
     shader.vertexShader = shader.vertexShader.replace(
@@ -214,6 +214,7 @@ export function createCommonCarp(THREE) {
   });
   const tailMesh = new THREE.Mesh(tailGeometry, finMaterial);
   tailMesh.position.z = -0.017;
+  tailMesh.rotation.x = Math.PI / 2;
   tail.add(tailMesh);
   for (let i = -5; i <= 5; i++) {
     const t = i / 5;
@@ -281,8 +282,8 @@ export function createCommonCarp(THREE) {
       const shader = bodyMaterial.userData.shader;
       if (shader) shader.uniforms.uFishTime.value = time;
       const beat = time * (3.8 + speed * 1.8);
-      tail.rotation.z = Math.sin(beat) * 0.24 * speed;
-      tail.rotation.y = Math.sin(beat - 0.6) * 0.035 * speed;
+      tail.rotation.y = Math.sin(beat) * 0.24 * speed;
+      tail.rotation.z = Math.sin(beat - 0.6) * 0.035 * speed;
       pectoralPivots.forEach((fin, i) => {
         fin.rotation.x = Math.sin(beat * 0.62 + i * Math.PI) * 0.13;
         fin.rotation.y = Math.sin(beat * 0.62 + i * Math.PI + 0.8) * 0.12;
