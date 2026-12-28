@@ -91,6 +91,11 @@ const server = http.createServer((req, res) => {
     const cashAfter = Number((await page.locator('#opsCash').textContent()).replace(/[^0-9.]/g, ''));
     if (afterCount !== beforeCount + 2) failures.push(label + ' stocking did not add exactly two carp: ' + beforeCount + ' -> ' + afterCount);
     if (!(cashAfter < cashBefore)) failures.push(label + ' stocking did not deduct its purchase cost: ' + cashBefore + ' -> ' + cashAfter);
+    const homeCashAfterStocking = Number((await page.locator('#homecash').textContent()).replace(/[^0-9.]/g, ''));
+    const waterScore = Number((await page.locator('#opsWaterQuality').textContent()).match(/[0-9.]+/)?.[0] || 0);
+    const expectedWaterLabel = waterScore < 40 ? 'Critical' : waterScore < 65 ? 'Fair' : 'Good';
+    if (Math.abs(homeCashAfterStocking - cashAfter) > 0.01) failures.push(label + ' home cash reserve does not match live operating cash: ' + homeCashAfterStocking + ' vs ' + cashAfter);
+    if ((await page.locator('#homewater').textContent()).trim() !== expectedWaterLabel) failures.push(label + ' home water quality does not match live water score: ' + waterScore);
 
     await page.locator('.nav [data-go="operate"]').click();
     const forecast = await page.evaluate(() => window.CFTGetBookingForecast?.(4));
