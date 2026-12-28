@@ -85,7 +85,7 @@ requestAnimationFrame(draw)}draw();
   camera.up.set(0,0,-1);
   camera.lookAt(W/2,0,H/2);
   const carp=createCommonCarp(THREE);
-  carp.group.rotation.x=-Math.PI/2;
+  carp.group.rotation.x=0;
   scene.add(carp.group);
   window.carp3dReady=true;
   window.carp3dUpdate=(index,fishData,screenX,screenY,viewW,viewH,frame)=>{
