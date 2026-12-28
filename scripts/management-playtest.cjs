@@ -31,6 +31,9 @@ const server = http.createServer((req, res) => {
     await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(450);
 
+    const browserTitle = await page.title();
+    if (browserTitle !== 'Carp Fishing Tycoon · Management Build 1.8.7') failures.push(label + ' browser title does not match the visible management build: ' + browserTitle);
+
     const identity = await page.evaluate(() => {
       const active = window.CFTSiteLakeRegistry?.getActive?.();
       return {
