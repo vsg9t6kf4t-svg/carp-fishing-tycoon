@@ -39,10 +39,12 @@ const server = http.createServer((req, res) => {
         status: active?.lake?.status || '',
         day: document.querySelector('#opsDay')?.textContent?.trim() || '',
         stockCount: Number((document.querySelector('#stockCount')?.textContent || '').replace(/[^0-9]/g, '')),
-        nav: [...document.querySelectorAll('.nav [data-go]')].map(el => el.dataset.go)
+        nav: [...document.querySelectorAll('.nav [data-go]')].map(el => el.dataset.go),
+        layout: (() => { const state = window.CFTGetConstructionState?.(); const grid = state?.depthGrid || []; return { vertices: state?.vertices?.length || 0, swims: state?.pegs?.length || 0, islands: state?.islands?.length || 0, depthCells: grid.flat().filter(Number.isFinite).length }; })()
       };
     });
     if (!identity.lakeId || !identity.lakeName) failures.push(label + ' did not open an existing fishery: ' + JSON.stringify(identity));
+    if (identity.lakeId === 'lake_willow_meadow_001' && (identity.layout.vertices < 12 || identity.layout.swims !== 10 || identity.layout.islands !== 1 || identity.layout.depthCells < 100)) failures.push(label + ' default completed fishery is missing its authored shoreline, swims, island or bathymetry: ' + JSON.stringify(identity.layout));
     if (identity.status === 'construction') failures.push(label + ' opened a fishery marked as under construction: ' + JSON.stringify(identity));
     if (!identity.nav.includes('operate') || !identity.nav.includes('stock')) failures.push(label + ' management navigation is incomplete: ' + JSON.stringify(identity));
     const scopeUi = await page.evaluate(() => ({
