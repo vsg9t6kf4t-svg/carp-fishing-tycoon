@@ -41,3 +41,12 @@ A code commit is not a passing test. A renderer initialising is not proof a fish
 - Latest test evidence: run 52757178340 (commit fce105c) succeeded; artifact 18242983278 downloaded and both viewport screenshots inspected. The gameplay loop is now verified in Chromium emulation, not yet on physical Safari hardware.
 
 - Preview blocker clarified: deployment run 52757178433 is waiting at the github-pages environment gate; GitHub's pending-deployments endpoint reports current_user_can_approve=false and no reviewers. The deployment job has no steps and no job logs. This connection cannot approve the environment, so no preview can be published from this run. No bypass or environment-policy change was attempted.
+
+
+## Latest tablet visual correction — 30 December 2026
+- Downloaded and visually inspected the actual Playwright artifact from run 52757178340 (artifact 18242983278): iPhone 390×844 and iPad 834×1194.
+- The iPhone screenshot showed a clear, separated fish population. The iPad screenshot exposed a genuine layout defect: fish were scaled by the full viewport-short-side ratio, making several fish overlap heavily on the larger tablet viewport.
+- Corrected both 2D fish and 3D common-carp scale calculations to cap the viewport scale multiplier at 1.35. The 390px iPhone scale is unchanged; the 834px iPad scale is reduced from 2.14× to 1.35×.
+- Commit: 750eed0373b7eb0f1618ba7850d90c77aedaf101.
+- Verification: source committed; a fresh browser run against this commit is pending. Do not mark the tablet visual correction as passed until a new iPad screenshot is inspected.
+- The earlier gameplay test run 52757178340 passed its iPhone/iPad emulated interaction flow, but that evidence predates this visual correction and does not validate the new source commit. Physical Safari remains untested.
