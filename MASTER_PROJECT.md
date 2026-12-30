@@ -10,7 +10,8 @@
 - Confirmed prior defect: fish were drawn through a temporary reassignment of the global lake canvas context to a separate `#fish2d` canvas. The prior smoke test inspected that canvas and reported zero fish pixels; the saved screenshot also showed no visible fish.
 - Implemented correction: fish now draw directly through the primary lake canvas context; the unused `#fish2d` layer is hidden. Added a per-frame draw counter and exposed the fish list for automated interaction checks.
 - Updated browser smoke test: checks all 13 fish enter the draw loop and exercises fish selection, tracking, targeted cast, rod 2 selection and rod 2 cast on iPhone-sized and iPad-sized viewports.
-- Automated run for the new smoke test has started; final pass/fail and screenshots are not yet available.
+- First automated run failed in the iPhone smoke step after Playwright setup and local server startup. Source inspection found the test gated the playable 2D scene on `window.carp3dReady`, an optional WebGL overlay that can be unavailable in headless Chromium. This made a WebGL capability a false prerequisite for the 2D fallback.
+- Corrective change committed: the smoke test now waits for the primary 2D fish draw loop rather than requiring WebGL initialisation. Targeted cast feedback now names the actually selected rod instead of always reporting Rod 1. These changes are committed but the new run has not yet passed.
 - Preview deployment remains failed/unverified. Do not share a preview URL until deployment completes and the URL is opened successfully.
 - The managed development environment is not attached to this automation; changes so far are being made through the connected GitHub repository API.
 
