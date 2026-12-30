@@ -68,3 +68,12 @@ A code commit is not a passing test. A renderer initialising is not proof a fish
 - Run 52767272066 job record confirms completed/success; it exercised both viewports and uploaded the two screenshots. This remains Chromium emulation, not physical iPhone/iPad Safari.
 - Latest verified repository commit inspected: e8b05ee56cfb6f5b536ce4e9cad46c950db9b599. Preview run 52767271710 has a deploy job conclusion of failure and no step payload. Public preview remains unavailable/unverified; this run did not establish a new approval diagnosis.
 - Next: correct 3D overlay coordinate/orientation/viewport mapping or temporarily suppress the misplaced overlay while retaining the proven 2D population; add a screenshot-based position/bounds assertion for the 3D carp. Then rerun both viewports and inspect screenshots again.
+
+
+## 3D overlay containment — 30 December 2026, 18:12 UTC
+- Re-inspected live branch head and latest Actions records. Branch head before this change was 95cb0f591375d9320953de985e95eb1e457d9e8e; the latest successful mobile run was still against 750eed0, not the branch head.
+- Screenshot review already recorded in this file identifies the Three.js carp overlay clipped and detached on both mobile/tablet captures. The 2D population and fishing loop are the dependable playable path.
+- Routine containment decision: temporarily hide and disable the optional 3D overlay rather than leave a visibly misplaced fish in the playable scene. No change to product direction; this is a reversible visual fallback while coordinate mapping is investigated.
+- Source commit: 69b1790c71e9d61108b75cafbbebfe1923322ea6. Smoke test commit: ce273c99077c851b166710dcd46c0c3e44c25181. A new Actions run has been triggered by the smoke-test source update; its result is pending.
+- Added an explicit assertion that the 3D overlay is hidden while all 13 2D fish remain in the draw loop. This does not claim the 3D model is fixed; it prevents the known defect from appearing in the playable fallback.
+- Physical iPhone/iPad Safari and public preview remain unverified. Deployment failures remain unresolved; no approval bypass or protection change attempted.
