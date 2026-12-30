@@ -39,8 +39,26 @@ async function exercise(name, device, viewport, screenshot) {
       x: window.carpFish[0].x * innerWidth,
       y: window.carpFish[0].y * innerHeight
     }));
-    await page.mouse.click(target.x, target.y);
-    await page.waitForFunction(() => document.querySelector("#panel").classList.contains("show"));
+    // Use a real touch input on mobile emulation, not a desktop mouse click.
+    await page.touchscreen.tap(target.x, target.y);
+    try {
+      await page.waitForFunction(() => document.querySelector("#panel").classList.contains("show"), null, { timeout: 5000 });
+    } catch (error) {
+      await fs.mkdir("artifacts", { recursive: true });
+      await page.screenshot({ path: screenshot.replace(".png", "-selection-failed.png"), fullPage: false });
+      const diagnostics = await page.evaluate(() => {
+        const rect = document.querySelector("#lake").getBoundingClientRect();
+        const fish = window.carpFish || [];
+        return {
+          canvasRect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+          firstFish: fish[0] ? { x: fish[0].x, y: fish[0].y } : null,
+          closestFishDistance: fish.length ? Math.min(...fish.map(f => Math.hypot(f.x * innerWidth - rect.x - rect.width * 0.29, f.y * innerHeight - rect.y - rect.height * 0.30))) : null,
+          panelClass: document.querySelector("#panel").className,
+          elementAtTarget: document.elementFromPoint(target.x, target.y)?.id || document.elementFromPoint(target.x, target.y)?.tagName
+        };
+      });
+      throw new Error(name + ": touch fish selection did not open the panel: " + JSON.stringify({target, diagnostics, cause: error.message}));
+    }
     const species = await page.locator("#species").textContent();
     await page.locator("#track").click();
     const tracking = await page.locator("#status").textContent();
