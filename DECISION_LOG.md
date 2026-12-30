@@ -30,3 +30,7 @@
 - Guardrails: no production merge, no spend, no change to the approved product direction.
 
 - Follow-up verification: run 52757178340 passed; logs show the bite-to-reel-to-landed-catch path on both viewport emulations, and both artifact screenshots were inspected. Physical Safari testing remains a separate release gate.
+
+## 2026-12-30 — Preview deployment approval gate
+- **Evidence:** deployment run 52757178433 is pending the github-pages environment deployment gate. GitHub's pending-deployments API reports current_user_can_approve=false and reviewers=[]; the job has no executed steps and its log endpoint returns BlobNotFound.
+- **Decision:** do not bypass or alter the environment protection. The connected GitHub identity cannot approve the pending deployment. Treat preview publication as blocked pending an authorised environment approval/configuration check.
