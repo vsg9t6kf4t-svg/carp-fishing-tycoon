@@ -25,6 +25,8 @@
 - Decision: retain the existing two-rod layout and simple prototype scope, but make each bite belong to the rod that was cast. A bite now exposes REEL; only the rod with the bite can resolve it, and tapping REEL records a landed catch. Switching rods does not silently transfer a bite.
 - Change: replaced the mutable handler overwrite and random bite interval with a per-cast bite timer, rod-indexed bite state, explicit reel resolution, catch counter and button-state refresh. Extended Playwright to verify rod-2 bite and catch resolution on both iPhone and iPad viewport emulations.
 - Commits: 2abb95ee6f87b851362b003e98423ed47ac8d26e (game loop); fce105c73e006a0379090b2ec63c29c24702d21e (test).
-- Verification: pending new Actions run; no claim of successful catch interaction until it passes. Previous run 52738025136 is verified separately for fish visibility, inspection, tracking and casting, with screenshots inspected.
+- Verification: Actions run 52757178340 passed on both iPhone and iPad viewport emulations. Logs confirm 13 fish drawn, inspection, tracking, targeted cast, rod-2 cast, rod-2 bite, REEL and “Fish landed · catch #1 · rod 2”; browserErrors was empty. Both downloaded screenshots were visually inspected and show the landed-catch status. Physical iPhone/iPad Safari remains untested.
 - Deployment: retry run 52738025146 failed without job steps; job logs return BlobNotFound. Preview remains unverified.
 - Guardrails: no production merge, no spend, no change to the approved product direction.
+
+- Follow-up verification: run 52757178340 passed; logs show the bite-to-reel-to-landed-catch path on both viewport emulations, and both artifact screenshots were inspected. Physical Safari testing remains a separate release gate.
