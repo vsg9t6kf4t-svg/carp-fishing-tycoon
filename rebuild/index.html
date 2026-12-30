@@ -18,7 +18,7 @@ const fish=Array.from({length:13},(_,i)=>{const kind=i===0?0:i===1?1:[2,3,4,5,6,
 function resize(){D=Math.min(devicePixelRatio||1,2);W=c.clientWidth;H=c.clientHeight;c.width=W*D;c.height=H*D;fc.width=W*D;fc.height=H*D;ctx.setTransform(D,0,0,D,0,0);fctx.setTransform(D,0,0,D,0,0)}addEventListener('resize',resize);resize();
 function path(points,fill){ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
 function fishShape(f,x,y){
-let s=(Math.min(W,H)/390)*f.size*(f.kind===0?1.12:1.0),base=species[f.kind][1];const morph=[{len:1.08,deep:1.12},{len:1.12,deep:1.0},{len:1.0,deep:1.08},{len:1.62,deep:.62},{len:.92,deep:.9},{len:1.0,deep:1.22},{len:1.05,deep:.72},{len:1.7,deep:.78}][f.kind];
+let s=Math.min(1.35,Math.min(W,H)/390)*f.size*(f.kind===0?1.12:1.0),base=species[f.kind][1];const morph=[{len:1.08,deep:1.12},{len:1.12,deep:1.0},{len:1.0,deep:1.08},{len:1.62,deep:.62},{len:.92,deep:.9},{len:1.0,deep:1.22},{len:1.05,deep:.72},{len:1.7,deep:.78}][f.kind];
 ctx.save();ctx.translate(x,y);ctx.scale(f.dir,1);
 ctx.shadowColor='#020907';ctx.shadowBlur=10;
 let body=ctx.createLinearGradient(0,-12*s,0,12*s);body.addColorStop(0,'#d5bd79');body.addColorStop(.25,base);body.addColorStop(.72,'#6e684b');body.addColorStop(1,'#273b31');
@@ -93,7 +93,7 @@ requestAnimationFrame(draw)}draw();
   window.carp3dReady=true;
   window.carp3dUpdate=(index,fishData,screenX,screenY,viewW,viewH,frame)=>{
    if(index!==1)return;
-   const pxLength=104*(Math.min(viewW,viewH)/390)*fishData.size;
+   const pxLength=104*Math.min(1.35,Math.min(viewW,viewH)/390)*fishData.size;
    const scale=pxLength/2.25;
    carp.group.position.set(screenX,0,screenY);
    carp.group.scale.set(scale*fishData.dir,scale,scale);
