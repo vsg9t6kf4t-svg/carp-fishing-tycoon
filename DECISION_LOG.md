@@ -43,3 +43,11 @@
 - **Commit:** `750eed0373b7eb0f1618ba7850d90c77aedaf101`.
 - **Verification:** pending a fresh iPhone/iPad Playwright run and inspection of its screenshots. The prior test is valid evidence for the pre-fix build only; do not claim this correction passed yet.
 - **Guardrails:** remain on rebuild branch; no production merge, spend, or product-direction change.
+
+
+## 2026-12-30 — Verify capped fish scale on mobile/tablet emulation
+- **Source under test:** `750eed0373b7eb0f1618ba7850d90c77aedaf101`.
+- **Evidence:** Actions run `52767272066` passed. The workflow ran the full Playwright exercise at 390×844 and 834×1194; both reported 13 fish, WebGL renderer ready/called, selection panel, tracking, targeted cast, rod 2 selection/cast, rod-2 bite and landed catch. No browser errors.
+- **Artifact:** `rebuild-mobile-smoke`, ID `18247881779`, 839,961 bytes, containing the iPhone and iPad viewport screenshots. Artifact image bytes were not available to this run for independent visual inspection, so visual review is still open.
+- **Limit:** Chromium emulation only; physical Safari on iPhone and iPad has not been tested.
+- **Preview:** run `52767271710` failed with no job-step payload; log endpoint returned `BlobNotFound`. Exact cause not established in this run. No preview URL claimed.
