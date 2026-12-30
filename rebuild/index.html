@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#071c19"><title>The Big Catch — Lake Prototype</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#061411;color:#f5f1e5;font-family:Inter,system-ui,-apple-system,sans-serif}#game{position:relative;width:100vw;height:100dvh;overflow:hidden;background:#102c25}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}#fish3d{z-index:1;pointer-events:none}#fish2d{display:none;pointer-events:none}.top{position:absolute;z-index:3;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:7px;pointer-events:none}.brand,.pill,.nav button,.panel,.action{background:linear-gradient(145deg,#14221fdd,#080e0ddd);border:1px solid #c7b47b66;box-shadow:0 5px 18px #0007;color:#f5f1e5}.brand{font-weight:900;font-style:italic;letter-spacing:-1px;padding:8px 12px;border-radius:12px;font-size:14px}.pill{padding:8px 11px;border-radius:20px;font-size:11px;white-space:nowrap}.nav{position:absolute;z-index:4;left:10px;top:27%;display:grid;gap:7px}.nav button{border-radius:22px;padding:9px 13px;text-align:left;font-size:12px;min-width:92px}.nav button:active,.action:active{transform:scale(.97)}.bottom{position:absolute;z-index:4;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:7px;align-items:center}.action{border-radius:15px;padding:11px 13px;font-weight:650;font-size:12px;white-space:nowrap}.action.active{border-color:#e6bd51;box-shadow:0 0 16px #c68d2d66}.cast{position:absolute;z-index:4;right:14px;bottom:15%;width:76px;height:76px;border-radius:50%;font-size:14px;border:2px solid #e9bd53;background:radial-gradient(#6e4b13,#160f08);box-shadow:0 0 24px #e8a62d55;color:#fff;font-weight:800}.panel{position:absolute;z-index:5;right:12px;top:38%;width:min(220px,48vw);border-radius:16px;padding:13px;display:none}.panel.show{display:block}.panel h3{margin:0 0 4px;font-size:15px}.panel p{margin:4px 0;color:#d4d0c3;font-size:11px}.panel button{border:1px solid #cda64a;background:#241b0d;color:#fff;border-radius:20px;padding:8px 12px;margin:7px 5px 0 0;font-weight:700}.hint{position:absolute;z-index:3;left:50%;top:18%;transform:translateX(-50%);padding:7px 12px;border-radius:20px;background:#061411a8;font-size:11px;color:#eee9d8;white-space:nowrap}.status{position:absolute;z-index:4;left:12px;bottom:14px;color:#e5ddc6;background:#08110ecc;border:1px solid #b8a16a66;border-radius:12px;padding:7px 10px;font-size:10px}.tension{position:absolute;z-index:5;left:50%;bottom:15%;transform:translateX(-50%);display:none;width:42%;background:#09100ddd;border:1px solid #c5ad70;border-radius:20px;padding:8px;text-align:center;font-size:10px}.tension.show{display:block}.meter{height:8px;border-radius:8px;background:linear-gradient(90deg,#52b85a,#d6b341,#d65a38);margin-top:5px}.close{float:right;background:none!important;border:0!important;padding:0!important;font-size:18px!important}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#061411;color:#f5f1e5;font-family:Inter,system-ui,-apple-system,sans-serif}#game{position:relative;width:100vw;height:100dvh;overflow:hidden;background:#102c25}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}#fish3d{z-index:1;pointer-events:none;display:none}#fish2d{display:none;pointer-events:none}.top{position:absolute;z-index:3;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:7px;pointer-events:none}.brand,.pill,.nav button,.panel,.action{background:linear-gradient(145deg,#14221fdd,#080e0ddd);border:1px solid #c7b47b66;box-shadow:0 5px 18px #0007;color:#f5f1e5}.brand{font-weight:900;font-style:italic;letter-spacing:-1px;padding:8px 12px;border-radius:12px;font-size:14px}.pill{padding:8px 11px;border-radius:20px;font-size:11px;white-space:nowrap}.nav{position:absolute;z-index:4;left:10px;top:27%;display:grid;gap:7px}.nav button{border-radius:22px;padding:9px 13px;text-align:left;font-size:12px;min-width:92px}.nav button:active,.action:active{transform:scale(.97)}.bottom{position:absolute;z-index:4;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:7px;align-items:center}.action{border-radius:15px;padding:11px 13px;font-weight:650;font-size:12px;white-space:nowrap}.action.active{border-color:#e6bd51;box-shadow:0 0 16px #c68d2d66}.cast{position:absolute;z-index:4;right:14px;bottom:15%;width:76px;height:76px;border-radius:50%;font-size:14px;border:2px solid #e9bd53;background:radial-gradient(#6e4b13,#160f08);box-shadow:0 0 24px #e8a62d55;color:#fff;font-weight:800}.panel{position:absolute;z-index:5;right:12px;top:38%;width:min(220px,48vw);border-radius:16px;padding:13px;display:none}.panel.show{display:block}.panel h3{margin:0 0 4px;font-size:15px}.panel p{margin:4px 0;color:#d4d0c3;font-size:11px}.panel button{border:1px solid #cda64a;background:#241b0d;color:#fff;border-radius:20px;padding:8px 12px;margin:7px 5px 0 0;font-weight:700}.hint{position:absolute;z-index:3;left:50%;top:18%;transform:translateX(-50%);padding:7px 12px;border-radius:20px;background:#061411a8;font-size:11px;color:#eee9d8;white-space:nowrap}.status{position:absolute;z-index:4;left:12px;bottom:14px;color:#e5ddc6;background:#08110ecc;border:1px solid #b8a16a66;border-radius:12px;padding:7px 10px;font-size:10px}.tension{position:absolute;z-index:5;left:50%;bottom:15%;transform:translateX(-50%);display:none;width:42%;background:#09100ddd;border:1px solid #c5ad70;border-radius:20px;padding:8px;text-align:center;font-size:10px}.tension.show{display:block}.meter{height:8px;border-radius:8px;background:linear-gradient(90deg,#52b85a,#d6b341,#d65a38);margin-top:5px}.close{float:right;background:none!important;border:0!important;padding:0!important;font-size:18px!important}
 @media(max-width:600px){.top{flex-wrap:wrap}.pill:nth-child(3){display:none}.nav{top:30%}.nav button{min-width:74px;padding:8px;font-size:10px}.bottom{bottom:12px;gap:4px}.action{font-size:10px;padding:10px 9px}.cast{width:66px;height:66px;right:9px;bottom:14%}.panel{top:34%;width:48vw}.hint{top:22%}.status{bottom:80px}}
 </style></head><body><main id="game"><canvas id="lake"></canvas><canvas id="fish3d" aria-hidden="true"></canvas><canvas id="fish2d" aria-hidden="true"></canvas>
 <div class="top"><div class="brand">THE BIG CATCH</div><div class="pill">LV 12 · 7,340 XP</div><div class="pill">WILLOWMERE · 18°C · SW 7mph</div><div class="pill">◉ 4,850</div></div>
@@ -66,62 +66,9 @@ requestAnimationFrame(draw)}draw();
 // Replace the common-carp placeholder with the photograph-led 3D model.
 // The rest of the species remain on their existing placeholders until their
 // own photograph-led models are ready; this avoids falsely reusing carp anatomy.
-(async()=>{
- try{
-  const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js');
-  const {createCommonCarp}=await import('./carp-model.js');
-  const overlay=document.getElementById('fish3d');
-  const renderer=new THREE.WebGLRenderer({canvas:overlay,alpha:true,antialias:false,powerPreference:'high-performance'});
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));
-  renderer.setSize(W,H,false);
-  renderer.setClearColor(0x000000,0);
-  renderer.outputColorSpace=THREE.SRGBColorSpace;
-  renderer.toneMapping=THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure=1.08;
-  const scene=new THREE.Scene();
-  scene.add(new THREE.HemisphereLight('#e7eadb','#24382b',2.0));
-  const keyLight=new THREE.DirectionalLight('#ffe5b4',2.2);
-  keyLight.position.set(-W*.2,24,H*.25);
-  scene.add(keyLight);
-  const camera=new THREE.OrthographicCamera(0,W,H,0,.1,100);
-  camera.position.set(W/2,42,H/2);
-  camera.up.set(0,0,-1);
-  camera.lookAt(W/2,0,H/2);
-  const carp=createCommonCarp(THREE);
-  // Turn the side-profile body cross-section into the lake plane for the overhead camera.\n  carp.group.rotation.x=Math.PI/2;
-  scene.add(carp.group);
-  window.carp3dReady=true;
-  window.carp3dUpdate=(index,fishData,screenX,screenY,viewW,viewH,frame)=>{
-   if(index!==1)return;
-   const pxLength=104*Math.min(1.35,Math.min(viewW,viewH)/390)*fishData.size;
-   const scale=pxLength/2.25;
-   carp.group.position.set(screenX,0,screenY);
-   carp.group.scale.set(scale*fishData.dir,scale,scale);
-   carp.update(frame*.025,Math.max(.65,fishData.speed*5000));
-   renderer.render(scene,camera);
-   window.carp3dRendered=true;
-   if(!window.carp3dPixelCount){
-    const gl=renderer.getContext();
-    const pixels=new Uint8Array(gl.drawingBufferWidth*gl.drawingBufferHeight*4);
-    gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
-    let visible=0;
-    for(let p=3;p<pixels.length;p+=4) if(pixels[p]>8) visible++;
-    window.carp3dPixelCount=visible;
-   }
-  };
-  const resize3d=()=>{
-   const width=c.clientWidth,height=c.clientHeight;
-   renderer.setSize(width,height,false);
-   camera.left=0;camera.right=width;camera.top=height;camera.bottom=0;
-   camera.position.set(width/2,42,height/2);camera.lookAt(width/2,0,height/2);
-   camera.updateProjectionMatrix();
-  };
-  addEventListener('resize',resize3d);
- }catch(error){
-  console.warn('3D carp model unavailable; retaining 2D fallback.',error);
-  window.carp3dReady=false;
- }
-})();
+// The optional Three.js overlay is temporarily disabled: screenshot review found its model detached and clipped. The 2D fish layer remains the authoritative visible and interactive population.
+window.carp3dReady=false;
+
 
 function hit(x,y){let best=-1,dist=42;fish.forEach((f,i)=>{let d=Math.hypot(x-f.x*W,y-f.y*H);if(d<dist){dist=d;best=i}});return best}
 c.addEventListener('pointerdown',e=>{let r=c.getBoundingClientRect(),i=hit(e.clientX-r.left,e.clientY-r.top);if(i>=0){selected=i;tracked=false;showFish(i)}else{selected=null;document.getElementById('panel').classList.remove('show')}});
