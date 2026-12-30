@@ -29,10 +29,10 @@ async function exercise(name, device, viewport, screenshot) {
       fishDrawCount: window.carp2dDrawCount,
       fishCount: window.carpFish?.length || 0,
       overlay: { width: document.querySelector("#fish3d").width, height: document.querySelector("#fish3d").height },
-      rendererReady: window.carp3dReady === true,
-      rendererCalled: window.carp3dRendered === true
+      overlayHidden: getComputedStyle(document.querySelector("#fish3d")).display === "none",
+      rendererReady: window.carp3dReady === true
     }));
-    if (visual.fishCount !== 13 || visual.fishDrawCount < 13) {
+    if (visual.fishCount !== 13 || visual.fishDrawCount < 13 || !visual.overlayHidden) {
       throw new Error(name + ": fish draw loop did not render all 13 fish: " + JSON.stringify(visual));
     }
     const target = await page.evaluate(() => ({
