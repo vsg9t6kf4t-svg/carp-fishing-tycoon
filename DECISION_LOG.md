@@ -59,3 +59,12 @@
 - New defect: the 3D common-carp overlay is visibly clipped at the lower-left edge on both screenshots, rather than aligned with its intended fish position. carp3dRendered and nonzero pixel count only prove that WebGL drew pixels, not that the carp is correctly placed. Treat 3D placement as failed visual validation.
 - No source fix is claimed in this entry. Next action is to inspect Three.js camera/coordinate transforms and CSS/backing-store sizing, then either correct placement or suppress the overlay until its placement can be validated. Add an explicit screenshot/position bounds check to prevent recurrence.
 - Test scope remains Chromium emulation; physical iPhone/iPad Safari has not been tested. Preview run 52767271710 remains failed with no job-step evidence; no public URL is verified.
+
+
+## 2026-12-30 — Contain misplaced 3D carp overlay
+- Reconfirmed the branch head and Actions history before editing. The latest green test (run 52767272066) targeted 750eed0; it does not validate later project-record commits or physical Safari.
+- Screenshot evidence in the master record shows the Three.js carp partly clipped at the lower-left on both viewport captures. Its pixel-count test measured WebGL output, not correct screen-space placement.
+- Chose a safe reversible containment: hide the optional Three.js overlay and stop initialising it. The existing 2D fish population remains visible and interactive; this removes the known detached/clipped decorative model from the playable scene while retaining the model source for later repair.
+- Source commit: 69b1790c71e9d61108b75cafbbebfe1923322ea6. Updated Playwright smoke test to assert the overlay remains hidden and 13 2D fish are still drawn; test commit: ce273c99077c851b166710dcd46c0c3e44c25181.
+- Verification pending: push-triggered mobile/tablet workflow must pass and new screenshots must be inspected. This is a containment, not a 3D model fix.
+- Preview publication and physical Safari testing remain open. No deployment approval bypass or protection changes.
