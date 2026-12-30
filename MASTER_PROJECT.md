@@ -50,3 +50,12 @@ A code commit is not a passing test. A renderer initialising is not proof a fish
 - Commit: 750eed0373b7eb0f1618ba7850d90c77aedaf101.
 - Verification: source committed; a fresh browser run against this commit is pending. Do not mark the tablet visual correction as passed until a new iPad screenshot is inspected.
 - The earlier gameplay test run 52757178340 passed its iPhone/iPad emulated interaction flow, but that evidence predates this visual correction and does not validate the new source commit. Physical Safari remains untested.
+
+
+## Tablet scaling verification — 30 December 2026, 14:13 UTC
+- Latest branch source commit under test: `750eed0373b7eb0f1618ba7850d90c77aedaf101` (fish scale multiplier capped at 1.35 for 2D and 3D carp).
+- GitHub Actions run `52767272066` completed successfully. Its Playwright script exercised both 390×844 iPhone-emulation and 834×1194 iPad-emulation viewports against the updated commit.
+- Both viewports reported 13 fish in the draw loop, rendererReady=true, rendererCalled=true; fish inspection, tracking, targeted rod-1 cast, rod-2 selection/cast, rod-2 bite and REEL/landed-catch path passed. Browser error list was empty.
+- Two screenshots were generated and uploaded in artifact `rebuild-mobile-smoke` (artifact ID `18247881779`, 839,961 bytes). This automation connection can inspect logs and artifact metadata but cannot retrieve the artifact image bytes for visual inspection in this run; screenshot visual review therefore remains outstanding.
+- This is Chromium device emulation, not physical iPhone Safari or iPad Safari validation.
+- Preview workflow run `52767271710` failed; GitHub returned a failed deploy job with no steps, and the job log endpoint returned `BlobNotFound`. Do not infer a specific approval cause from this run's evidence. Preview remains unavailable/unverified.
