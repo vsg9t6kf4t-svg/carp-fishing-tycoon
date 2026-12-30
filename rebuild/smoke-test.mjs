@@ -46,17 +46,19 @@ async function exercise(name, device, viewport, screenshot) {
     } catch (error) {
       await fs.mkdir("artifacts", { recursive: true });
       await page.screenshot({ path: screenshot.replace(".png", "-selection-failed.png"), fullPage: false });
-      const diagnostics = await page.evaluate(() => {
+      const diagnostics = await page.evaluate(({ target }) => {
         const rect = document.querySelector("#lake").getBoundingClientRect();
         const fish = window.carpFish || [];
+        const closest = fish.map(f => Math.hypot(f.x * innerWidth - target.x, f.y * innerHeight - target.y));
+        const element = document.elementFromPoint(target.x, target.y);
         return {
           canvasRect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
           firstFish: fish[0] ? { x: fish[0].x, y: fish[0].y } : null,
-          closestFishDistance: fish.length ? Math.min(...fish.map(f => Math.hypot(f.x * innerWidth - rect.x - rect.width * 0.29, f.y * innerHeight - rect.y - rect.height * 0.30))) : null,
+          closestFishDistance: closest.length ? Math.min(...closest) : null,
           panelClass: document.querySelector("#panel").className,
-          elementAtTarget: document.elementFromPoint(target.x, target.y)?.id || document.elementFromPoint(target.x, target.y)?.tagName
+          elementAtTarget: element ? { tag: element.tagName, id: element.id, pointerEvents: getComputedStyle(element).pointerEvents } : null
         };
-      });
+      }, { target });
       throw new Error(name + ": touch fish selection did not open the panel: " + JSON.stringify({target, diagnostics, cause: error.message}));
     }
     const species = await page.locator("#species").textContent();
