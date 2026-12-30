@@ -19,15 +19,17 @@ async function exercise(name, device, viewport, screenshot) {
     await page.goto("http://127.0.0.1:4173/rebuild/index.html", {
       waitUntil: "domcontentloaded", timeout: 30000
     });
-    await page.waitForFunction(() => window.carp3dReady === true, null, { timeout: 30000 });
-    await page.waitForFunction(() => window.carp2dDrawCount >= 13, null, { timeout: 10000 });
+    // The 2D lake renderer is the playable fallback and must be testable even
+    // when headless Chromium cannot initialise WebGL. Do not gate basic play on
+    // the optional 3D overlay or an external CDN import.
+    await page.waitForFunction(() => window.carp2dDrawCount >= 13, null, { timeout: 15000 });
     await page.waitForTimeout(500);
     const visual = await page.evaluate(() => ({
       viewport: { width: innerWidth, height: innerHeight },
       fishDrawCount: window.carp2dDrawCount,
       fishCount: window.carpFish?.length || 0,
       overlay: { width: document.querySelector("#fish3d").width, height: document.querySelector("#fish3d").height },
-      rendererReady: window.carp3dReady,
+      rendererReady: window.carp3dReady === true,
       rendererCalled: window.carp3dRendered === true
     }));
     if (visual.fishCount !== 13 || visual.fishDrawCount < 13) {
