@@ -6,7 +6,7 @@
 - **Decision:** use the primary lake canvas context as the single dependable 2D fish rendering path for the current prototype. Hide the redundant fish canvas rather than maintain a second drawing target.
 - **Change:** fish shapes and selected-fish highlight now render on the main lake canvas; added `window.carp2dDrawCount` and `window.carpFish` for deterministic smoke-test checks.
 - **Test change:** Playwright now checks 13 fish draw calls and exercises fish selection, tracking, targeted cast, rod 2 selection and casting at iPhone and iPad viewport sizes.
-- **Verification:** first Playwright run failed in the iPhone test after browser installation and local server startup. The test's first readiness wait required the optional WebGL overlay (`carp3dReady`) even though the 2D fish scene is the fallback. This is a test-design defect, not proof the fish renderer failed.
-- **Follow-up changes:** removed the WebGL readiness gate; the smoke test now waits for the 2D draw counter. Corrected targeted-cast status to report the selected rod. Both changes are committed; rerun and screenshots remain pending.
+- **Verification:** runner logs show the 2D draw-loop readiness check passed; the iPhone test then timed out waiting for the fish-inspection panel after the simulated tap. The previous WebGL-gate diagnosis was wrong and is explicitly withdrawn.
+- **Follow-up changes:** switched the smoke test to mobile touch input and added a failure screenshot plus diagnostics for the canvas bounds, fish position and element at the target. Corrected targeted-cast status to report the selected rod. The touch-based rerun is pending; no fix is yet verified.
 - **Deployment:** preview workflow remains failed; live preview is not verified.
 - **Guardrails:** keep work on the rebuild branch; no production merge, spend, or material product-direction change.
