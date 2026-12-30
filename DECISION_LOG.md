@@ -68,3 +68,11 @@
 - Source commit: 69b1790c71e9d61108b75cafbbebfe1923322ea6. Updated Playwright smoke test to assert the overlay remains hidden and 13 2D fish are still drawn; test commit: ce273c99077c851b166710dcd46c0c3e44c25181.
 - Verification pending: push-triggered mobile/tablet workflow must pass and new screenshots must be inspected. This is a containment, not a 3D model fix.
 - Preview publication and physical Safari testing remain open. No deployment approval bypass or protection changes.
+
+
+## 2026-12-30 — Verify reversible 3D overlay containment
+- Actions run `52810293902` (run #34) passed on the exact branch head `ce273c99077c851b166710dcd46c0c3e44c25181`. Full job logs confirm 13/13 fish draw calls at 390×844 and 834×1194; the 3D overlay computed style is hidden; fish inspection, tracking, targeted cast, rod 2, bite and landed catch all passed; browserErrors was empty.
+- Downloaded artifact `18265122152` and inspected both screenshots directly. Both show all 13 fish, with no misplaced 3D carp overlay, and the landed-catch status. This verifies the temporary 2D fallback only; the 3D model is still not fixed.
+- The test is Chromium emulation, not Safari on physical iPhone/iPad.
+- Deployment run `52810293900` failed before runner startup (job has zero steps and runner_id 0). Current pending-deployments and approvals endpoints are empty; job logs return BlobNotFound. Do not infer an approval gate from this run; root cause remains unresolved.
+- No product-direction change, production merge, paid service, or protection bypass.
