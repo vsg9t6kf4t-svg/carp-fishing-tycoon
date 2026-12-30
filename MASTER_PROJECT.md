@@ -39,3 +39,5 @@ A code commit is not a passing test. A renderer initialising is not proof a fish
 - Preview workflow retry (run 52738025146, attempt 2) still failed with no job-step payload; the job-log endpoint returned BlobNotFound. This is an infrastructure/workflow blocker with no verified root cause. Preview remains unavailable/unverified.
 
 - Latest test evidence: run 52757178340 (commit fce105c) succeeded; artifact 18242983278 downloaded and both viewport screenshots inspected. The gameplay loop is now verified in Chromium emulation, not yet on physical Safari hardware.
+
+- Preview blocker clarified: deployment run 52757178433 is waiting at the github-pages environment gate; GitHub's pending-deployments endpoint reports current_user_can_approve=false and no reviewers. The deployment job has no steps and no job logs. This connection cannot approve the environment, so no preview can be published from this run. No bypass or environment-policy change was attempted.
