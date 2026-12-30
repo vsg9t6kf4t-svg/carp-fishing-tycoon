@@ -77,3 +77,12 @@ A code commit is not a passing test. A renderer initialising is not proof a fish
 - Source commit: 69b1790c71e9d61108b75cafbbebfe1923322ea6. Smoke test commit: ce273c99077c851b166710dcd46c0c3e44c25181. A new Actions run has been triggered by the smoke-test source update; its result is pending.
 - Added an explicit assertion that the 3D overlay is hidden while all 13 2D fish remain in the draw loop. This does not claim the 3D model is fixed; it prevents the known defect from appearing in the playable fallback.
 - Physical iPhone/iPad Safari and public preview remain unverified. Deployment failures remain unresolved; no approval bypass or protection change attempted.
+
+
+## Latest fallback verification — 30 December 2026, 18:12 UTC
+- Branch head at start of verification: `ce273c99077c851b166710dcd46c0c3e44c25181`; this is the test commit and includes the reversible 3D overlay suppression.
+- GitHub Actions run `52810293902` (run #34) completed successfully. The job log confirms both 390×844 and 834×1194 Chromium device-emulation cases: 13 fish in the draw loop, overlay hidden, fish inspection, tracking, targeted rod-1 cast, rod-2 selection/cast, rod-2 bite and landed catch; no browser errors.
+- Downloaded artifact `18265122152` and independently opened both PNGs. Both screenshots visibly show all 13 fish and the landed-catch status. The fish are on-screen and separated at both sizes; the optional 3D overlay is absent as intended. This validates the fallback, not a 3D repair.
+- Physical iPhone Safari and iPad Safari remain untested; Playwright used Chromium emulation despite the device labels in the script.
+- Preview workflow run `52810293900` failed in a job with zero steps and runner_id 0. The pending-deployments and approvals endpoints now return empty arrays; the log endpoint returns BlobNotFound. This run does not prove a currently pending approval, and the precise pre-runner failure remains unknown. Do not claim a Pages preview or attribute the failure to approval without new evidence.
+- Next: establish the deployment failure's actual cause or an authorised preview path, then perform real Safari-device checks. Keep the 3D model disabled until screen-space placement is independently tested.
