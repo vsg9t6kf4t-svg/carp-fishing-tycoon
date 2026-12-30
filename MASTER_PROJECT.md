@@ -29,3 +29,11 @@
 
 ## Evidence discipline
 A code commit is not a passing test. A renderer initialising is not proof a fish is visible. A deployment workflow starting is not proof a preview is live. Record each separately.
+
+
+## Latest gameplay-loop work — 30 December 2026
+- Inspected the full Actions log and downloaded both screenshot artifacts from run 52738025136. Playwright passed at 390×844 and 834×1194: 13 fish draw calls, fish inspection, tracking, targeted rod-1 cast, rod-2 selection and rod-2 cast; no browser errors. Both screenshots were visually inspected and show the fish population on screen. These are Chromium device-emulation checks, not physical iPhone/iPad Safari tests.
+- Identified an interaction gap in the existing cast code: a random bite replaced the cast button handler with a reset/lost-fish action, so there was no successful reel/catch outcome. Replaced it with a rod-specific bite state and explicit REEL action that resolves a landed catch; switching rods preserves which rod received the bite.
+- Extended Playwright to wait for a rod-2 bite and verify the REEL action records a landed catch on both viewport sizes. Commits: gameplay 2abb95ee6f87b851362b003e98423ed47ac8d26e; expanded test fce105c73e006a0379090b2ec63c29c24702d21e.
+- Verification pending: the new test workflow has not yet completed. Do not claim the reel/catch loop passes until its run is green and screenshots/logs are inspected.
+- Preview workflow retry (run 52738025146, attempt 2) still failed with no job-step payload; the job-log endpoint returned BlobNotFound. This is an infrastructure/workflow blocker with no verified root cause. Preview remains unavailable/unverified.
