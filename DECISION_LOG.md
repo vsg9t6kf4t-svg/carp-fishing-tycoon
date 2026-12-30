@@ -76,3 +76,10 @@
 - The test is Chromium emulation, not Safari on physical iPhone/iPad.
 - Deployment run `52810293900` failed before runner startup (job has zero steps and runner_id 0). Current pending-deployments and approvals endpoints are empty; job logs return BlobNotFound. Do not infer an approval gate from this run; root cause remains unresolved.
 - No product-direction change, production merge, paid service, or protection bypass.
+
+
+## 2026-12-30 21:11 UTC — Retry existing verification jobs
+- Reconfirmed live branch `rebuild/birdseye-lake-prototype` is unprotected at HEAD `28167d22ec22355971fbd5e8cd0e39f6429cf886`; no unrecorded source change was found. Last tested gameplay source remains `ce273c99077c851b166710dcd46c0c3e44c25181`.
+- GitHub accepted reruns for the successful mobile-smoke job (run `52810293902`, attempt 2) and failed preview deploy job (run `52810293900`). At check time, mobile job `163573934942` was queued and deploy job record had not yet appeared. Result pending; no success inferred.
+- Re-fetching the previous deploy job log again returned `BlobNotFound`; the job record had `runner_id=0` and no steps. The deploy workflow source was inspected and contains normal GitHub Pages checkout/configure/copy/upload/deploy steps. This evidence does not identify the underlying pre-runner failure and does not support attributing it to an approval gate.
+- No source changes, product-direction changes, production merge, or protection bypass. Physical Safari testing remains outstanding.
