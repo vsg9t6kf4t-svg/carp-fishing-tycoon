@@ -51,3 +51,11 @@
 - **Artifact:** `rebuild-mobile-smoke`, ID `18247881779`, 839,961 bytes, containing the iPhone and iPad viewport screenshots. Artifact image bytes were not available to this run for independent visual inspection, so visual review is still open.
 - **Limit:** Chromium emulation only; physical Safari on iPhone and iPad has not been tested.
 - **Preview:** run `52767271710` failed with no job-step payload; log endpoint returned `BlobNotFound`. Exact cause not established in this run. No preview URL claimed.
+
+
+## 2026-12-30 — Inspect mobile/tablet screenshot artifact and identify 3D overlay defect
+- Downloaded and inspected artifact 18247881779 from successful Actions run 52767272066. Both PNGs show the 13 2D fish population, and both show the landed-catch status from rod 2.
+- iPhone 390×844: 2D fish are visible and separated. iPad 834×1194: fish spacing is visibly improved and all 13 are on-screen.
+- New defect: the 3D common-carp overlay is visibly clipped at the lower-left edge on both screenshots, rather than aligned with its intended fish position. carp3dRendered and nonzero pixel count only prove that WebGL drew pixels, not that the carp is correctly placed. Treat 3D placement as failed visual validation.
+- No source fix is claimed in this entry. Next action is to inspect Three.js camera/coordinate transforms and CSS/backing-store sizing, then either correct placement or suppress the overlay until its placement can be validated. Add an explicit screenshot/position bounds check to prevent recurrence.
+- Test scope remains Chromium emulation; physical iPhone/iPad Safari has not been tested. Preview run 52767271710 remains failed with no job-step evidence; no public URL is verified.
