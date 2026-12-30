@@ -34,3 +34,12 @@
 ## 2026-12-30 — Preview deployment approval gate
 - **Evidence:** deployment run 52757178433 is pending the github-pages environment deployment gate. GitHub's pending-deployments API reports current_user_can_approve=false and reviewers=[]; the job has no executed steps and its log endpoint returns BlobNotFound.
 - **Decision:** do not bypass or alter the environment protection. The connected GitHub identity cannot approve the pending deployment. Treat preview publication as blocked pending an authorised environment approval/configuration check.
+
+
+## 2026-12-30 — Correct fish overlap on iPad viewport
+- **Evidence:** independently downloaded and inspected both screenshots from successful run 52757178340. The 390×844 iPhone image had readable fish spacing; the 834×1194 iPad image showed large fish overlapping across rows.
+- **Cause:** the fish renderer multiplied body size by the full `min(width,height)/390` ratio. At 834px this produced a 2.14× multiplier, excessive for the fixed normalized fish spacing. The 3D carp used the same unbounded multiplier.
+- **Change:** cap the viewport scale multiplier at 1.35 for both 2D fish and the 3D common carp. iPhone-sized rendering remains at its existing 1× multiplier.
+- **Commit:** `750eed0373b7eb0f1618ba7850d90c77aedaf101`.
+- **Verification:** pending a fresh iPhone/iPad Playwright run and inspection of its screenshots. The prior test is valid evidence for the pre-fix build only; do not claim this correction passed yet.
+- **Guardrails:** remain on rebuild branch; no production merge, spend, or product-direction change.
