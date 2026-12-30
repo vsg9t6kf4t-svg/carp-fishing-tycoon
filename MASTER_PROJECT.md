@@ -59,3 +59,12 @@ A code commit is not a passing test. A renderer initialising is not proof a fish
 - Two screenshots were generated and uploaded in artifact `rebuild-mobile-smoke` (artifact ID `18247881779`, 839,961 bytes). This automation connection can inspect logs and artifact metadata but cannot retrieve the artifact image bytes for visual inspection in this run; screenshot visual review therefore remains outstanding.
 - This is Chromium device emulation, not physical iPhone Safari or iPad Safari validation.
 - Preview workflow run `52767271710` failed; GitHub returned a failed deploy job with no steps, and the job log endpoint returned `BlobNotFound`. Do not infer a specific approval cause from this run's evidence. Preview remains unavailable/unverified.
+
+
+## Screenshot inspection — 30 December 2026, 16:11 UTC
+- Downloaded Actions artifact 18247881779 from run 52767272066 (840,531 bytes; two PNGs) and inspected both images directly.
+- iPhone 390×844 screenshot: all 13 2D fish are visibly rendered and separated; bottom status confirms catch #1 on rod 2. iPad 834×1194 screenshot: all 13 2D fish are visible and spacing is materially improved versus the earlier overlap report; catch status is visible.
+- Newly identified visual defect in both screenshots: the separate 3D common-carp overlay appears partly clipped at the lower-left edge, detached from the 2D fish population. The test's carp3dRendered/pixel readiness checks are insufficient to prove correct 3D placement. Do not describe the 3D model as visually validated.
+- Run 52767272066 job record confirms completed/success; it exercised both viewports and uploaded the two screenshots. This remains Chromium emulation, not physical iPhone/iPad Safari.
+- Latest verified repository commit inspected: e8b05ee56cfb6f5b536ce4e9cad46c950db9b599. Preview run 52767271710 has a deploy job conclusion of failure and no step payload. Public preview remains unavailable/unverified; this run did not establish a new approval diagnosis.
+- Next: correct 3D overlay coordinate/orientation/viewport mapping or temporarily suppress the misplaced overlay while retaining the proven 2D population; add a screenshot-based position/bounds assertion for the 3D carp. Then rerun both viewports and inspect screenshots again.
