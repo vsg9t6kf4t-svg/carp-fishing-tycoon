@@ -83,3 +83,12 @@
 - GitHub accepted reruns for the successful mobile-smoke job (run `52810293902`, attempt 2) and failed preview deploy job (run `52810293900`). At check time, mobile job `163573934942` was queued and deploy job record had not yet appeared. Result pending; no success inferred.
 - Re-fetching the previous deploy job log again returned `BlobNotFound`; the job record had `runner_id=0` and no steps. The deploy workflow source was inspected and contains normal GitHub Pages checkout/configure/copy/upload/deploy steps. This evidence does not identify the underlying pre-runner failure and does not support attributing it to an approval gate.
 - No source changes, product-direction changes, production merge, or protection bypass. Physical Safari testing remains outstanding.
+
+
+## 2026-12-30 22:12 UTC — Complete queued mobile retry and inspect screenshots
+- Confirmed the preceding branch commit `f4479e83b341fca979f8d6c3661a3dad0799c067` using GitHub commit metadata; no intervening source commit was identified. The current smoke-test file blob is `50748477697c209812c769b536be67d8507f01ec`.
+- Re-run of mobile job `163573934942` in Actions run `52810293902` completed successfully. Logs show both 390×844 and 834×1194 runs with 13 fish in the draw loop, overlay hidden, fish inspection, tracking, targeted cast, rod 2 selection/cast, rod-2 bite, and landed catch; browserErrors empty.
+- Downloaded artifact `18276614193` and independently opened `rebuild-iphone-smoke.png` and `rebuild-ipad-smoke.png`. Both screenshots show 13 on-screen fish, no misplaced 3D overlay, and `Fish landed · catch #1 · rod 2`. Fish spacing is clear at both viewport sizes. This verifies the 2D fallback only.
+- Test is Chromium emulation, not physical Apple Safari. Do not describe these as actual iPhone/iPad Safari tests.
+- Deployment retry job `163573951476` completed with failure, runner ID 0 and no steps. Steps endpoint returns an empty array; logs endpoint returns Azure `BlobNotFound`. Exact pre-runner cause remains unavailable; no current approval evidence was returned. Preview remains unverified.
+- No source change or code commit in this run. Next: diagnose Pages/Actions pre-runner failure using repository-owner Actions settings and GitHub service/runner evidence; then verify a public preview and test physical Safari devices. Keep 3D overlay suppressed until placement is independently corrected.
