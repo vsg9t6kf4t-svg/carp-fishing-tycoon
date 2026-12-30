@@ -74,6 +74,13 @@ async function exercise(name, device, viewport, screenshot) {
         !rodTwo.includes("Rod 2 selected") || !secondCast.includes("Rod 2 cast")) {
       throw new Error(name + ": fishing interaction failed: " + JSON.stringify({species,tracking,targetedCast,rodTwo,secondCast}));
     }
+    await page.waitForFunction(() => document.querySelector("#status").textContent.includes("BITE! Rod 2"), null, { timeout: 6000 });
+    await page.locator("#cast").click();
+    await page.waitForFunction(() => document.querySelector("#status").textContent.includes("Fish landed"), null, { timeout: 3000 });
+    const catchResult = await page.locator("#status").textContent();
+    if (!catchResult.includes("Fish landed") || !catchResult.includes("catch #1")) {
+      throw new Error(name + ": reel/catch resolution failed: " + catchResult);
+    }
     await fs.mkdir("artifacts", { recursive: true });
     await page.screenshot({ path: screenshot, fullPage: false });
     results.push({ device: name, visual, species, tracking, targetedCast, rodTwo, secondCast, screenshot });
