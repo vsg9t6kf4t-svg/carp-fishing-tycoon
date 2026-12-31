@@ -196,3 +196,9 @@
 - Pages run `52945813204` attempt 2 / job `164034516701` is failed with no steps and no retrievable logs. A further single-job retry request was accepted at 16:11 UTC; immediate poll returned no jobs/steps, so outcome is pending. Do not infer success or publish a preview URL.
 - New public check of GitHub Status (31 Dec 2026) shows the runner-start-delay incident resolved at 00:19 UTC and current Actions/Pages components operational. This incident therefore cannot be asserted as the cause of the deployment job's 14:11 UTC pre-step failure. Exact cause remains unknown; next action is inspect the accepted retry and, if still runnerless, obtain owner-level Actions/Pages diagnostics. Reference: https://www.githubstatus.com/.
 - Master record update committed as `671049667882de6b6290001e8e568218f8097dfe`. No source/test change, production merge, paid service, permissions bypass or product-direction change in this run.
+
+
+## 31 December 2026, 16:12 UTC — second retry after public status recovery
+- Retry request for prior failed Pages job was accepted. New job `164094107421` completed with failure; steps endpoint returned `[]`; log endpoint returned `BlobNotFound`. No diagnostic and no preview URL.
+- Public GitHub Status lookup reported the runner-start-delay incident resolved at 00:19 UTC and current Actions/Pages operational. The 16:12 failure therefore cannot be attributed to that resolved incident on available evidence. Root cause unknown; obtain repository-owner-level Actions/Pages diagnostics rather than modifying workflow permissions or guessing.
+- Master record update: `0f9d1bda49940217d6aefe5c756113fb2381d682`. No source/test change, production merge or spending.
