@@ -151,3 +151,10 @@
 - Run `52921535795` passed its mobile-smoke job, including Playwright installation, local server startup, iPhone-sized browser test and artifact upload. The artifact includes both iPhone and iPad viewport captures. This is not physical Safari certification.
 - Do not claim the public preview is available. Deployment run `52921535786`, job `163842579003`, failed; job steps and logs were unavailable (`BlobNotFound`). Do not change Pages permissions or bypass environment controls without actionable diagnostics/approval.
 - No gameplay source change in this run. Next decision gate: obtain actionable Pages deployment diagnostics; then test full fishing interaction and screenshot overlap on both viewports before further visual tuning.
+
+
+## 31 December 2026 — fish touch hit-area decision
+- Decision: selectable bounds should follow the rendered fish silhouette rather than a universal 42px radius. Implemented species-specific ellipse bounds from the renderer's morph/scale values, including tail length and body depth. If two hit areas overlap, choose the lowest normalized ellipse distance.
+- Source commit: `d922369146b06cfed461b965e1a41c9d6870da8a`.
+- Regression test: every fish centre must hit its own fish; commit `ef966c6fea75cc99ac0a1b320157b1acfab60523`.
+- State at record time: Actions mobile run `52945813191` queued; source-triggered mobile run `52945809705` queued. Source-triggered preview run `52945809719` failed; latest preview run `52945813204` pending. No test/deployment outcome inferred.
