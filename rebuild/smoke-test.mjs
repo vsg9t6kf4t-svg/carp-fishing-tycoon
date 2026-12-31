@@ -37,8 +37,13 @@ async function exercise(name, device, viewport, screenshot) {
       p.x < 76 || p.x > visual.viewport.width - 76 ||
       p.y < 30 || p.y > visual.viewport.height - 30
     );
+    const separations = visual.fishPositions.flatMap((p, i) => visual.fishPositions.slice(i + 1).map(q => Math.hypot(p.x - q.x, p.y - q.y)));
+    const minimumFishCentreSeparation = Math.min(...separations);
     if (outsideSafeBounds.length) {
       throw new Error(name + ": fish centre entered the body/tail safe boundary: " + JSON.stringify({outsideSafeBounds,viewport:visual.viewport}));
+    }
+    if (minimumFishCentreSeparation < 78) {
+      throw new Error(name + ": fish layout is too crowded; minimum centre separation " + minimumFishCentreSeparation.toFixed(1) + "px");
     }
     if (visual.fishCount !== 13 || visual.fishDrawCount < 13 || !visual.overlayHidden) {
       throw new Error(name + ": fish draw loop did not render all 13 fish: " + JSON.stringify(visual));
