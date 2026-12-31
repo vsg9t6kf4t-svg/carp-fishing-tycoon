@@ -165,3 +165,11 @@
 - Centre-point hit testing passes for the 13 fish in Chromium emulation. This is narrower than silhouette non-overlap and does not equal physical Safari validation.
 - Screenshot review: upper fish group still has close tail/body intersections, most visible at 390px width. Keep spacing work open; next implement pairwise rendered-silhouette overlap assertions before changing coordinates.
 - Deployment run `52945813204` failed before useful steps; logs endpoint returns `BlobNotFound`. No verified preview and no established root cause.
+
+
+## 31 December 2026, 13:12 UTC — verify fish hit areas and deployment blocker
+- Re-read source and smoke test from the rebuild branch. Source blob: `014618bd3c145d4debcd189b905b0449a656ed75`; test blob: `268835ebcdc57ce575fc0903b08f2783aae1fa5a`.
+- Actions run `52945813191`, job `163922998619`, passed all steps. Logs confirm 13 rendered fish and all 13 fish-centre hit tests resolving to their own index on both 390×844 and 834×1194 Chromium viewports. Fish inspection, tracking, targeted cast, rod 2, bite, landed catch and empty browser-error list also passed. Artifact `18322022560` was successfully uploaded with both screenshots. This does not establish full silhouette collision freedom or physical Safari compatibility.
+- Deployment run `52945813204`, job `163923000216`, remains failed with no executed steps; job-log retrieval returns `BlobNotFound`. Cause is not diagnosed by available evidence. No preview URL claimed and no approval bypass attempted.
+- Decision: do not change the fish layout based solely on centre-spacing proxies. Next visual task is rendered-body/tail overlap measurement and screenshot inspection; delivery task is obtaining owner-level Pages/Actions diagnostics for the pre-runner deployment failure.
+- No gameplay source change in this check. No production merge, paid service, or material product-direction change.
