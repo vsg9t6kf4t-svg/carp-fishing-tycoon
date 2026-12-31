@@ -30,8 +30,16 @@ async function exercise(name, device, viewport, screenshot) {
       fishCount: window.carpFish?.length || 0,
       overlay: { width: document.querySelector("#fish3d").width, height: document.querySelector("#fish3d").height },
       overlayHidden: getComputedStyle(document.querySelector("#fish3d")).display === "none",
-      rendererReady: window.carp3dReady === true
+      rendererReady: window.carp3dReady === true,
+      fishPositions: window.carpFish.map(f => ({ x: f.x * innerWidth, y: f.y * innerHeight }))
     }));
+    const outsideSafeBounds = visual.fishPositions.filter(p =>
+      p.x < 76 || p.x > visual.viewport.width - 76 ||
+      p.y < 30 || p.y > visual.viewport.height - 30
+    );
+    if (outsideSafeBounds.length) {
+      throw new Error(name + ": fish centre entered the body/tail safe boundary: " + JSON.stringify({outsideSafeBounds,viewport:visual.viewport}));
+    }
     if (visual.fishCount !== 13 || visual.fishDrawCount < 13 || !visual.overlayHidden) {
       throw new Error(name + ": fish draw loop did not render all 13 fish: " + JSON.stringify(visual));
     }
