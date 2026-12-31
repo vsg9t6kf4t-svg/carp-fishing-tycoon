@@ -92,3 +92,10 @@
 - Test is Chromium emulation, not physical Apple Safari. Do not describe these as actual iPhone/iPad Safari tests.
 - Deployment retry job `163573951476` completed with failure, runner ID 0 and no steps. Steps endpoint returns an empty array; logs endpoint returns Azure `BlobNotFound`. Exact pre-runner cause remains unavailable; no current approval evidence was returned. Preview remains unverified.
 - No source change or code commit in this run. Next: diagnose Pages/Actions pre-runner failure using repository-owner Actions settings and GitHub service/runner evidence; then verify a public preview and test physical Safari devices. Keep 3D overlay suppressed until placement is independently corrected.
+
+
+## 31 December 2026 — fish viewport boundary
+- Evidence: inspected actual iPhone and iPad smoke PNGs. Rightmost fish tails are clipped on the narrow iPhone screenshot; this was not caught by the existing 13-fish draw-count assertion.
+- Decision: constrain shared animated fish centre coordinates using conservative viewport-relative margins so rendering and pointer hit-testing remain aligned. Source commit: `7acf8fff9e80c82f6a7d82a7ef88543d2bb91a25`.
+- Verification state: pending. Prior run `52810293902` passed before this change and is not evidence for the correction.
+- Deployment: run `52810293900` failed with zero runner steps and unavailable job logs; no root cause can yet be confirmed.
