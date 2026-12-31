@@ -156,3 +156,11 @@ A code commit is not a passing test. A renderer initialising is not proof a fish
 ## Actions result update — 31 December 2026, 07:12 UTC
 - New mobile smoke run `52921535795` (run number 39) accepted the new source and test commits; checkout and Node setup passed. Playwright installation was still in progress at the last poll, so no browser result or screenshot is yet available. Do not mark the responsive spacing change passed until the job completes.
 - Preview run `52921535786` (run number 26) failed before runner allocation. Deployment job `163842579003` has no steps and the job-log endpoint again returns `BlobNotFound`. This repeats the deployment-only pre-runner failure; exact cause remains unavailable through the connected GitHub integration. No Pages workflow change or approval bypass was attempted.
+
+
+## Automated development check — 31 December 2026, 08:11 UTC
+- Rebuild branch comparison from `7199ec3577ff6de5b4143c9a4b4ad40a24871d27`: branch is 4 commits ahead, 0 behind; the comparison reports only `MASTER_PROJECT.md` and `DECISION_LOG.md` changed after that test commit. The tested gameplay source therefore remains the source at the test commit.
+- Playwright workflow run `52921535795` (run #39) completed successfully. Job `mobile-smoke` passed setup, Playwright install, local server, iPhone-sized browser smoke test and screenshot upload.
+- Artifact `18311369222` downloaded and both PNGs visually inspected: iPhone 390×844 and iPad 834×1194. 13 fish visible on both; current 3-column mobile / 4-column tablet arrangement shows clear row separation and no obvious body overlap in these captures. This is Chromium viewport emulation, not physical Safari.
+- Preview workflow run `52921535786` failed in deployment job `163842579003`; job steps unavailable and log retrieval returned `BlobNotFound`. Root cause remains unverified; no preview URL confirmed.
+- No gameplay source changes made in this check. Next priority: diagnose Pages deployment via repository owner/Pages settings diagnostics, then add/verify an interaction regression for the complete bite-to-land flow on both viewport sizes.
