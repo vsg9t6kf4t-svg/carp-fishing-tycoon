@@ -144,3 +144,10 @@
 ## Actions result update — 31 December 2026, 07:12 UTC
 - New mobile smoke run `52921535795` (run number 39) accepted the new source and test commits; checkout and Node setup passed. Playwright installation was still in progress at the last poll, so no browser result or screenshot is yet available. Do not mark the responsive spacing change passed until the job completes.
 - Preview run `52921535786` (run number 26) failed before runner allocation. Deployment job `163842579003` has no steps and the job-log endpoint again returns `BlobNotFound`. This repeats the deployment-only pre-runner failure; exact cause remains unavailable through the connected GitHub integration. No Pages workflow change or approval bypass was attempted.
+
+
+## 31 December 2026 — run #39 evidence review
+- Accepted the responsive 3-column phone / 4-column tablet layout for the current prototype baseline: downloaded screenshots at 390×844 and 834×1194 show all 13 fish and no obvious body overlap in these captures. Keep screenshot inspection alongside the centre-boundary test; a centre-only assertion is not a full collision test.
+- Run `52921535795` passed its mobile-smoke job, including Playwright installation, local server startup, iPhone-sized browser test and artifact upload. The artifact includes both iPhone and iPad viewport captures. This is not physical Safari certification.
+- Do not claim the public preview is available. Deployment run `52921535786`, job `163842579003`, failed; job steps and logs were unavailable (`BlobNotFound`). Do not change Pages permissions or bypass environment controls without actionable diagnostics/approval.
+- No gameplay source change in this run. Next decision gate: obtain actionable Pages deployment diagnostics; then test full fishing interaction and screenshot overlap on both viewports before further visual tuning.
