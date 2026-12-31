@@ -174,3 +174,12 @@ A code commit is not a passing test. A renderer initialising is not proof a fish
 - Verification pending: mobile run `52945813191` queued. Source-push run `52945809705` also queued. Deployment runs `52945809719` (source commit) failed immediately; deployment run `52945813204` is pending at last check. Do not claim the new hit-testing change or preview passed yet.
 - Existing latest completed mobile test `52921535795` passed on earlier commit `7199ec3577ff6de5b4143c9a4b4ad40a24871d27`; it does not verify this change. Both are Chromium viewport emulation, not physical Safari.
 - No production merge, paid service, product-direction change, or permission bypass. Next: inspect the new Playwright run and artifacts; continue deployment diagnosis with accessible job-level evidence.
+
+
+## 31 December 2026 — fish hit-area verification (run 41)
+- Branch HEAD inspected: `60a08699b5830c226ee4df4f16a62284072c9517`; tested gameplay commit `ef966c6fea75cc99ac0a1b320157b1acfab60523` is an ancestor of this documentation head.
+- Playwright run `52945813191` completed successfully. All job steps passed, including browser launch, smoke test and screenshot upload. Artifact `18322022560` was downloaded and both iPhone (390×844) and iPad (834×1194) screenshots inspected.
+- The hit-area regression suite passed on Chromium viewport emulation. It verifies all 13 fish centres resolve to their own fish; it does not prove physical Safari compatibility or full silhouette separation.
+- Visual review still shows close spacing/tail-body intersections in the upper fish group, especially on iPhone. Fish spacing remains open; next task is measured rendered-silhouette overlap testing and targeted layout adjustment.
+- Preview run `52945813204` failed at the deployment job before steps were available; job-log endpoint returns `BlobNotFound`. Cause remains unknown and no public preview is verified.
+- No physical iPhone/iPad Safari test, production merge, spending, or permission bypass.
