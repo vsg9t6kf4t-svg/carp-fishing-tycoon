@@ -158,3 +158,10 @@
 - Source commit: `d922369146b06cfed461b965e1a41c9d6870da8a`.
 - Regression test: every fish centre must hit its own fish; commit `ef966c6fea75cc99ac0a1b320157b1acfab60523`.
 - State at record time: Actions mobile run `52945813191` queued; source-triggered mobile run `52945809705` queued. Source-triggered preview run `52945809719` failed; latest preview run `52945813204` pending. No test/deployment outcome inferred.
+
+
+## 31 December 2026 — verify hit areas and review screenshots
+- Confirmed mobile workflow run `52945813191` succeeded; all job steps passed. Downloaded artifact `18322022560` and inspected both viewport captures.
+- Centre-point hit testing passes for the 13 fish in Chromium emulation. This is narrower than silhouette non-overlap and does not equal physical Safari validation.
+- Screenshot review: upper fish group still has close tail/body intersections, most visible at 390px width. Keep spacing work open; next implement pairwise rendered-silhouette overlap assertions before changing coordinates.
+- Deployment run `52945813204` failed before useful steps; logs endpoint returns `BlobNotFound`. No verified preview and no established root cause.
