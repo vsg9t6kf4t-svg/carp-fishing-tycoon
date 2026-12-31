@@ -181,3 +181,9 @@
 - Deployment run `52945813204` attempt 1 failed before steps (runner ID 0, no logs). Explicit rerun request was accepted by GitHub. Attempt 2 is queued, job `164034516701`; outcome pending. No public preview URL yet verified.
 - Decision: leave the standard Pages workflow unchanged until retry produces actionable diagnostics. If retry fails pre-runner again, the missing evidence is repository-owner-level Actions/Pages runner/environment diagnostics; do not infer an approval gate or bypass controls. Next visual engineering task is a rendered-body/tail overlap measurement, replacing the existing 78px centre-distance proxy.
 - No gameplay source change, production merge, paid service, or product-direction change in this run.
+
+
+## 31 December 2026, 14:12 UTC — retry failed without runner steps
+- Deployment run `52945813204` attempt 2 completed with failure. Job `164034516701` returned an empty steps list; job-log download again returned `BlobNotFound`. The retry was accepted but did not produce actionable runner diagnostics or a Pages URL.
+- This confirms the deployment blocker persists across retry. Exact cause remains unknown. Required next input is repository-owner-level GitHub Actions/Pages diagnostics (service status/runner provisioning and environment settings); no approval is shown pending by current evidence. Do not modify permissions or bypass controls on this evidence.
+- No source/test changes in this run. Mobile run `52945813191` remains green on Chromium viewport emulation only. Project record updates: master commit `de1fe479139c9353b0b3c3f2f8b2afa60dec07b4`; this decision-log update records the retry outcome.
