@@ -213,3 +213,9 @@ A code commit is not a passing test. A renderer initialising is not proof a fish
 - Rechecked Pages deployment run `52945813204`: attempt 2 job `164034516701` is recorded as failed with no steps and no downloadable logs. A further job retry request was accepted at 16:11 UTC, but an immediate jobs/steps poll returned empty arrays; outcome is pending and no preview URL is verified.
 - Official GitHub Status search shows the 30–31 December Actions runner-start-delay incident was marked resolved at 00:19 UTC on 31 December; current status reports Actions and Pages operational. Therefore the earlier incident does not establish the cause of this 14:11 UTC deployment failure. Keep the cause explicitly unknown until a new retry produces evidence. Source: https://www.githubstatus.com/ (checked 31 December 2026).
 - No gameplay source change, test change, or public preview this run. Next: poll the accepted retry and inspect job steps/logs; if it fails again without a runner, collect repository owner-level GitHub Actions/Pages diagnostics. Then implement actual fish silhouette overlap assertions before altering layout. No production merge, spending, permission bypass or material product-direction change.
+
+
+## 31 December 2026, 16:12 UTC — Pages retry after status check
+- The additional retry of failed deployment job `164034516701` was accepted, but GitHub created job `164094107421`; it completed with failure. The job-steps endpoint returned an empty array and log retrieval returned Azure `BlobNotFound`. No runner-level diagnostic and no Pages URL are available.
+- This retry happened after the public GitHub Status page marked the 30–31 December runner-start-delay incident resolved. The incident is not sufficient to explain this later failure. Root cause remains unknown and requires repository-owner-level Actions/Pages diagnostics.
+- No source or test changes. Branch remains on rebuild only; no production merge, spending or permission bypass.
