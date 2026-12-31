@@ -139,3 +139,8 @@
 - The latest previous mobile run `52876638386` remains a pass for the earlier fixed-column source, not this new change. A new run triggered by the test commit must complete before the responsive layout is called verified. Chromium device emulation is not physical iPhone/iPad Safari.
 - Latest known preview attempt `52876638425` failed before runner allocation (runner ID 0, no steps, no job logs). Workflow file is conventional Pages setup; the integration does not expose owner-level Pages/Actions environment diagnostics. No public preview verified, no approval evidence found, and no deployment workflow change made.
 - No production merge, paid service, product-direction change, or permission bypass. Next: inspect the new mobile test run and its screenshots; then obtain owner-level diagnostics for the pre-runner Pages failure.
+
+
+## Actions result update — 31 December 2026, 07:12 UTC
+- New mobile smoke run `52921535795` (run number 39) accepted the new source and test commits; checkout and Node setup passed. Playwright installation was still in progress at the last poll, so no browser result or screenshot is yet available. Do not mark the responsive spacing change passed until the job completes.
+- Preview run `52921535786` (run number 26) failed before runner allocation. Deployment job `163842579003` has no steps and the job-log endpoint again returns `BlobNotFound`. This repeats the deployment-only pre-runner failure; exact cause remains unavailable through the connected GitHub integration. No Pages workflow change or approval bypass was attempted.
