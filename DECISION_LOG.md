@@ -173,3 +173,11 @@
 - Deployment run `52945813204`, job `163923000216`, remains failed with no executed steps; job-log retrieval returns `BlobNotFound`. Cause is not diagnosed by available evidence. No preview URL claimed and no approval bypass attempted.
 - Decision: do not change the fish layout based solely on centre-spacing proxies. Next visual task is rendered-body/tail overlap measurement and screenshot inspection; delivery task is obtaining owner-level Pages/Actions diagnostics for the pre-runner deployment failure.
 - No gameplay source change in this check. No production merge, paid service, or material product-direction change.
+
+
+## 31 December 2026, 14:11 UTC — mobile evidence confirmed; Pages retry queued
+- Authoritative branch ref at start of run: `5d0c639dcad08d676440b297d5234b24ab226bf3`. The head's only change from its parent was a decision-log record; no source changes since the tested hit-area commit.
+- Re-fetched source/test/workflow. Existing smoke test exercises 13 fish centres and the full scripted touch-select → inspect → track → targeted cast → rod 2 cast → bite → land path on 390×844 and 834×1194 Chromium viewports. Latest mobile run `52945813191` job `163922998619` succeeded; logs show no browser errors and artifact `18322022560` upload success. Do not label this physical Safari testing or full silhouette collision verification.
+- Deployment run `52945813204` attempt 1 failed before steps (runner ID 0, no logs). Explicit rerun request was accepted by GitHub. Attempt 2 is queued, job `164034516701`; outcome pending. No public preview URL yet verified.
+- Decision: leave the standard Pages workflow unchanged until retry produces actionable diagnostics. If retry fails pre-runner again, the missing evidence is repository-owner-level Actions/Pages runner/environment diagnostics; do not infer an approval gate or bypass controls. Next visual engineering task is a rendered-body/tail overlap measurement, replacing the existing 78px centre-distance proxy.
+- No gameplay source change, production merge, paid service, or product-direction change in this run.
