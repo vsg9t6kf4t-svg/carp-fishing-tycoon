@@ -164,3 +164,13 @@ A code commit is not a passing test. A renderer initialising is not proof a fish
 - Artifact `18311369222` downloaded and both PNGs visually inspected: iPhone 390×844 and iPad 834×1194. 13 fish visible on both; current 3-column mobile / 4-column tablet arrangement shows clear row separation and no obvious body overlap in these captures. This is Chromium viewport emulation, not physical Safari.
 - Preview workflow run `52921535786` failed in deployment job `163842579003`; job steps unavailable and log retrieval returned `BlobNotFound`. Root cause remains unverified; no preview URL confirmed.
 - No gameplay source changes made in this check. Next priority: diagnose Pages deployment via repository owner/Pages settings diagnostics, then add/verify an interaction regression for the complete bite-to-land flow on both viewport sizes.
+
+
+## 31 December 2026 — geometry-aware fish touch selection
+- Confirmed branch HEAD before editing: `27ac53c87835bbaadb5bf89111dff15f47c11789`; source blob `89444e6adccc36d5d04c6dd583786f1bdda5125f`.
+- Replaced the fixed 42px circular fish-selection radius with a per-species hit ellipse derived from the same body/tail morph and scale constants used by the renderer. Selection now considers the fish's rendered length and depth; nearest normalized hit wins where bounds overlap. Shared fish coordinates and pointer input remain unchanged.
+- Source commit `d922369146b06cfed461b965e1a41c9d6870da8a`.
+- Added smoke assertions that all 13 fish centres resolve to their own fish through the geometry-aware hit test. Test commit `ef966c6fea75cc99ac0a1b320157b1acfab60523`.
+- Verification pending: mobile run `52945813191` queued. Source-push run `52945809705` also queued. Deployment runs `52945809719` (source commit) failed immediately; deployment run `52945813204` is pending at last check. Do not claim the new hit-testing change or preview passed yet.
+- Existing latest completed mobile test `52921535795` passed on earlier commit `7199ec3577ff6de5b4143c9a4b4ad40a24871d27`; it does not verify this change. Both are Chromium viewport emulation, not physical Safari.
+- No production merge, paid service, product-direction change, or permission bypass. Next: inspect the new Playwright run and artifacts; continue deployment diagnosis with accessible job-level evidence.
