@@ -31,7 +31,9 @@ async function exercise(name, device, viewport, screenshot) {
       overlay: { width: document.querySelector("#fish3d").width, height: document.querySelector("#fish3d").height },
       overlayHidden: getComputedStyle(document.querySelector("#fish3d")).display === "none",
       rendererReady: window.carp3dReady === true,
-      fishPositions: window.carpFish.map(f => ({ x: f.x * innerWidth, y: f.y * innerHeight }))
+      fishPositions: window.carpFish.map(f => ({ x: f.x * innerWidth, y: f.y * innerHeight })),
+      hitTestAvailable: typeof window.carpHitTest === "function",
+      centreHits: window.carpFish.map(f => window.carpHitTest(f.x * innerWidth, f.y * innerHeight))
     }));
     const outsideSafeBounds = visual.fishPositions.filter(p =>
       p.x < 76 || p.x > visual.viewport.width - 76 ||
@@ -44,6 +46,9 @@ async function exercise(name, device, viewport, screenshot) {
     }
     if (minimumFishCentreSeparation < 78) {
       throw new Error(name + ": fish layout is too crowded; minimum centre separation " + minimumFishCentreSeparation.toFixed(1) + "px");
+    }
+    if (!visual.hitTestAvailable || visual.centreHits.some((hit, i) => hit !== i)) {
+      throw new Error(name + ": rendered fish centre is not selectable by its geometry-aware hit test: " + JSON.stringify(visual.centreHits));
     }
     if (visual.fishCount !== 13 || visual.fishDrawCount < 13 || !visual.overlayHidden) {
       throw new Error(name + ": fish draw loop did not render all 13 fish: " + JSON.stringify(visual));
