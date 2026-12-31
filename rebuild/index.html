@@ -70,7 +70,8 @@ requestAnimationFrame(draw)}draw();
 window.carp3dReady=false;
 
 
-function hit(x,y){let best=-1,dist=42;fish.forEach((f,i)=>{let d=Math.hypot(x-f.x*W,y-f.y*H);if(d<dist){dist=d;best=i}});return best}
+function hit(x,y){let best=-1,score=Infinity;const morph=[{len:1.08,deep:1.12},{len:1.12,deep:1.0},{len:1.0,deep:1.08},{len:1.62,deep:.62},{len:.92,deep:.9},{len:1.0,deep:1.22},{len:1.05,deep:.72},{len:1.7,deep:.78}];fish.forEach((f,i)=>{const m=morph[f.kind],s=Math.min(1.35,Math.min(W,H)/390)*f.size*(f.kind===0?1.12:1),rx=Math.max(20,39*s*m.len),ry=Math.max(13,13*s*m.deep),dx=(x-f.x*W)/rx,dy=(y-f.y*H)/ry,d=dx*dx+dy*dy;if(d<=1&&d<score){score=d;best=i}});return best}
+window.carpHitTest=hit;
 c.addEventListener('pointerdown',e=>{let r=c.getBoundingClientRect(),i=hit(e.clientX-r.left,e.clientY-r.top);if(i>=0){selected=i;tracked=false;showFish(i)}else{selected=null;document.getElementById('panel').classList.remove('show')}});
 function showFish(i){let f=fish[i],s=species[f.kind];document.getElementById('species').textContent=s[0];const low=Math.max(1,Math.floor(f.weight-2.5)),high=Math.ceil(f.weight+2.5);document.getElementById('weight').textContent='Estimated '+low+'–'+high+' lb';const visibility=Math.max(0,Math.min(1,(f.y-.12)/.75));const clarity=Math.round(74+visibility*17);document.getElementById('confidence').textContent='Identification confidence: '+clarity+'%';document.getElementById('panel').classList.add('show')}
 document.getElementById('close').onclick=()=>{selected=null;tracked=false;document.getElementById('panel').classList.remove('show')};
